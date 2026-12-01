@@ -52,6 +52,7 @@ To rebuild the local Windows x86_64 executable, install the matching Godot expor
 ## Project map
 
 - `src/actors/` traveler and Beth.
+- `src/art/` procedural puzzle artwork, including the village departure relief.
 - `src/audio/` generated ambient sound and event chimes.
 - `src/core/` input, settings, save data, inventory, journal IDs, and hint state.
 - `src/scenes/` title, journey, and cliffhanger scenes.
@@ -60,6 +61,8 @@ To rebuild the local Windows x86_64 executable, install the matching Godot expor
 - `docs/` product, architecture, design, production, QA, operations, and handoff notes.
 
 ## Documentation
+
+[Content inventory](docs/01-product/CONTENT_INVENTORY.md) lists all thirteen required stages and seven optional puzzles, with the save flags used by the current implementation. [Completion audit](docs/04-development/COMPLETION_AUDIT.md) separates existing evidence from unfinished release work.
 
 Start with [product requirements](docs/01-product/PRD.md), [scope](docs/01-product/SCOPE.md), [roadmap](docs/04-development/ROADMAP.md), and [setup](docs/06-operations/SETUP.md). See [visual references](design/references/VISUAL_REFERENCES.md) and [asset credits](design/assets/ASSET_CREDITS.md).
 

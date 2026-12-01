@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Added a mechanism/flag content inventory and reconciled product requirements, scope, roadmap and agent handoff with the current thirteen required stages, seven optional puzzles and scoped verification evidence. First-play duration and release quality remain open.
+
 - Village departure model now has an authored wooden relief, stone banks, plank bridge, distinct traveler silhouettes, a moving lantern, visible selection plaques, and an oil counter placed inside the board to avoid viewport clipping at the lever.
 
 - Camera framing now keeps the traveler above live dialogue/action panels at room edges. Traveler and Beth remain upright through camera turns; Beth's following and hop animation use the viewing direction. Added a large-text camera-turn walking journey covering four orientations, snap/easing, zoom, and ending/Continue.

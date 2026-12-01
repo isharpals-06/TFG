@@ -1,24 +1,19 @@
 # Roadmap
 
-The creator is a beginner with a few hours per week. Deliver small, understandable milestones and keep the full 2–3 hour target visible. Implementation is authorized and in progress.
+The creator is a beginner with a few hours per week. Deliver understandable milestones while preserving the approximately 2–3 hour first-play target. Implementation is authorized and in progress; no versioned release has been published.
 
 ## Milestones
 
-1. **Foundation** — create the Godot project, title, controls, movement, camera, local state, and first interaction loop. Initial source pass is present.
-2. **Core journey loop** — add Beth, clue journal, three hint levels, first rune puzzle, save/resume, settings, and pause. Prototype source is present; runtime review is still due.
-3. **Route and item loop** — connect the orchard, waterworks and optional lower cistern, optional reed causeway, empty quarter, archive, map chamber, reflection gallery, bell garden, and observatory; add water, household, lens, map-route, mirror, bell, wheel-order, causeway, cistern-valve, and village-gathering puzzles, keepsakes, item swapping, optional discoveries, and the cliffhanger. The expanded route is present; content is still short and unfinished.
-4. **Full content** — expand the world with enough authored exploration, puzzles, story fragments, and optional discoveries to meet the 2–3 hour target. Not complete.
-
-5. **Visual/audio production** — replace remaining placeholder drawing, refine area art/audio, and verify attribution. Pixel-art-style backgrounds now cover the title, twelve main locations, optional garden, causeway, reading room, and lower cistern; the traveler has a four-frame cycle, Beth has four expression poses, and area ambiences crossfade with quiet chord-tone motifs. Runtime review and final music/audio polish remain outstanding.
-6. **Quality and accessibility** — review controls, readability, motion, puzzle clarity, save recovery, and hint consequences in an end-to-end playthrough. Not complete.
-7. **Release** — a Windows x86_64 export and preset now exist locally. The export script builds from an isolated copy and refuses to report success on parser errors or a stale package. Runtime review, license choice, final release notes, and creator approval remain.
+1. **Foundation** — Godot project, title, traveler choice, direct movement, input mappings, camera, and local state exist. Walking routes exercise required interactions around authored obstacles. Physical device and full display review remain.
+2. **Core journey loop** — Beth, clue journal, three hint levels, escalating echo, inventory, settings, pause and save/resume exist. Panel input/layout and save-recovery checks cover defined cases; human usability and transition-interruption review remain.
+3. **Route and item loop** — twelve main locations, four branch locations, thirteen required puzzle stages, seven optional puzzles, history discoveries, and the inscription cliffhanger exist. [CONTENT_INVENTORY.md](../01-product/CONTENT_INVENTORY.md) lists them. Walking checks reach the ending and restore Continue, including both heavy-hint variants and camera turns.
+4. **Full content and pacing** — deepen authored exploration, distinct puzzles and connective story where chapters need them, then measure first-play discovery and solving. The approximately 2–3 hour experience is not established. Do not infer it from mechanism counts or known-answer execution time, and do not pad travel to meet it.
+5. **Visual/audio production** — generated backgrounds cover the title and sixteen locations; traveler walk/idle art, Beth expressions, procedural ambiences and area motifs exist. HUD contrast, central room captures, the cistern walks and departure-model relief have received local visual passes. Remaining foreground/overlay alignment, other puzzle states, animations, and audio quality need review and refinement.
+6. **Quality and accessibility** — automated journey, puzzle, panel, guidance, save and camera checks provide scoped evidence. Complete first-play comprehension, physical keyboard/controller use, custom bindings, all display scales and reduced-motion review before release. Passing automated checks does not close this milestone.
+7. **Release** — repeatable Windows export, embedded game data, SHA-256 manifest and a standalone-package startup check exist. Finish rights/license decisions, final credits and release notes, another-system visible launch, creator review and explicit publication approval.
 
 ## Current evidence
 
-Use [CONTENT_PLAN.md](CONTENT_PLAN.md) for the chapter pacing targets and the current content gap. The times are design goals and have not been measured in play.
+[TEST_PLAN.md](../05-testing/TEST_PLAN.md) records check commands and their limits. Direct-position and movement-driven journeys reach the cliffhanger and Continue. The heavy-hint route used 22 requests and 176 trace points, completed both altered later puzzles, and preserved consequences after reload. The camera route used all four orientations across twelve main rooms with larger text, snap/easing and zoom; it checked HUD clearance and upright actors at required targets. These are known-answer runs, not first-player timing or physical hardware reviews.
 
-The current Windows export includes return steps between Bell Court and the village and a village lane to the waterworks. Its checksum is recorded alongside the executable in `build/SHA256SUMS.txt`.
-
-An isolated Godot run began at a Bell Court checkpoint with the Archive record already collected. Using the room's interaction handlers, it read the keeper's list, returned to the village, collected the missed bowl record at the waterworks, saved and resumed in the village, solved the gathering, read the final record and returned to Bell Court. The run passed those checks and reported six live objects at shutdown. Their source needs investigation. Visual review, input-device review and a timed full playthrough are still open.
-
-A fresh, isolated Godot run selected the Mist mantle and completed all twelve main areas using their interaction handlers. The ending save held 20 journal entries including the message from the past. Returning to the title released the journey audio, and Continue restored the ending. This run positioned the traveler beside each interaction, so walking, visual readability, physical controls and first-play duration still need a playthrough.
+The local Windows package and its matching checksum live in the ignored `build/` folder. [DEPLOYMENT.md](../06-operations/DEPLOYMENT.md) records package checks; [CONTENT_PLAN.md](CONTENT_PLAN.md) keeps chapter pacing targets; [COMPLETION_AUDIT.md](COMPLETION_AUDIT.md) is the release-gap ledger. Keep those documents updated when evidence changes instead of treating old prototype statements as current blockers or completed release claims.

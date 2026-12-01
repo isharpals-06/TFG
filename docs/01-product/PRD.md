@@ -1,7 +1,7 @@
 # Product Requirements Document
 
 ## Status
-Working product baseline. The initial route exists in source, but it has not been playthrough-reviewed. The 2–3 hour target and release quality are not complete.
+Working product baseline. Automated interaction, walking, heavy-hint, and camera-turn routes reach the ending and restore Continue. Human first-play review, the 2–3 hour target, and release quality remain incomplete.
 
 ## Product
 The Forgotten World is a single-player isometric pixel-art narrative exploration and puzzle adventure. The experience is calm, mysterious, nostalgic, and occasionally melancholic. Storytelling relies on places, objects, animation, and limited text.
@@ -25,11 +25,11 @@ For players who enjoy calm exploration, environmental puzzles, atmosphere, and s
 - Four inventory slots as a provisional baseline; most items reusable, rare consumables, swap when full.
 - Journal automatically animates discovered clues into an archive; players make connections themselves.
 - Mostly short observation-led puzzles, with occasional multi-step puzzles across connected areas.
-- Wrong attempts are free. Puzzle progress usually persists after leaving.
+- Wrong attempts do not consume keepsakes. Resettable model quantities, such as lantern oil, support experimentation without a timer. Puzzle progress usually persists after leaving.
 - Solutions may open routes, reveal history, and visibly change the environment.
 - Optional puzzles mainly reward extra history and restoration, sometimes a shortcut.
 - Main-route difficulty rises gradually; optional puzzles may be harder.
-- Prototype camera follows the traveler, offers limited zoom and quarter turns, and can snap instead of easing. Reframing and foreground occlusion handling remain open.
+- Camera follows, offers limited zoom and flat-map quarter turns, and can snap instead of easing. HUD-aware framing and upright character art are implemented; broader foreground handling and visual review remain open.
 - Beth is primarily a subtle guide, with companion reactions and occasional puzzle-partner moments.
 
 ## Narrative direction
@@ -38,7 +38,7 @@ The opening combines an ancient structure, an unusual medallion, crossing into a
 ## Hint consequences
 Beth offers a gentle nudge, a clearer clue, and a near-solution. Repeated use escalates an in-world effect, communicated through the environment and Beth rather than a direct warning. Effects build within a puzzle, mostly recede afterward, and leave a small trace. Across the journey they may change Beth, later puzzle variants, optional discoveries, and ending presentation. The main route remains completable.
 
-Current prototype: each hint adds an echo; every second request makes the added cost higher. A solved puzzle clears its local echo, while the journey-wide trace remains and changes the world tint, Beth, and the ending image. If eight or more hints have been used before entering the Bell Court, a pale fifth echo note is added to its visible carving and bell pattern. At twelve or more before the High Steps, the middle vane's direction changes and a doubled arrow shows the new direction in the map and journal. Both routes remain completable by following their changed clues. Additional hint-dependent variations still need design and runtime review.
+Current prototype: each hint adds an echo; every second request makes the added cost higher. A solved puzzle clears its local echo, while the journey-wide trace remains and changes the world tint, Beth, and the ending image. If eight or more hints have been used before entering the Bell Court, a pale fifth echo note is added to its visible carving and bell pattern. At twelve or more before the High Steps, the middle vane's direction changes and a doubled arrow shows the new direction in the map and journal. Both routes remain completable by following their changed clues. A heavy-hint walking route completes both variants, the ending, and Continue with escalating displayed/charged costs. Human balance and presentation review remain open.
 
 ## First playable slice
 A small opening sequence demonstrating movement, camera, interaction, one environmental puzzle, a visible world response, Beth, one journal entry, and a prototype of hint consequences. Placeholder art and writing are acceptable.
@@ -48,6 +48,10 @@ A player can move and interact without unexplained friction; fair clues support 
 
 ## Completion gap
 
-The current implementation routes through twelve main spaces: crossing, ruins, orchard, waterworks, empty quarter, archive, map chamber, reflection gallery, bell garden, highland refuge, highland steps, and observatory, with optional lower-cistern, restored-garden, reed-causeway, and west-house-reading-room branches. The map chamber extends the Archive route with a saved spring → bridge → village sequence and a ledger about shared flood-season work; it adds no clue about the traveler. The lower cistern branches from the restored waterworks and offers a saved four-turn valve sequence, a river-glass discovery, and a water-sharing ledger without blocking the village gate. Restoring the village households opens the reading room's saved three-marker puzzle and two ordinary-life records. The waterworks adds a four-mark wheel sequence, an optional household waterline record, and the passage into the village. The causeway adds a seven-step crossing puzzle, an optional departure record, and a return path into the waterworks. Solving the Archive opens a return stair to the village well and an optional reflection clue. Three ordinary-history records from the waterworks, Archive, and bell garden unlock a saved bowl → lamp → bell sequence at the well, revealing the valley's last gathering. The archive's mirror shard reveals an optional second lens path and keeper's note after the main stair opens. In the observatory, the keeper's star chart guides a required three-arm astrolabe alignment before the inscription can be approached; the opened drawer holds an optional weather ledger. The route has ten main puzzle mechanisms, six optional puzzles, optional valley-history records, and generated backgrounds throughout. It has not been timed or reviewed in a complete runtime playthrough and is shorter than the 2–3 hour target. Character animation, final audio, accessibility review, and full-route runtime review remain release work. A local Windows x86_64 export passed a startup review through the crossing but is not a finished release.
+The current source contains twelve main locations, four branch locations, thirteen required puzzle stages, and seven optional puzzles. [CONTENT_INVENTORY.md](CONTENT_INVENTORY.md) lists mechanisms, completion flags, and what is excluded from those counts. Required additions include the waterworks channel board, village departure model, and observatory signal lanterns; the cistern measuring lesson is optional.
 
-The village well is one of six optional puzzles. It becomes available after the player finds the waterworks bowl record, the Archive's last catalogue entry, and the bell keeper's list. Its saved bowl → lamp → bell sequence restores an account of the valley's final gathering; it adds no clue about the traveler. This content has not received runtime review or a playtime estimate.
+Known-answer walking routes prove that the required journey and both hint-altered variants can reach the cliffhanger and restore Continue. Camera checks use all four orientations across the route. These checks do not measure first-player discovery, reading, or solving time and do not establish the approximately 2–3 hour experience.
+
+The inscription remains the only clear sign of the traveler's link to the past. Optional histories concern the valley's people: the gathering connects records from the waterworks, Archive and bells, while the mirror shard and lower cistern reveal further ordinary history.
+
+Content depth and first-play pacing, remaining art/foreground alignment, character and audio polish, physical control/accessibility review, rights and licensing, and final release preparation remain open. Use [CONTENT_PLAN.md](../04-development/CONTENT_PLAN.md) for pacing targets and [COMPLETION_AUDIT.md](../04-development/COMPLETION_AUDIT.md) for current evidence and unfinished work. A local Windows executable exists; no versioned release has been published.

@@ -17,4 +17,4 @@
 
 ## Deferred
 
-External pixel editor, audio editor, Windows export template, signing, storefront, distribution channel, and any paid service. Do not add a dependency unless it solves a real project need.
+External pixel editor, audio editor, signing, storefront, distribution channel, and any paid service. The matching Windows export template is installed and used by the local exporter. Do not add a dependency unless it solves a real project need.

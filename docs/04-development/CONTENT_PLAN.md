@@ -22,7 +22,7 @@ The main chapter targets total approximately 135 minutes. Optional paths should 
 - The village well's saved bowl → lamp → bell sequence connects three records from separate locations and reveals ordinary valley history.
 - The highland refuge adds a saveable rest area and three records between Bell Court and High Steps.
 - Optional records, wrong-input recovery, local saves, three hint levels, reduced motion, and a Windows export exist.
-- A repeatable automated journey reaches the ending and restores it through Continue. It uses known answers and positions the traveler at targets. A manual playthrough and first-time duration measurement remain open. The 2–3 hour target remains open.
+- Repeatable direct-position and walking journeys reach the ending and restore it through Continue. Walking variants cover heavy hint use and camera turns; all use known answers. A manual first-play review and duration measurement remain open. The 2–3 hour target remains open. [CONTENT_INVENTORY.md](../01-product/CONTENT_INVENTORY.md) lists the current mechanisms and completion flags.
 
 ## Completion approach
 
