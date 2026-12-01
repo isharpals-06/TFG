@@ -9,3 +9,5 @@ Before release, review a fresh save and Continue path, all main puzzles without 
 Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1` from the project root. To check the exported resources, append `-Pack 'build/The Forgotten World.exe'`.
 
 The launcher gives the test a fresh temporary APPDATA directory and restores the environment afterward, protecting player saves. It checks the unread-carving gate, incorrect first note, saved partial sequence, water–seed–moon solution, journal reward, orchard return checkpoint, and garden re-entry. It positions the traveler at targets and invokes interaction handlers; it does not test walking or actual device input.
+
+It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.

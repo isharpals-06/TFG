@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Puzzle clue objects remain inspectable after their first reading while the related puzzle is unsolved, allowing players to compare the physical clue with its mechanism.
+
 - Hidden garden chimes now use distinct tones and an arrangement that must be interpreted from the carving, cup, and bench clues. Added an isolated regression check for the solution, partial saves, and return route.
 
 - Context prompts follow the last-used keyboard or controller; controller movement labels show stick directions and button labels use positions such as South and East.

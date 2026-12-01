@@ -39,11 +39,42 @@ func run() -> void:
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
 	room = current_scene
+	var garden_flags: Dictionary = state.story_flags.duplicate(true)
+	var clue_checks := [
+		["ruins", "mosaic", "resonance_clue_seen"],
+		["orchard", "orchard_mural", "orchard_mural_seen"],
+		["waterworks", "waterworks_map", "waterworks_map_seen"],
+		["cistern_vault", "cistern_mural", "cistern_mural_seen"],
+		["reed_causeway", "causeway_marks", "causeway_marks_seen"],
+		["empty_quarter", "quarter_mural", "quarter_mural_seen"],
+		["reading_room", "reading_mural", "reading_mural_seen"],
+		["archive", "archive_mural", "archive_mural_seen"],
+		["gallery", "gallery_mural", "gallery_mural_seen"],
+		["map_chamber", "map_chamber_mural", "map_chamber_mural_seen"],
+		["bell_court", "bell_mural", "bell_mural_seen"],
+		["high_steps", "high_steps_map", "high_steps_map_seen"],
+		["observatory", "observatory_chart", "observatory_chart_seen"]
+	]
+	for clue in clue_checks:
+		room.phase = clue[0]
+		state.story_flags = {clue[2]: true}
+		var found := false
+		for target in room._get_targets():
+			if target.id == clue[1]:
+				found = true
+		check(found, "Unsolved puzzle must retain read clue: " + clue[1])
+	state.story_flags = garden_flags
+	room.phase = "quiet_garden"
 	await interact("garden_chime_1")
 	check(state.puzzle_progress.get("quiet_garden_sequence", 0) == 0, "Unread carving should not advance the song")
 	await interact("garden_carving", true)
 	await interact("garden_cup", true)
 	await interact("garden_bench", true)
+	var entries_before: int = state.journal_entries.size()
+	await interact("garden_carving", true)
+	await interact("garden_cup", true)
+	await interact("garden_bench", true)
+	check(state.journal_entries.size() == entries_before, "Re-reading clues must not duplicate journal entries")
 	await interact("garden_chime_0")
 	check(state.puzzle_progress.get("quiet_garden_sequence", 0) == 0, "Moon cannot start the song")
 	await interact("garden_chime_1")
