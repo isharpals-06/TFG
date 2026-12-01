@@ -53,7 +53,7 @@ const CAUSEWAY_STEP_MARKS := ["moon", "water", "seed", "water"]
 const QUARTER_OBJECTS := ["book", "bowl", "seed", "lamp"]
 const QUARTER_START := {"west": 2, "north": 0, "east": 3, "south": 1}
 const QUARTER_SOLUTION := {"west": 0, "north": 1, "east": 2, "south": 3}
-const READING_PICTURES := {"crossing": Vector2(150, 121), "passage": Vector2(293, 222), "bank": Vector2(388, 273)}
+const READING_PICTURES := {"crossing": Vector2(150, 211), "passage": Vector2(293, 222), "bank": Vector2(388, 273)}
 const READING_START := {"west": 2, "center": 2, "east": 0}
 const READING_SOLUTION := {"west": 0, "center": 1, "east": 2}
 const MAP_ROUTE_SEQUENCE := ["spring", "bridge", "village"]
@@ -91,6 +91,8 @@ var camera_snap := false
 var camera_zoom := 1.0
 var transitioning := false
 var _water_motion_time := 0.0
+var _collision_phase := ""
+var _room_obstacles: StaticBody2D
 
 func _ready() -> void:
 	camera_snap = bool(RunState.settings.get("snap_camera", false))
@@ -143,6 +145,7 @@ func _ready() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	_update_room_collision()
 	if journal_panel != null and not journal_place_picker.get_popup().visible:
 		var axis := Input.get_axis("move_up", "move_down")
 		if axis == 0.0:
@@ -250,9 +253,32 @@ func _create_traveler() -> void:
 			_:
 				traveler.position = Vector2(320, 248)
 	traveler.movement_bounds = Rect2(22, 40, 596, 300)
+	if phase == "reading_room":
+		traveler.position.y = maxf(traveler.position.y, 206.0)
 	traveler.z_index = 10
 	add_child(traveler)
 	RunState.update_checkpoint(phase, traveler.global_position)
+	_update_room_collision()
+
+func _update_room_collision() -> void:
+	if phase == _collision_phase:
+		return
+	_collision_phase = phase
+	if is_instance_valid(_room_obstacles):
+		_room_obstacles.free()
+	_room_obstacles = StaticBody2D.new()
+	_room_obstacles.collision_layer = 1
+	_room_obstacles.collision_mask = 2
+	add_child(_room_obstacles)
+	if phase == "reading_room":
+		# Shelves and the desk occupy the rear of this painted interior.
+		# Interaction anchors sit on the floor in front of those surfaces.
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(640, 198)
+		var collider := CollisionShape2D.new()
+		collider.shape = shape
+		collider.position = Vector2(320, 99)
+		_room_obstacles.add_child(collider)
 
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
 	match checkpoint_name:
@@ -572,13 +598,13 @@ func _get_targets() -> Array[Dictionary]:
 		for picture in READING_PICTURES:
 			reading_targets.append({"id": "reading_picture_" + picture, "name": "the " + picture + " drawing", "position": READING_PICTURES[picture]})
 		if not RunState.story_flags.get("reading_mural_seen", false) or not RunState.story_flags.get("reading_puzzle_solved", false):
-			reading_targets.append({"id": "reading_mural", "name": "the children's lesson slate", "position": Vector2(519, 87)})
+			reading_targets.append({"id": "reading_mural", "name": "the children's lesson slate", "position": Vector2(519, 205)})
 		if not RunState.story_flags.get("reading_puzzle_solved", false):
-			reading_targets.append({"id": "reading_tile_west", "name": "the west study marker", "position": Vector2(431, 152)})
-			reading_targets.append({"id": "reading_tile_center", "name": "the center study marker", "position": Vector2(503, 152)})
-			reading_targets.append({"id": "reading_tile_east", "name": "the east study marker", "position": Vector2(575, 152)})
+			reading_targets.append({"id": "reading_tile_west", "name": "the west study marker", "position": Vector2(431, 208)})
+			reading_targets.append({"id": "reading_tile_center", "name": "the center study marker", "position": Vector2(503, 208)})
+			reading_targets.append({"id": "reading_tile_east", "name": "the east study marker", "position": Vector2(575, 208)})
 		elif not RunState.story_flags.get("reading_lesson_seen", false):
-			reading_targets.append({"id": "reading_ledger", "name": "the open lesson book", "position": Vector2(547, 148)})
+			reading_targets.append({"id": "reading_ledger", "name": "the open lesson book", "position": Vector2(547, 211)})
 		reading_targets.append({"id": "reading_return", "name": "the doorway back to the village square", "position": Vector2(42, 203)})
 		return reading_targets
 	if phase == "archive":

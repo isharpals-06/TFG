@@ -22,6 +22,8 @@ Use `-TestScript tests/archive_regression.gd -SuccessMarker 'ARCHIVE_REGRESSION:
 
 ## Reading-room route regression
 
+The reading-room check also drives movement actions into the furniture boundary, verifies the study marker is reachable from the floor, and walks away. It exercises Godot physics rather than teleporting for that part of the check.
+
 Use the isolated launcher with `-TestScript tests/reading_regression.gd -SuccessMarker 'READING_REGRESSION: PASS'`, optionally appending `-Pack 'build/The Forgotten World.exe'`. It reads all three drawings, reloads a partially aligned marker, completes the lesson, reads the reward, returns to the village, and verifies the saved record. Physical movement and visual readability still require review.
 
 ## Opening route regression

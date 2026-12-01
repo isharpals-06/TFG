@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Traveler foot collider and the first room geometry pass: the reading-room shelves and desk now block walking, with reachable floor interaction anchors and recovery for older checkpoints behind the boundary. Other rooms still require authored geometry.
+
 - Repeatable isolated full-journey check covering all required puzzles, the ending save, and Continue. Test runs now reject Godot runtime errors even when a success marker is printed.
 - Ending button takes focus immediately, avoiding a deferred focus call after a rapid return to the title.
 
