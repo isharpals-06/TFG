@@ -19,6 +19,8 @@ Version 1 saves are accepted and receive a conservative estimated hint-use count
 
 Versions 1–3 also repair absent Bell Court/High Steps variant decisions when the corresponding reached flag is present, using the loaded request count (including version 1's estimate). An explicitly stored false decision remains false even if later requests crossed the threshold. The schema remains version 3; grouped room commits change write ordering, not the serialized field format.
 
+Completed endings also require the `message_from_past` journal ID. If an older reached ending lacks it, loading adds it in memory. At the 128-entry import limit, the oldest entry makes room for this mandatory ending record; normal project content remains below that limit. Loading does not rewrite files, and explicit unfinished endings receive no message. Fresh inscription completion saves the flag and message in one record, with no duplicate clue on repeated completion.
+
 ## Current limitations
 
 Writes go to a temporary file, rotate a valid prior file to `.bak`, then replace the primary save. Loading falls back to the backup when the primary JSON is malformed. Inventory IDs and capacity, clue IDs and count, boolean story flags, supported settings, nested puzzle keys and ranges, binding actions and ranges, bounded hint counters/playtime, and checkpoint coordinates are validated before use. The current room and a bounded player position are saved; named save slots are not implemented.

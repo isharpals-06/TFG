@@ -20,6 +20,8 @@ The audio-continuity package (`89e1e4ed8f3ab62523d3d42697df8b9403aff32dc6b0e7cc2
 
 The grouped-arrival package (`72cc46836566ce7381280b5649cfe1e06335dd59d2bd425267cea5acb77141f0`) passed 100 committed-save snapshot reloads across 25 room-transition cases in both motion modes, retaining inventory/selection, journal, puzzle values and hint trace with 50 committed destinations. The heavy-hint walking journey and extended versions 1–3 recovery checks also passed against its embedded resources. Filesystem-rename termination and interruption during puzzle rewards/inscription are separate remaining review cases.
 
+The inscription-save package (`2ebdbfc2e9158b8eac057662afcced9f5b567c608f329fd9a79238a86cf6180e`) passed actual reveal/Continue replay for eight committed snapshots across both text and motion options, plus the extended versions 1–3 recovery checks. Replays confirmed intermediate glyphs only in normal motion, a full-message reading pause, no premature journal message, replayable unfinished reveals and paired completed-ending data. Puzzle-reward and filesystem-interruption review remain separate.
+
 ## Check the standalone package
 
 ```powershell

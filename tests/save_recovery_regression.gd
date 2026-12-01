@@ -80,6 +80,25 @@ func run() -> void:
 			write_json(state.SAVE_PATH, variant_save)
 			check(state.load_game(), "Explicit legacy normal variants must load")
 			check(not state.story_flags.get("bell_echo_variant", true) and not state.story_flags.get("high_steps_echo_variant", true), "Explicit normal variants must survive later hint requests")
+	for version in [1,2,3]:
+		var ending_save := valid.duplicate(true)
+		ending_save["version"] = version
+		ending_save["puzzle_progress"] = {"first_gate":2}
+		ending_save["story_flags"] = {"ending_revealed":true}
+		ending_save["journal_entries"] = []
+		write_json(state.SAVE_PATH, ending_save)
+		check(state.load_game() and state.journal_entries.has("message_from_past"), "Completed legacy ending must recover its journal message")
+		check(not JSON.parse_string(FileAccess.get_file_as_string(state.SAVE_PATH)).get("journal_entries",[]).has("message_from_past"), "Loading an ending repair must not overwrite the original save")
+		ending_save["story_flags"]["ending_revealed"] = false
+		write_json(state.SAVE_PATH, ending_save)
+		check(state.load_game() and not state.journal_entries.has("message_from_past"), "Unfinished legacy reveal must not gain the final message")
+		ending_save["story_flags"]["ending_revealed"] = true
+		for index in range(128):
+			ending_save["journal_entries"].append("record_" + str(index))
+		write_json(state.SAVE_PATH, ending_save)
+		check(state.load_game() and state.journal_entries.size() == 128 and state.journal_entries.has("message_from_past"), "Mandatory ending repair must respect the imported journal cap")
+		state.commit_inscription_reveal()
+		check(state.journal_entries.count("message_from_past") == 1, "Repeated ending completion must not duplicate its message")
 	write_json(state.SAVE_PATH, {"version":4})
 	write_json(state.SAVE_PATH + ".bak", {"version":4})
 	check(not state.load_game(), "Two unsupported saves must fail cleanly")

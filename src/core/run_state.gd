@@ -448,6 +448,24 @@ func commit_room_checkpoint(phase_name: String, position: Vector2, story_changes
 	story_flags.merge(story_changes, true)
 	save_game()
 
+func commit_inscription_reveal() -> void:
+	var was_revealed: bool = story_flags.get("ending_revealed", false)
+	var added_message := _ensure_inscription_record()
+	story_flags["ending_revealed"] = true
+	if not was_revealed or added_message:
+		save_game()
+	if added_message:
+		clue_recorded.emit("message_from_past")
+
+func _ensure_inscription_record() -> bool:
+	if journal_entries.has("message_from_past"):
+		return false
+	# The mandatory ending record takes priority if an imported journal is full.
+	while journal_entries.size() >= 128:
+		journal_entries.remove_at(0)
+	journal_entries.append("message_from_past")
+	return true
+
 func set_story_flag(flag_name: String, value: Variant = true) -> void:
 	story_flags[flag_name] = value
 	save_game()
@@ -579,6 +597,8 @@ func load_game() -> bool:
 		story_flags["bell_echo_variant"] = hint_uses >= 8
 	if story_flags.get("reached_high_steps", false) and not story_flags.has("high_steps_echo_variant"):
 		story_flags["high_steps_echo_variant"] = hint_uses >= 12
+	if story_flags.get("ending_revealed", false):
+		_ensure_inscription_record()
 	seconds_since_autosave = 0.0
 	inventory_changed.emit(inventory)
 	hint_echo_changed.emit(hint_echo)

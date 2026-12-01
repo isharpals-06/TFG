@@ -24,4 +24,6 @@ Room arrival → update destination collision/recover a safe floor position → 
 
 On loading an older save, reached Bell Court/High Steps rooms with absent variant decisions infer them from the saved hint-request count. Explicit true or false decisions are preserved. This repair stays in memory until a normal subsequent save; loading does not overwrite the primary or backup.
 
+The inscription's start saves a replayable observatory checkpoint. Its animation and reading pause do not persist a completed ending. `RunState.commit_inscription_reveal` then stores `ending_revealed` and `message_from_past` together, before emitting the clue notification. Older completed saves with a missing message repair that journal entry on load; unfinished saves do not gain it.
+
 Playtime pauses while journal, inventory, hints, pause, and ending overlays are open.

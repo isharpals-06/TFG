@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Inscription completion now saves the ending flag and journal message together; interrupted reveals remain replayable. Older completed saves recover a missing message without revealing it in unfinished journeys. Added actual reveal/Continue snapshot checks across both text and motion options.
+
 - Room arrivals now save the checkpoint, branch flags and hint-dependent variant as one record, preventing partial doorway saves from restoring the wrong room or variant. Added replay coverage for 100 committed transition snapshots in both motion modes and legacy recovery of absent variant decisions while preserving explicit normal choices.
 
 - Corrected ambience loop discontinuities and the deep area-crossfade volume dip. Ambient frequencies now complete whole cycles within the loop and motifs release before boundaries; fades use equal-power amplitude gains. Added signal, mix-headroom, mute/resume, interrupted-fade and cleanup checks.

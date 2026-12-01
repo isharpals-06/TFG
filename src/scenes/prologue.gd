@@ -2617,8 +2617,7 @@ func _show_inscription_reveal(revealed_count: int) -> void:
 
 func _finish_inscription_reveal() -> void:
 	RunState.set_journey_active(false)
-	RunState.set_story_flag("ending_revealed")
-	RunState.record_clue("message_from_past")
+	RunState.commit_inscription_reveal()
 	beth.react_to_discovery()
 	Soundscape.play_event("complete")
 	_set_status("Beth turns toward the medallion. The last mark gives a faint pulse beneath your hand.")
