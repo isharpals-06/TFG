@@ -1,20 +1,5 @@
 extends "res://tests/garden_regression.gd"
 
-func walk_to(destination: Vector2) -> void:
-	for frame in range(500):
-		var delta: Vector2 = destination - room.traveler.position
-		if delta.length() < 5.0:
-			break
-		var input_vector := Vector2(delta.x + delta.y * 2.0, delta.y * 2.0 - delta.x).normalized()
-		Input.action_press("move_right", maxf(input_vector.x, 0.0))
-		Input.action_press("move_left", maxf(-input_vector.x, 0.0))
-		Input.action_press("move_down", maxf(input_vector.y, 0.0))
-		Input.action_press("move_up", maxf(-input_vector.y, 0.0))
-		await physics_frame
-	for action in ["move_right", "move_left", "move_down", "move_up"]:
-		Input.action_release(action)
-	check(room.traveler.position.distance_to(destination) < 6.0, "Walkable route around table must reach " + str(destination))
-
 func run() -> void:
 	if OS.get_environment("TFW_TEST_ISOLATED") != "1":
 		quit(2)

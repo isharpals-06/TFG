@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Waterworks basin now blocks walking while both side routes and the rear wheel path remain traversable. Bowl record sits on dry paving; old basin checkpoints recover outside the water.
+
 - Bell Court rear wall and bench now block walking, with bell ropes, carving, bench, and onward door reachable from the paving. Added regression coverage for both normal and hint-altered bell sequences.
 
 - Lower cistern now has solid water boundaries and three visible maintenance walkways to its valves. Old water/machinery checkpoints recover onto the floor, and the clock can be read from its landing.

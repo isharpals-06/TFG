@@ -531,7 +531,7 @@ func _get_targets() -> Array[Dictionary]:
 		if not RunState.story_flags.get("waterworks_map_seen", false) or not RunState.story_flags.get("waterworks_solved", false):
 			waterworks_targets.append({"id": "waterworks_map", "name": "the channel map", "position": Vector2(320, 76)})
 		if not RunState.story_flags.get("waterworks_bowl_record_seen", false):
-			waterworks_targets.append({"id": "waterworks_bowls", "name": "three small bowls by the channel", "position": Vector2(112, 245)})
+			waterworks_targets.append({"id": "waterworks_bowls", "name": "three small bowls by the channel", "position": Vector2(88, 272)})
 		if not RunState.story_flags.get("waterworks_solved", false):
 			waterworks_targets.append({"id": "waterwheel_west", "name": "the western waterwheel", "position": Vector2(173, 151)})
 			waterworks_targets.append({"id": "waterwheel_center", "name": "the middle waterwheel", "position": Vector2(320, 128)})
