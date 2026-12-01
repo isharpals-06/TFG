@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Fixed frame-wide input polling replaying actions on unrelated events: concurrent keyboard/controller events could turn a puzzle or camera multiple times, or immediately close a newly opened panel. Journey actions now dispatch from the triggering event, ignoring keyboard echo/releases. Added burst coverage for puzzle turns, camera/zoom/snap, panel toggles, hint charges and a custom binding.
+
 - Controls now show keyboard/controller bindings together on backed, compact rows, follow keyboard/controller focus and retain the edited row after remapping. Reset controls restores both devices without replacing journey progress. Escape/controller cancel works through Controls, Settings, traveler choice and saved-journey confirmation. Added synthetic remapping, reset, reload, navigation and world-input checks.
 
 - Restored village households keep their inspection points and doorway evidence after completion and Continue. Completed niches no longer turn, and the well carving remains available until the later gathering controls need its approach point.

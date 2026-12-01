@@ -191,6 +191,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(_event: InputEvent) -> void:
 	if transitioning:
 		return
+	# Dispatch this event, not the frame-wide pressed state: a stick update or
+	# key release arriving in the same frame must not repeat the previous action.
 	if _event.is_action_pressed("ui_cancel"):
 		var closed := true
 		if hint_panel != null:
@@ -207,53 +209,53 @@ func _unhandled_input(_event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if hint_panel != null:
-		if Input.is_action_just_pressed("hint_1"):
+		if _event.is_action_pressed("hint_1"):
 			_give_hint(1)
-		elif Input.is_action_just_pressed("hint_2"):
+		elif _event.is_action_pressed("hint_2"):
 			_give_hint(2)
-		elif Input.is_action_just_pressed("hint_3"):
+		elif _event.is_action_pressed("hint_3"):
 			_give_hint(3)
-		elif Input.is_action_just_pressed("hints") or Input.is_action_just_pressed("pause"):
+		elif _event.is_action_pressed("hints") or _event.is_action_pressed("pause"):
 			_close_hint_panel()
 		return
 	if pause_panel != null:
-		if Input.is_action_just_pressed("pause"):
+		if _event.is_action_pressed("pause"):
 			_close_pause_menu()
 		return
 	if inventory_panel != null:
-		if Input.is_action_just_pressed("inventory") or Input.is_action_just_pressed("pause"):
+		if _event.is_action_pressed("inventory") or _event.is_action_pressed("pause"):
 			_close_inventory()
 		return
 	if journal_panel != null:
-		if Input.is_action_just_pressed("journal") or Input.is_action_just_pressed("pause"):
+		if _event.is_action_pressed("journal") or _event.is_action_pressed("pause"):
 			_close_journal()
 		return
-	if Input.is_action_just_pressed("pause"):
+	if _event.is_action_pressed("pause"):
 		_open_pause_menu()
-	elif Input.is_action_just_pressed("journal"):
+	elif _event.is_action_pressed("journal"):
 		_open_journal()
-	elif Input.is_action_just_pressed("hints"):
+	elif _event.is_action_pressed("hints"):
 		_open_hint_panel()
-	elif Input.is_action_just_pressed("inventory"):
+	elif _event.is_action_pressed("inventory"):
 		_open_inventory()
-	elif Input.is_action_just_pressed("use_item"):
+	elif _event.is_action_pressed("use_item"):
 		_use_selected_item()
-	elif Input.is_action_just_pressed("examine"):
+	elif _event.is_action_pressed("examine"):
 		_examine_target()
-	elif Input.is_action_just_pressed("pick_up"):
+	elif _event.is_action_pressed("pick_up"):
 		_pick_up_target()
-	elif Input.is_action_just_pressed("activate"):
+	elif _event.is_action_pressed("activate"):
 		_activate_target()
-	if Input.is_action_just_pressed("camera_left"):
+	if _event.is_action_pressed("camera_left"):
 		camera_target_rotation -= PI / 2.0
-	if Input.is_action_just_pressed("camera_right"):
+	if _event.is_action_pressed("camera_right"):
 		camera_target_rotation += PI / 2.0
-	if Input.is_action_just_pressed("camera_snap_toggle"):
+	if _event.is_action_pressed("camera_snap_toggle"):
 		camera_snap = not camera_snap
 		RunState.set_setting("snap_camera", camera_snap)
-	if Input.is_action_just_pressed("zoom_in"):
+	if _event.is_action_pressed("zoom_in"):
 		camera_zoom = minf(camera_zoom + 0.05, 1.1)
-	if Input.is_action_just_pressed("zoom_out"):
+	if _event.is_action_pressed("zoom_out"):
 		camera_zoom = maxf(camera_zoom - 0.05, 0.9)
 
 func _create_traveler() -> void:

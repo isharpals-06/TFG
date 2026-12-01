@@ -2,6 +2,8 @@
 
 The full-game goal remains open. Current checks prove an executable route and local progress persistence; they do not prove a finished 2–3 hour game.
 
+An input-burst check reproduced duplicate puzzle/camera turns and immediate panel closures when unrelated events arrived in the same frame. Discrete commands now dispatch from their actual event, with keyboard echo/releases ignored. The Windows artifact `02a03de54832949b5ce4235eab8e7976178b819c05190e314f34c96884b64bef` passed burst checks (including controller motion, custom activation and exact hint charges), panel navigation, the twelve-room/four-angle camera journey through ending/Continue, and copied-executable startup. These are synthetic event checks, not physical device or first-play evidence.
+
 Controls now shows both device bindings in compact, backed rows and retains the edited row's focus. Reset restores both devices while preserving journey data. Leaving/resetting cancels pending captures; Escape/controller cancellation covers menu subpages and save replacement. Synthetic checks exercise all eighteen keyboard mappings, a controller remap, conflict/cancel behavior, reload/reset, every row's focus/scrolling in both text sizes and a custom-key world interaction. First/last-row renders were reviewed. This provides scoped input/UI evidence; physical devices and a complete custom-control route remain unverified.
 
 The controls artifact (`6cc325ab4f4b291807b178c9b3a704f48369894dced3dbb8f3fab5a4e0059537`) passed packaged controls, credits, journey-panel and save-recovery checks plus copied-executable startup.

@@ -1,5 +1,9 @@
 # Test Plan
 
+## Multiple events in one frame
+
+Run the isolated launcher with `-TestScript tests/input_dispatch_regression.gd -SuccessMarker 'INPUT_DISPATCH_REGRESSION: PASS' -MaxFrames 6000`, adding the Windows `-Pack` argument when validating an export. A deliberate press, keyboard echo, unrelated key, controller-stick updates and releases arrive before the next frame. Puzzle turns, camera turns/zoom/snap, panel opening/closing and all three hint shortcuts must respond once; each hint charges the expected cost once. Controller and remapped-key activation also receive burst checks. This reproduced multiple turns and immediate panel closures before event-specific dispatch was implemented; it is synthetic event evidence, not a physical hardware review.
+
 ## Controls and defaults regression
 
 Run `scripts/test_garden.ps1 -TestScript tests/controls_regression.gd -SuccessMarker 'CONTROLS_REGRESSION: PASS' -MaxFrames 12000`, optionally with the Windows `-Pack` argument. It navigates all remapping rows by synthetic D-pad events in both text sizes, checks focus scrolling, captures keyboard/controller changes, rejects conflicts, cancels a capture, reloads overrides and resets exact live defaults without losing journey data. All eighteen keyboard actions are rebound and reloaded; a custom physical-key event must wake Beth while its replaced default does nothing. Menu cancellation covers Controls, Settings, traveler choice and save-replacement confirmation. This does not prove physical controller/hardware behavior or a complete custom-binding playthrough.

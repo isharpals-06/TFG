@@ -29,6 +29,8 @@ All automated runs must isolate APPDATA to protect player saves. Use `scripts/te
 
 ## Remaining work
 
+Journey `_unhandled_input` now uses the triggering event for discrete actions. Do not restore frame-wide `Input.is_action_just_pressed` there: a reproduced bug replayed puzzle/camera commands and closed freshly opened panels on unrelated events. Continuous movement still polls held actions in physics. `input_dispatch_regression.gd` verifies same-frame key echo/releases, unrelated keys/stick motion, controller/custom activation, panel toggles and exact hint charges. Packaged burst/panel checks and the complete four-angle camera journey passed for artifact `02a03de54832949b5ce4235eab8e7976178b819c05190e314f34c96884b64bef`.
+
 Recent control work adds a tested Reset controls action, dual-device binding labels, compact backed rows, retained remap focus and menu Back/Escape navigation. `tests/controls_regression.gd` covers all eighteen keyboard remaps/reload, one pad remap, exact reset without journey loss, row navigation in both text sizes and one custom-key world interaction. Leaving/resetting cancels pending capture. Credits and journey-panel checks also passed after the shared menu-back change. Physical input and full custom-control route coverage remain open.
 
 The full-game goal remains active. First-play discovery, comprehension and approximately 2–3 hour duration have not been measured. Known-answer routes take minutes and cannot establish those requirements. Continue authored content and production work; [CONTENT_PLAN.md](../04-development/CONTENT_PLAN.md) and [COMPLETION_AUDIT.md](../04-development/COMPLETION_AUDIT.md) preserve the full target.
