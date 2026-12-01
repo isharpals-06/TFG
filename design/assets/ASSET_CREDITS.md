@@ -31,7 +31,9 @@
 
 ## Third-party assets
 
-No third-party art, font, music, sound, code, or plugin has been incorporated into the current prototype. The links in `design/references/VISUAL_REFERENCES.md` are inspiration references only and must not be copied into the game without rights confirmation.
+No externally sourced game art, font package, music, sound library, code package, or plugin has been added to the project. Godot's runtime includes its own bundled components and default font; their engine-supplied copyright notices and license texts are available offline under About & credits → Engine notices. The links in `design/references/VISUAL_REFERENCES.md` are inspiration references only and must not be copied into the game without rights confirmation.
+
+About & credits → Asset credits displays this provenance document inside the standalone game. The export preset explicitly includes it so players do not need the repository or an internet connection to read it.
 
 ## Release review
 

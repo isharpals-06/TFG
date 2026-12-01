@@ -7,6 +7,7 @@ The game uses a 320×180 logical viewport with integer viewport scaling. Keep in
 ## Current components
 
 - Title: Begin/Continue, traveler palette choice, Controls, Settings, Quit.
+- About & credits includes offline Asset credits and Engine notices pages. Long documents support arrow/D-pad/stick or wheel scrolling; East/B or Escape returns to About, then to the title. Engine copyright and license data comes from the running Godot binary. Menu buttons refresh their theme minimum before using eighteen-pixel rows, including larger text.
 - Play HUD: current objective, journal/hints prompts, selected-keepsake status, interaction icon and action prompt, short status line, keyboard reminder.
 - Dark translucent plates support the header, nearby action prompt, status, and footer over bright or dark scenery. Empty nearby prompts hide their plate. The footer uses a six-pixel base font (eight with larger text); long remapped reminders trim at the edge. Objectives use concise wording and stay within their allocated width beside Notes/Hints.
 - Journal: scrollable clue list with place headings, open with the current Journal binding; newest discoveries appear first and stay grouped by their source area. Entries are observations, not automatic puzzle solutions.

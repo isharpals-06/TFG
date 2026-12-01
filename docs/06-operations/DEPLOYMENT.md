@@ -12,6 +12,8 @@ The HUD/cistern visual pass was exported as `b6b1664b711980ef9009b0bd1b430b04ae5
 
 The camera-framing package (`5ab1a7dcf5298ca97f50673bc8a0aa05d8572904df64f53ea657a856d60402d4`) passed the large-text camera-turn walking journey, ending/Continue, and normal/reduced-motion causeway regressions against its embedded resources. Four orientations were used across the twelve main rooms; this does not mean every room/angle combination was reviewed.
 
+The offline-credits package (`a2b50f94d96fdfa325bdec4ad1207fdb9e928006baa5614c7d83f678ac7ef51a`) passed the packaged credits regression. Asset provenance, engine copyright information and full engine-supplied license texts can be read inside the executable without the repository or internet access. The export preset explicitly includes `design/assets/ASSET_CREDITS.md`; retain that include when changing export settings. The game's own release license and final rights review remain open.
+
 ## Check the standalone package
 
 ```powershell

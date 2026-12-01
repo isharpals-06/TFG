@@ -16,3 +16,5 @@ The full-game goal remains open. Current checks prove an executable route and lo
 Do not close the goal using automated known-answer route completion as a substitute for the content, physical exploration, or first-play requirements.
 
 The village departure model's flat placeholder board and markers have been replaced with an authored wooden relief, stone banks, plank bridge, four role silhouettes, lantern, and numbered selection plaques. Initial, partial/selected, and completed states were reviewed in room renders. The oil counter was moved inside the board after the first render exposed right-edge clipping at the lever. This closes that local presentation issue; it does not complete the full art pass.
+
+Offline Asset credits and Engine notices are now available in the standalone build, including its bundled provenance document and engine-provided component copyright/license text. Packaged checks cover their content, scrolling/cancellation, and non-overlapping title/credit buttons in both text sizes. This supplies inspectable notices; the creator's license decision and final rights/release review are still required.

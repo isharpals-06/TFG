@@ -1,8 +1,30 @@
 extends Control
 
+const CREDIT_CATALOG := preload("res://src/core/credit_catalog.gd")
+
 var _view_root: Control
 var _has_focus_target := false
 var waiting_for_action := ""
+var _credits_scroll: ScrollContainer
+var _credits_offset := 0.0
+var _credits_back: Callable
+var _engine_notices_cache := ""
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_credits_scroll):
+		return
+	var direction := Input.get_axis("ui_up", "ui_down")
+	var bar := _credits_scroll.get_v_scroll_bar()
+	if absf(direction) > 0.05:
+		_credits_offset = clampf(_credits_offset + direction * 85.0 * delta, 0.0, maxf(0.0, bar.max_value - bar.page))
+		_credits_scroll.scroll_vertical = roundi(_credits_offset)
+	else:
+		_credits_offset = bar.value
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _credits_back.is_valid():
+		_credits_back.call()
+		get_viewport().set_input_as_handled()
 
 func _input(event: InputEvent) -> void:
 	if waiting_for_action.is_empty():
@@ -66,6 +88,9 @@ func _draw_distant_ruin(x: int, baseline: int, color: Color) -> void:
 	draw_rect(Rect2(x + 2, baseline - 37, 3, 4), color.lightened(0.08))
 
 func _clear_view() -> void:
+	_credits_scroll = null
+	_credits_back = Callable()
+	_credits_offset = 0.0
 	if is_instance_valid(_view_root):
 		remove_child(_view_root)
 		_view_root.queue_free()
@@ -102,11 +127,12 @@ func _show_main_menu() -> void:
 
 func _show_credits() -> void:
 	_clear_view()
+	_credits_back = _show_main_menu
 	_add_centered_title("About & credits", 22)
 	var version: Dictionary = Engine.get_version_info()
 	var version_text := "%s.%s.%s" % [version.get("major", 0), version.get("minor", 0), version.get("patch", 0)]
 	var credits := _label(
-		"The Forgotten World\n\nArt, characters, writing, and code: original project work. Full asset provenance is in design/assets/ASSET_CREDITS.md.\n\nAudio: original procedural synthesis in the project.\n\nEngine: Godot %s (MIT; godotengine.org/license).\n\nGame license: not selected. Rights remain with the creator until release terms are chosen." % version_text,
+		"Created with AI-assisted development.\nArt: OpenAI-generated images and procedural project artwork. Audio: project synthesis.\nGodot %s. Game rights remain reserved to the creator." % version_text,
 		7,
 		Color("#d2d7cb")
 	)
@@ -116,12 +142,47 @@ func _show_credits() -> void:
 	credits.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(22, 43)
-	scroll.size = Vector2(276, 96)
+	scroll.size = Vector2(276, 78)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_view_root.add_child(scroll)
 	scroll.add_child(credits)
+	_add_button("Asset credits", Vector2(22, 128), _show_asset_credits)
+	_add_button("Engine notices", Vector2(174, 128), _show_engine_notices)
 	_add_button("Back", Vector2(98, 151), _show_main_menu)
+
+func _show_asset_credits() -> void:
+	_show_credit_document("Asset credits", CREDIT_CATALOG.asset_provenance())
+
+func _show_engine_notices() -> void:
+	if _engine_notices_cache.is_empty():
+		_engine_notices_cache = CREDIT_CATALOG.engine_notices()
+	_show_credit_document("Engine notices", _engine_notices_cache)
+
+func _show_credit_document(title: String, text: String) -> void:
+	_clear_view()
+	_credits_back = _show_credits
+	_add_centered_title(title, 22)
+	var backing := ColorRect.new()
+	backing.position = Vector2(20, 40)
+	backing.size = Vector2(280, 101)
+	backing.color = Color("#111b20", 0.94)
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_root.add_child(backing)
+	_credits_scroll = ScrollContainer.new()
+	_credits_scroll.position = Vector2(24, 43)
+	_credits_scroll.size = Vector2(272, 95)
+	_credits_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_view_root.add_child(_credits_scroll)
+	var document := _label(text, 7, Color("#e1e4d7"))
+	document.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	document.custom_minimum_size.x = 260
+	document.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_credits_scroll.add_child(document)
+	var tip := _label("Scroll: arrows / D-pad / stick / wheel", 6, Color("#c2cfc3"))
+	tip.position = Vector2(24, 141)
+	_view_root.add_child(tip)
+	_add_button("Back", Vector2(98, 153), _show_credits)
 
 func _show_identity_choice() -> void:
 	_clear_view()
@@ -254,7 +315,6 @@ func _add_button(text: String, pos: Vector2, callback: Callable) -> void:
 	var large_text := bool(RunState.settings.get("large_text", false))
 	var button_width := maxf(124.0, minf(230.0, float(text.length()) * (10.0 if large_text else 8.0) * 0.62 + 14.0))
 	button.position.x -= (button_width - 124.0) * 0.5
-	button.size = Vector2(button_width, 18.0 + (2.0 if large_text else 0.0))
 	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_font_size_override("font_size", 10 if large_text else 8)
 	button.add_theme_color_override("font_color", Color("#d9e0d9"))
@@ -265,6 +325,10 @@ func _add_button(text: String, pos: Vector2, callback: Callable) -> void:
 	button.add_theme_stylebox_override("pressed", _button_style(Color("#49666a")))
 	button.pressed.connect(callback)
 	_view_root.add_child(button)
+	# Refresh the inherited theme before sizing; the cached default minimum
+	# otherwise leaves a 31-pixel button in an 18-pixel menu row.
+	button.update_minimum_size()
+	button.size = Vector2(button_width, 18.0)
 	if not _has_focus_target:
 		_has_focus_target = true
 		button.grab_focus()

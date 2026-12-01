@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Offline asset credits and engine/component notices are readable inside the standalone game, with controller/keyboard scrolling and Back navigation. The provenance document is explicitly included in exports. Fixed cached default button height causing menu overlap and footer clipping; checked both text sizes.
+
 - Added a mechanism/flag content inventory and reconciled product requirements, scope, roadmap and agent handoff with the current thirteen required stages, seven optional puzzles and scoped verification evidence. First-play duration and release quality remain open.
 
 - Village departure model now has an authored wooden relief, stone banks, plank bridge, distinct traveler silhouettes, a moving lantern, visible selection plaques, and an oil counter placed inside the board to avoid viewport clipping at the lever.
