@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Camera framing now keeps the traveler above live dialogue/action panels at room edges. Traveler and Beth remain upright through camera turns; Beth's following and hop animation use the viewing direction. Added a large-text camera-turn walking journey covering four orientations, snap/easing, zoom, and ending/Continue.
+
 - Room HUD now uses dark backing for readable objectives, action prompts, and controls over bright scenery. Increased footer text, shortened long objectives, contained objective overflow, corrected the causeway's stone-count wording, and textured the cistern maintenance walks.
 
 - Repeatable Windows package startup check verifies the checksum and launches a copied executable from an otherwise empty folder with isolated save data and a bounded runtime.

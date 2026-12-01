@@ -123,3 +123,9 @@ Use the isolated launcher with `-TestScript tests/save_recovery_regression.gd -S
 ## Heavy-hint walking journey regression
 
 Use the isolated launcher with `-TestScript tests/hinted_journey_regression.gd -SuccessMarker 'HINTED_ROUTE_AUDIT: PASS' -MaxFrames 60000`, optionally adding the Windows `-Pack` argument. It walks the required route, requests two level-three hints through the real panel in each available main room, checks displayed versus charged escalation, solves the five-note Bell Court and altered High Steps, reaches the ending, and restores Continue. It verifies persistent hint trace and variant flags plus cleared local echo. Source validation used 22 requests and 176 trace points. This establishes completable variants, not player-perceived balance.
+
+## Camera-turn walking journey regression
+
+Use the isolated launcher with `-TestScript tests/camera_journey_regression.gd -SuccessMarker 'CAMERA_JOURNEY_AUDIT: PASS' -MaxFrames 65000`, optionally adding the Windows `-Pack` argument. It dispatches keyboard turns in both directions, toggles snap, alternates zoom, and walks the required route with larger text enabled. Across twelve rooms it uses all four orientations, checks that the traveler stays between the header and message panel at required targets, checks upright traveler/Beth transforms, and inherits ending/Continue checks. Its movement helper compensates for the current camera orientation. This does not prove every room at every angle, all intermediate turn frames, natural discovery, or physical hardware behavior.
+
+A rendered review at the village departure lever reproduced a larger-text overlap: feet at viewport Y=138 with messages starting at Y=129. HUD-aware camera framing moved the feet above the panel. Captures at all four angles confirmed upright actors at this location. The scenery rotates as a flat painted room; these controls do not provide new rendered sides of buildings.

@@ -49,9 +49,9 @@ func _process(delta: float) -> void:
 		if _playful_active and not reduced_motion:
 			var orbit_angle := _playful_elapsed * TAU / 1.7
 			drift = Vector2(-13.0 + cos(orbit_angle) * 12.0, -19.0 + sin(orbit_angle) * 7.0)
-		var destination := follow_target.global_position + drift
+		var destination := follow_target.global_position + drift.rotated(rotation)
 		if _investigation_time > 0.0 and not reduced_motion:
-			destination = _investigation_target + Vector2(12.0, -5.0 + sin(_time * 3.0) * 2.0)
+			destination = _investigation_target + Vector2(12.0, -5.0 + sin(_time * 3.0) * 2.0).rotated(rotation)
 		global_position = global_position.lerp(destination, 1.0 - exp(-delta * 4.5))
 	queue_redraw()
 

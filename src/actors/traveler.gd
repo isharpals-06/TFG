@@ -83,7 +83,7 @@ func hop_to(destination: Vector2, duration: float) -> void:
 		return
 	_traversal_active = true
 	var takeoff := global_position
-	var midair := takeoff.lerp(destination, 0.5) + Vector2(0, -8)
+	var midair := takeoff.lerp(destination, 0.5) + Vector2(0, -8).rotated(rotation)
 	var tween := create_tween()
 	tween.tween_property(self, "global_position", midair, duration * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "global_position", destination, duration * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -97,7 +97,7 @@ func _draw() -> void:
 	var walking := velocity.length() > 2.0 or _traversal_active
 	var tint := Color.WHITE if RunState.presentation == 0 else Color("#c7d4ed")
 	draw_rect(Rect2(-8, -2, 16, 4), Color(0.04, 0.07, 0.075, 0.42))
-	var side := -1.0 if facing.x < -0.05 else 1.0
+	var side := -1.0 if facing.rotated(-rotation).x < -0.05 else 1.0
 	var lean := sin(PI * _inspect_time / INSPECT_DURATION)
 	draw_set_transform(Vector2.ZERO, side * 0.12 * lean, Vector2(side, 1.0 - 0.1 * lean))
 	if walking and not reduced_motion:

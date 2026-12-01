@@ -77,6 +77,7 @@ var prompt_label: Label
 var inventory_label: Label
 var journal_hint_label: Label
 var controls_label: Label
+var hud_messages: VBoxContainer
 var target_icon: ColorRect
 var transition_cover: ColorRect
 var journal_panel: PanelContainer
@@ -178,6 +179,8 @@ func _process(delta: float) -> void:
 			camera.rotation = lerp_angle(camera.rotation, camera_target_rotation, 1.0 - exp(-delta * turn_speed))
 		camera.zoom = camera.zoom.lerp(Vector2.ONE * camera_zoom, 1.0 - exp(-delta * 5.0))
 		_frame_traveler(delta)
+		traveler.rotation = camera.rotation
+		beth.rotation = camera.rotation
 	_update_prompt()
 	if is_instance_valid(prompt_label):
 		prompt_label.get_parent().visible = not prompt_label.text.is_empty()
@@ -348,11 +351,15 @@ func _frame_traveler(delta: float) -> void:
 	if delta > 0.0 and not RunState.settings.get("reduced_motion", false):
 		center = camera.global_position.lerp(target, 1.0 - exp(-6.5 * delta))
 	center = center.clamp(margin, WORLD_SIZE - margin)
-	# During a diagonal turn the room corner can fall outside the rotated view.
-	# Keep the traveler on screen even when this exposes a sliver of the border.
-	var displacement := (traveler.global_position - center).rotated(-camera.rotation)
-	var safe := half_view - Vector2(12, 18) / camera.zoom
-	center += (displacement - displacement.clamp(-safe, safe)).rotated(camera.rotation)
+	# Keep the traveler between the header and live message panel, including at
+	# room edges. Any necessary overscan sits behind the HUD rather than the feet.
+	var viewport_size := get_viewport_rect().size
+	var bottom := viewport_size.y - 36.0
+	if is_instance_valid(hud_messages):
+		bottom = minf(bottom, hud_messages.get_global_rect().position.y - 5.0)
+	var screen_point := (traveler.global_position - center).rotated(-camera.rotation) * camera.zoom + viewport_size * 0.5
+	var safe_point := screen_point.clamp(Vector2(12, 69), Vector2(viewport_size.x - 12, maxf(69.0, bottom)))
+	center += ((screen_point - safe_point) / camera.zoom).rotated(camera.rotation)
 	camera.global_position = center
 
 func _update_traveler_occlusion() -> void:
@@ -408,6 +415,7 @@ func _create_hud() -> void:
 	inventory_label = _new_label("", 6, Color("#bdc8bb"), Vector2(8, 22), Vector2(230, 12))
 	frame.add_child(inventory_label)
 	var messages := VBoxContainer.new()
+	hud_messages = messages
 	frame.add_child(messages)
 	messages.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	messages.offset_left = 5

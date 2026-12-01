@@ -17,7 +17,8 @@ func walk_to(destination: Vector2) -> void:
 		var delta: Vector2 = destination - room.traveler.position
 		if delta.length() < 5.0:
 			break
-		var input_vector := Vector2(delta.x + delta.y * 2.0, delta.y * 2.0 - delta.x).normalized()
+		var relative_delta := delta.rotated(-room.camera.rotation)
+		var input_vector := Vector2(relative_delta.x + relative_delta.y * 2.0, relative_delta.y * 2.0 - relative_delta.x).normalized()
 		Input.action_press("move_right", maxf(input_vector.x, 0.0))
 		Input.action_press("move_left", maxf(-input_vector.x, 0.0))
 		Input.action_press("move_down", maxf(input_vector.y, 0.0))

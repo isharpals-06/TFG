@@ -10,6 +10,8 @@ The package before the HUD contrast pass (`fb31447d9debee7ca55309500b215e68b1239
 
 The HUD/cistern visual pass was exported as `b6b1664b711980ef9009b0bd1b430b04ae57039c04238e6e6392f68986cc0262` and passed the standalone startup check. Gameplay rules and puzzle solutions were unchanged by that pass.
 
+The camera-framing package (`5ab1a7dcf5298ca97f50673bc8a0aa05d8572904df64f53ea657a856d60402d4`) passed the large-text camera-turn walking journey, ending/Continue, and normal/reduced-motion causeway regressions against its embedded resources. Four orientations were used across the twelve main rooms; this does not mean every room/angle combination was reviewed.
+
 ## Check the standalone package
 
 ```powershell
