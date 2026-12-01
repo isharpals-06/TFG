@@ -4,6 +4,7 @@ const TRAVELER_SCENE := preload("res://src/scenes/traveler.tscn")
 const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
+const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
 const RUINS_BACKGROUND: Texture2D = preload("res://design/assets/first_ruins.png")
@@ -92,6 +93,7 @@ var camera_snap := false
 var camera_zoom := 1.0
 var transitioning := false
 var _water_motion_time := 0.0
+var cistern_pour_source := -1
 var _collision_phase := ""
 var _room_obstacles: StaticBody2D
 
@@ -265,6 +267,7 @@ func _update_room_collision() -> void:
 	if geometry_key == _collision_phase:
 		return
 	_collision_phase = geometry_key
+	cistern_pour_source = -1
 	if is_instance_valid(_room_obstacles):
 		_room_obstacles.free()
 	_room_obstacles = StaticBody2D.new()
@@ -551,6 +554,15 @@ func _get_targets() -> Array[Dictionary]:
 				cistern_targets.append({"id": "cistern_valve_%s" % valve_name, "name": "the %s cistern valve" % valve_name, "position": CISTERN_VALVE_POSITIONS[valve_name]})
 		elif not RunState.story_flags.get("cistern_record_seen", false):
 			cistern_targets.append({"id": "cistern_record", "name": "the water keeper's ledger", "position": Vector2(552, 230)})
+		if RunState.story_flags.get("cistern_record_seen", false):
+			if not RunState.story_flags.get("cistern_measure_seen", false):
+				cistern_targets.append({"id": "cistern_measure_notice", "name": "the keeper's measuring lesson", "position": Vector2(550, 285)})
+			elif not RunState.story_flags.get("cistern_measure_solved", false):
+				for jug in range(3):
+					cistern_targets.append({"id": "cistern_jug_%d" % jug, "name": "the %s vessel" % WATER_MEASURE.NAMES[jug], "position": Vector2(495 + jug * 55, 285)})
+				cistern_targets.append({"id": "cistern_measure_reset", "name": "the refill spout", "position": Vector2(550, 320)})
+			elif not RunState.story_flags.get("cistern_measure_reward_seen", false):
+				cistern_targets.append({"id": "cistern_measure_reward", "name": "the keeper's opened drawer", "position": Vector2(550, 285)})
 		cistern_targets.append({"id": "cistern_return", "name": "the stair back to the waterworks", "position": Vector2(46, 194)})
 		return cistern_targets
 	if phase == "reed_causeway":
@@ -980,7 +992,18 @@ func _examine_target() -> void:
 		_record_clue_animated(note)
 		_set_status(_clue_text(note))
 		return
+	if str(target.id).begins_with("cistern_jug_"):
+		var jug := int(str(target.id).trim_prefix("cistern_jug_"))
+		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state", 0)))
+		_set_status("The %s vessel holds %d of %d measures." % [WATER_MEASURE.NAMES[jug], water[jug], WATER_MEASURE.CAPACITIES[jug]])
+		return
 	match target.id:
+		"cistern_measure_notice":
+			_reveal_world_memory("cistern_measure_seen", "cistern_measuring_lesson", _clue_text("cistern_measuring_lesson"))
+		"cistern_measure_reward":
+			_reveal_world_memory("cistern_measure_reward_seen", "cistern_last_water", _clue_text("cistern_last_water"))
+		"cistern_measure_reset":
+			_set_status("The spout returns all eight measures to the largest vessel. Nothing is lost.")
 		"medallion":
 			_set_status("A cool medallion rests in the dust. Its worn marks catch the light.")
 		"moss_button":
@@ -1337,6 +1360,14 @@ func _activate_target() -> void:
 		_enter_empty_quarter()
 	elif target.id == "waterworks_cistern_stair" and RunState.story_flags.get("waterworks_solved", false):
 		_enter_cistern_vault()
+	elif target.id.begins_with("cistern_jug_"):
+		_pour_cistern_measure(int(target.id.trim_prefix("cistern_jug_")))
+	elif target.id == "cistern_measure_reset":
+		cistern_pour_source = -1
+		RunState.puzzle_progress["cistern_measure_state"] = 0
+		RunState.save_game()
+		_set_status("All eight measures return to the largest vessel. The other two stand empty.")
+		queue_redraw()
 	elif target.id.begins_with("cistern_valve_"):
 		_turn_cistern_valve(target.id.trim_prefix("cistern_valve_"))
 	elif target.id == "cistern_return":
@@ -1516,6 +1547,31 @@ func _ring_waterworks_wheel(which: String) -> void:
 		RunState.save_game()
 		Soundscape.play_event("soft_fade")
 		_set_status("The water slows and returns to its steady course. The wheels can be tried again.")
+	queue_redraw()
+
+func _pour_cistern_measure(jug: int) -> void:
+	if cistern_pour_source < 0:
+		cistern_pour_source = jug
+		_set_status("You lift the %s vessel. Choose another vessel to pour into, or select this one to put it down." % WATER_MEASURE.NAMES[jug])
+	elif cistern_pour_source == jug:
+		cistern_pour_source = -1
+		_set_status("You put the vessel down without pouring.")
+	else:
+		var current := int(RunState.puzzle_progress.get("cistern_measure_state", 0))
+		var next := WATER_MEASURE.pour(current, cistern_pour_source, jug)
+		cistern_pour_source = -1
+		RunState.puzzle_progress["cistern_measure_state"] = next
+		if next == WATER_MEASURE.GOAL:
+			RunState.set_story_flag("cistern_measure_solved")
+			RunState.reset_local_hint_echo()
+			beth.react_to_discovery()
+			Soundscape.play_event("complete")
+			_set_status("Four measures in each waiting vessel. A small drawer clicks open beside the keeper's ledger.")
+		else:
+			var water := WATER_MEASURE.amounts(next)
+			_set_status("The vessels hold %d, %d, and %d measures. Eight remain in all." % water if next != current else "No water moves: the source is empty or the destination is full.")
+			Soundscape.play_event("resonance")
+		RunState.save_game()
 	queue_redraw()
 
 func _turn_cistern_valve(which: String) -> void:
@@ -2760,7 +2816,7 @@ func _give_hint(level: int) -> void:
 		return
 	var echo_cost := RunState.add_hint(level)
 	beth.react_to_hint(echo_cost)
-	var hint_text := HINT_CATALOG.get_hint(phase, level, RunState.story_flags, RunState.journal_entries)
+	var hint_text := HINT_CATALOG.get_hint(phase, level, RunState.story_flags, RunState.journal_entries, RunState.puzzle_progress)
 	_set_status(hint_text)
 	Soundscape.play_event("hint")
 	_close_hint_panel()
@@ -2882,6 +2938,8 @@ func _update_objective() -> void:
 				objective_label.text = "Balance the three channels"
 			elif not RunState.story_flags.get("cistern_record_seen", false):
 				objective_label.text = "Read the water keeper's ledger or return"
+			elif not RunState.story_flags.get("cistern_measure_solved", false):
+				objective_label.text = "Try the measuring lesson or return"
 			else:
 				objective_label.text = "Return to the waterworks"
 		"reed_causeway":
@@ -3192,6 +3250,15 @@ func _draw_waterworks() -> void:
 				draw_line(ripple_start, ripple_start + Vector2(8, 0), Color("#b8d8ca", 0.58), 1.0)
 
 func _draw_cistern_vault() -> void:
+	if RunState.story_flags.get("cistern_measure_seen", false):
+		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state", 0)))
+		for jug in range(3):
+			var point := Vector2(495 + jug * 55, 280)
+			draw_rect(Rect2(point - Vector2(10, WATER_MEASURE.CAPACITIES[jug] * 3 + 2), Vector2(20, WATER_MEASURE.CAPACITIES[jug] * 3 + 5)), Color("#967c5a"))
+			draw_rect(Rect2(point - Vector2(8, water[jug] * 3), Vector2(16, water[jug] * 3)), Color("#8fc6c1"))
+			draw_string(ThemeDB.fallback_font, point + Vector2(-11, 12), "%d/%d" % [water[jug], WATER_MEASURE.CAPACITIES[jug]], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#e9dfbe"))
+			if jug == cistern_pour_source:
+				draw_rect(Rect2(point - Vector2(12, 27), Vector2(24, 32)), Color("#e9dfbe"), false)
 	# Narrow maintenance walks make the wall valves physically reachable.
 	for walk_x in [188, 320, 452]:
 		for step in range(10):

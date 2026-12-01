@@ -1,6 +1,6 @@
 extends RefCounted
 
-static func get_hint(phase: String, level: int, story_flags: Dictionary, journal_entries: Array[String]) -> String:
+static func get_hint(phase: String, level: int, story_flags: Dictionary, journal_entries: Array[String], puzzle_progress: Dictionary = {}) -> String:
 	var hint_level := clampi(level, 1, 3)
 	if phase == "ruins":
 		if story_flags.get("first_gate_open", false):
@@ -25,6 +25,12 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 	if phase == "waterworks":
 		return _pick(hint_level, "Beth peers into a chute, then follows its runnel downhill.", "Inspect each wheel to find what it supplies. The keeper serves the drinking bowls twice.", "Turn western, middle, eastern, then middle waterwheel.")
 	if phase == "cistern_vault":
+		if story_flags.get("cistern_measure_solved", false):
+			return _pick(hint_level, "Beth waits beside the opened drawer.", "The measured water released a small drawer by the vessels.", "Read the keeper's opened drawer, or return to the waterworks.")
+		if story_flags.get("cistern_measure_seen", false) and not story_flags.get("cistern_measure_solved", false):
+			return preload("res://src/core/water_measure.gd").hint(int(puzzle_progress.get("cistern_measure_state", 0)), hint_level)
+		if story_flags.get("cistern_record_seen", false):
+			return _pick(hint_level, "Beth peers at the vessels beside the ledger.", "The keeper left a measuring lesson by the cups.", "Read the measuring lesson beside the ledger, or return to the waterworks.")
 		return _pick(hint_level, "Beth follows the quiet water from the eastern channel toward the western one.", "The water clock gives four turns: east, west, center, west.", "Turn the eastern valve, western, center, then western again.")
 	if phase == "archive":
 		if story_flags.get("archive_fourth_path_solved", false):

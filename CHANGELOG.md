@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Optional cistern measuring puzzle: divide eight measures equally using three-, five-, and eight-measure vessels, with saved pours, safe refill, state-aware hints, visible quantities, and a keeper-history reward.
+
 - Causeway walking stays on shore and stones; correct hops land on the selected stone, mistakes return to shore, and completing the pattern reveals a narrow walking path to the gate. Added normal/reduced-motion traversal and save checks.
 
 - Orchard trunks and flanking basin walls now block movement while the central basin opening stays walkable. Added source regression for the sluices, planting, both optional branch returns, and onward waterworks passage.

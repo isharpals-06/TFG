@@ -42,6 +42,10 @@ static func get_place_name(clue_id: String) -> String:
 
 static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 	match clue_id:
+		"cistern_measuring_lesson":
+			return "Three vessels hold three, five, and eight measures. Eight measures remain in the largest. Divide them equally between the five- and eight-measure vessels. Pour until one vessel empties or the other fills. The spout returns all water for another attempt."
+		"cistern_last_water":
+			return "The keeper's last account divides eight measures between two households. One lived above the bridge, one below. Neither was asked to leave first. A small drawing shows two doorways beneath the same rain cloud."
 		"crossing_floodlines":
 			return "Three floodlines climb the roadstone. Beyond the highest, someone carved a row of little boats."
 		"ruins_kiln_tag":

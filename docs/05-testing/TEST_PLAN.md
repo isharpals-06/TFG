@@ -83,3 +83,7 @@ Use the isolated launcher with `-TestScript tests/orchard_regression.gd -Success
 ## Causeway traversal regression
 
 Use the isolated launcher with `-TestScript tests/causeway_regression.gd -SuccessMarker 'CAUSEWAY_REGRESSION: PASS'`. It checks water-checkpoint recovery, walking blocked at shore, selecting adjacent stones, landing on the selected stone, partial-save checkpoint accuracy, wrong-choice return, all seven hops, walking the restored path, and entry to the waterworks. Both normal and reduced-motion settings run. Intermediate stone selection positions the traveler near the chosen edge of the current stone; it does not test physical controller input.
+
+## Cistern measuring regression
+
+Use the isolated launcher with `-TestScript tests/measure_regression.gd -SuccessMarker 'MEASURE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It verifies conservation, capacities, and a hint-guided solution from all 24 distributions, then completes the seven-pour room interaction, tests refill and partial-save sanitization, collects the reward, returns, and reloads completion.
