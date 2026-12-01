@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Required waterworks maintenance board after the wheel sequence: rotate nine channel pieces to carry water from inlet to outlet without leaks. Includes wet-channel feedback, connection descriptions, saved rotations, proportional hints, and a keeper-history reward.
+
 - Full-journey traversal regression now routes around authored obstacles using movement actions, checks the reached interaction before acting, and completes the ending/Continue flow. The earlier direct-position route check remains available.
 
 - Large-text full-inventory swap panel now opens high enough to keep its close button on screen. Added viewport/button-fit checks across keepsake descriptions and journey panels, plus a rendered layout review.

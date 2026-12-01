@@ -23,6 +23,11 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 			return _pick(hint_level, "Beth follows the running water.", "The bloom at the far edge has opened. The arch above the basin is clear.", "Examine the bloom for a seed, or enter the channel arch to continue.")
 		return _pick(hint_level, "Beth peers into the grooves beside the dry sluices.", "Inspect each spout for its old waterline. Try the basin bar to see which floats still sit low.", "Turn west eastward, north southward, and east westward. Lift the drawgate at the basin.")
 	if phase == "waterworks":
+		if story_flags.get("waterworks_solved", false) and not story_flags.get("waterworks_board_solved", false):
+			if not story_flags.get("waterworks_board_seen", false):
+				return _pick(hint_level, "Beth watches a dry groove in the maintenance board.", "An inlet plate lies beside nine channel pieces on the paving.", "Examine the maintenance board's inlet plate.")
+			var board = preload("res://src/core/channel_board.gd")
+			return board.hint(int(puzzle_progress.get("waterworks_board", board.INITIAL)), hint_level)
 		return _pick(hint_level, "Beth peers into a chute, then follows its runnel downhill.", "Inspect each wheel to find what it supplies. The keeper serves the drinking bowls twice.", "Turn western, middle, eastern, then middle waterwheel.")
 	if phase == "cistern_vault":
 		if story_flags.get("cistern_measure_solved", false):

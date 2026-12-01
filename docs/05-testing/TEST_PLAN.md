@@ -103,3 +103,7 @@ Use the isolated launcher with `-TestScript tests/layout_regression.gd -SuccessM
 ## Walking full-journey regression
 
 Run the isolated launcher with `-TestScript tests/walking_journey_regression.gd -SuccessMarker 'JOURNEY_REGRESSION: PASS' -MaxFrames 60000`, optionally adding the Windows `-Pack` argument. It uses a conservative navigation grid derived from room obstacle outlines, walks via movement actions to every required interaction, verifies the nearest target, and inherits the required puzzle/ending/Continue checks. The navigation grid exists only in the test; players retain direct movement. This check uses known puzzle answers and does not establish natural discovery, camera-turn usability, physical controller behavior, or first-play duration.
+
+## Waterworks channel-board regression
+
+Use the isolated launcher with `-TestScript tests/channels_regression.gd -SuccessMarker 'CHANNELS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks the complete route, breaking each of its nine segments, four-turn reversibility, gate prerequisites, high-bit saved rotations, restoration history, and village passage. Waterworks traversal and full journey checks now solve this required board too. A source rendered review confirmed all nine pieces fit above the status panel.

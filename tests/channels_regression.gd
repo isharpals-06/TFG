@@ -1,0 +1,45 @@
+extends "res://tests/garden_regression.gd"
+
+const BOARD := preload("res://src/core/channel_board.gd")
+
+func run() -> void:
+	if OS.get_environment("TFW_TEST_ISOLATED") != "1":
+		quit(2)
+		return
+	check(not BOARD.flow(BOARD.INITIAL).solved, "Initial channels must require investigation")
+	check(BOARD.flow(3168).solved, "Unbroken nine-piece route must reach outlet")
+	for tile in range(9):
+		var turned := 3168
+		for turn in range(4):
+			turned = BOARD.rotate(turned, tile)
+		check(turned == 3168, "Four clockwise turns must restore a piece")
+		check(not BOARD.flow(BOARD.rotate(3168, tile)).solved, "Breaking a route segment must stop completion")
+	state = root.get_node("RunState")
+	state.start_new_journey()
+	state.story_flags = {"beth_awake": true, "reached_waterworks": true, "waterworks_solved": true}
+	state.update_checkpoint("waterworks", Vector2(320, 290))
+	change_scene_to_file("res://src/scenes/prologue.tscn")
+	await scene_changed
+	room = current_scene
+	var gate_available := false
+	for target in room._get_targets():
+		gate_available = gate_available or target.id == "waterworks_exit"
+	check(not gate_available, "Wheel sequence must not bypass channel board")
+	await interact("waterworks_board_note", true)
+	await interact("waterworks_board_8")
+	var saved: int = state.puzzle_progress.get("waterworks_board", 0)
+	check(state.load_game(), "Partial channel-board save must load")
+	check(state.puzzle_progress.get("waterworks_board", 0) == saved, "High-bit tile rotations must survive save validation")
+	await solve_channel_board()
+	check(state.journal_entries.has("waterworks_board_restored"), "Channel restoration must record keeper history")
+	await interact("waterworks_exit")
+	check(room.phase == "empty_quarter", "Restored outlet must open village route")
+	check(state.load_game(), "Channel completion save must load")
+	check(state.story_flags.get("waterworks_board_solved", false), "Channel completion must persist")
+	root.get_node("Soundscape").leave_journey()
+	room.queue_free()
+	await process_frame
+	OS.delay_msec(100)
+	await process_frame
+	print("CHANNELS_REGRESSION: ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)

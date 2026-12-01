@@ -27,6 +27,16 @@ func walk_to(destination: Vector2) -> void:
 		Input.action_release(action)
 	check(room.traveler.position.distance_to(destination) < 6.0, "Walkable route must reach " + str(destination))
 
+func solve_channel_board() -> void:
+	var board = preload("res://src/core/channel_board.gd")
+	await interact("waterworks_board_note", true)
+	for tile in range(9):
+		for turn in range(4):
+			if board.mask(int(state.puzzle_progress.get("waterworks_board", board.INITIAL)), tile) == board.TARGET[tile]:
+				break
+			await interact("waterworks_board_" + str(tile))
+	check(state.story_flags.get("waterworks_board_solved", false), "Channel board must restore village outlet")
+
 func interact(id: String, examine := false) -> void:
 	for target in room._get_targets():
 		if target.id == id:

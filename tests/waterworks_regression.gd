@@ -37,6 +37,7 @@ func run() -> void:
 	await interact("waterwheel_east")
 	await interact("waterwheel_center")
 	check(state.story_flags.get("waterworks_solved", false), "Wheel sequence must restore channel")
+	await solve_channel_board()
 	await interact("waterworks_cistern_stair")
 	check(room.phase == "cistern_vault", "Cistern stair must remain usable")
 	await interact("cistern_return")

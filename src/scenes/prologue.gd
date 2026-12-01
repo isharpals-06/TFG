@@ -4,6 +4,7 @@ const TRAVELER_SCENE := preload("res://src/scenes/traveler.tscn")
 const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
+const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
@@ -476,7 +477,7 @@ func _initial_status_for_phase() -> String:
 		"orchard":
 			return "Water runs again through the quiet orchard." if RunState.story_flags.get("orchard_water_restored", false) else "Three dry channels meet at the old basin."
 		"waterworks":
-			return "The water gate stands open toward the village." if RunState.story_flags.get("waterworks_solved", false) else "The old cistern waits beneath the orchard."
+			return "The water gate stands open toward the village." if RunState.story_flags.get("waterworks_board_solved", false) else ("Water waits at the maintenance board before the village gate." if RunState.story_flags.get("waterworks_solved", false) else "The old cistern waits beneath the orchard.")
 		"cistern_vault":
 			return "The lower cistern keeps the old water clock running without a sound."
 		"reed_causeway":
@@ -558,7 +559,13 @@ func _get_targets() -> Array[Dictionary]:
 			waterworks_targets.append({"id": "waterwheel_center", "name": "the middle waterwheel", "position": Vector2(320, 128)})
 			waterworks_targets.append({"id": "waterwheel_east", "name": "the eastern waterwheel", "position": Vector2(463, 151)})
 		else:
-			waterworks_targets.append({"id": "waterworks_exit", "name": "the opened village gate", "position": Vector2(575, 106)})
+			if RunState.story_flags.get("waterworks_board_solved", false):
+				waterworks_targets.append({"id": "waterworks_exit", "name": "the opened village gate", "position": Vector2(575, 106)})
+			else:
+				waterworks_targets.append({"id": "waterworks_board_note", "name": "the maintenance board's inlet plate", "position": Vector2(500, 300)})
+				if RunState.story_flags.get("waterworks_board_seen", false):
+					for tile in range(9):
+						waterworks_targets.append({"id": "waterworks_board_%d" % tile, "name": "channel piece, row %d column %d" % [tile / 3 + 1, tile % 3 + 1], "position": _channel_piece_position(tile)})
 			waterworks_targets.append({"id": "waterworks_cistern_stair", "name": "the lower cistern stair", "position": Vector2(82, 158)})
 		return waterworks_targets
 	if phase == "cistern_vault":
@@ -1013,6 +1020,11 @@ func _examine_target() -> void:
 		_record_clue_animated(note)
 		_set_status(_clue_text(note))
 		return
+	if str(target.id).begins_with("waterworks_board_") and target.id != "waterworks_board_note":
+		var tile := int(str(target.id).trim_prefix("waterworks_board_"))
+		var channels := int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL))
+		_set_status("Row %d, column %d connects %s. Each turn is clockwise." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile))])
+		return
 	if str(target.id).begins_with("cistern_jug_"):
 		var jug := int(str(target.id).trim_prefix("cistern_jug_"))
 		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state", 0)))
@@ -1024,6 +1036,9 @@ func _examine_target() -> void:
 		_set_status("Lantern %d is %s. Brass rods link its shutter to both neighboring lamps, including the two ends." % [lamp + 1, "lit" if signals & (1 << lamp) else "dark"])
 		return
 	match target.id:
+		"waterworks_board_note":
+			_reveal_world_memory("waterworks_board_seen", "waterworks_board_route", _clue_text("waterworks_board_route"))
+			_update_objective()
 		"observatory_signal_plate":
 			_reveal_world_memory("observatory_signals_seen", "observatory_signal_pattern", _clue_text("observatory_signal_pattern"))
 			_update_objective()
@@ -1385,7 +1400,9 @@ func _activate_target() -> void:
 		_enter_waterworks(true)
 	elif target.id.begins_with("waterwheel_"):
 		_ring_waterworks_wheel(target.id.trim_prefix("waterwheel_"))
-	elif target.id == "waterworks_exit" and RunState.story_flags.get("waterworks_solved", false):
+	elif target.id.begins_with("waterworks_board_") and target.id != "waterworks_board_note":
+		_turn_channel_piece(int(target.id.trim_prefix("waterworks_board_")))
+	elif target.id == "waterworks_exit" and RunState.story_flags.get("waterworks_board_solved", false):
 		_enter_empty_quarter()
 	elif target.id == "waterworks_cistern_stair" and RunState.story_flags.get("waterworks_solved", false):
 		_enter_cistern_vault()
@@ -1553,6 +1570,26 @@ func _release_orchard_water() -> void:
 		_set_status("The bar catches. The floats still resting on the bottom are marked %s." % ", ".join(dry_channels))
 	queue_redraw()
 
+func _channel_piece_position(tile: int) -> Vector2:
+	return Vector2(260 + (tile % 3) * 50, 278 + (tile / 3) * 18)
+
+func _turn_channel_piece(tile: int) -> void:
+	var channels := CHANNEL_BOARD.rotate(int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL)), tile)
+	RunState.puzzle_progress["waterworks_board"] = channels
+	var result := CHANNEL_BOARD.flow(channels)
+	if result.solved:
+		RunState.set_story_flag("waterworks_board_solved")
+		RunState.reset_local_hint_echo()
+		_record_clue_animated("waterworks_board_restored")
+		Soundscape.play_event("complete")
+		_set_status("Water visits every channel and reaches the village outlet. The gate latch lifts.")
+	else:
+		RunState.save_game()
+		Soundscape.play_event("resonance")
+		_set_status("Row %d, column %d now connects %s. Water reaches %d of nine pieces." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile)), result.wet.size()])
+	_update_objective()
+	queue_redraw()
+
 func _ring_waterworks_wheel(which: String) -> void:
 	if not RunState.story_flags.get("waterworks_map_seen", false):
 		_set_status("The wheel groans against its frame. The channel map may tell you the keeper's order.")
@@ -1567,7 +1604,7 @@ func _ring_waterworks_wheel(which: String) -> void:
 			RunState.reset_local_hint_echo()
 			_record_clue_animated("waterworks_gate_open")
 			Soundscape.play_event("complete")
-			_set_status("The wheels answer one another. Water lifts the old gate, and the dry village lane appears beyond it.")
+			_set_status("The wheels answer one another. Water reaches the maintenance board; its dry channels still hold the village gate shut.")
 			_update_objective()
 		else:
 			RunState.save_game()
@@ -2979,7 +3016,7 @@ func _update_objective() -> void:
 			elif not RunState.story_flags.get("waterworks_solved", false):
 				objective_label.text = "Restore the keeper's water round"
 			else:
-				objective_label.text = "Enter the empty quarter"
+				objective_label.text = "Enter the empty quarter" if RunState.story_flags.get("waterworks_board_solved", false) else "Route water through the maintenance board"
 		"cistern_vault":
 			if not RunState.story_flags.get("cistern_mural_seen", false):
 				objective_label.text = "Study the lower cistern's water clock"
@@ -3271,6 +3308,22 @@ func _draw_orchard() -> void:
 		_draw_arch(Vector2(548, 100), RunState.story_flags.get("causeway_solved", false))
 
 func _draw_waterworks() -> void:
+	if RunState.story_flags.get("waterworks_solved", false):
+		var channels := int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL))
+		var result := CHANNEL_BOARD.flow(channels)
+		draw_rect(Rect2(489,287,24,9), Color("#b5a583"))
+		for tile in range(9):
+			var point := _channel_piece_position(tile)
+			draw_rect(Rect2(point - Vector2(11,8), Vector2(22,16)), Color("#665b48"))
+			for side in range(4):
+				if CHANNEL_BOARD.mask(channels, tile) & (1 << side):
+					draw_line(point, point + Vector2(CHANNEL_BOARD.DIRECTIONS[side]) * 7, Color("#a3d8ce") if result.wet.has(tile) else Color("#b5a583"), 3)
+			if tile % 3 < 2:
+				draw_line(point + Vector2(11,0), point + Vector2(39,0), Color("#6c8076"))
+			if tile < 6:
+				draw_line(point + Vector2(0,8), point + Vector2(0,10), Color("#6c8076"))
+		_draw_arrow(Vector2(239,278), 1, Color("#a3d8ce"))
+		_draw_arrow(Vector2(383,314), 1, Color("#a3d8ce") if result.solved else Color("#776d57"))
 	var wheel_positions := [Vector2(173, 151), Vector2(320, 128), Vector2(463, 151)]
 	var wheel_marks := ["water", "moon", "seed"]
 	for index in range(wheel_positions.size()):
@@ -3289,8 +3342,9 @@ func _draw_waterworks() -> void:
 		else:
 			draw_rect(Rect2(notch, Vector2(4, 1)), Color("#564f42"))
 	if RunState.story_flags.get("waterworks_solved", false):
-		draw_rect(Rect2(559, 104, 31, 3), Color("#a9d7cc"))
-		draw_rect(Rect2(571, 107, 3, 16), Color("#c7b788"))
+		if RunState.story_flags.get("waterworks_board_solved", false):
+			draw_rect(Rect2(559, 104, 31, 3), Color("#a9d7cc"))
+			draw_rect(Rect2(571, 107, 3, 16), Color("#c7b788"))
 		_draw_arch(Vector2(82, 158), true)
 		if not bool(RunState.settings.get("reduced_motion", false)):
 			for index in range(4):

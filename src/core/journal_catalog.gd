@@ -42,6 +42,10 @@ static func get_place_name(clue_id: String) -> String:
 
 static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 	match clue_id:
+		"waterworks_board_route":
+			return "The maintenance board feeds the village gate. Water enters from the west of the upper-left piece and leaves east of the lower-right. Every one of the nine pieces must carry water, with no open end. Turn pieces clockwise; watch the wet channels to trace the flow."
+		"waterworks_board_restored":
+			return "The keeper connected every channel before opening the village gate. A note beneath the board reads: no household at the end of the line should be forgotten."
 		"observatory_signal_pattern":
 			return "The keeper's signal plate shows five lamps from west to east: lit, dark, lit, dark, lit. Each shutter moves its own lamp and both neighbors. A return rod links the two ends. This signal guided the last walkers through the valley fog."
 		"observatory_signal_restored":
@@ -171,7 +175,7 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"waterworks_wheel_east":
 			return "Strands of orchard root cling to the eastern wheel. Its trough feeds the planting beds."
 		"waterworks_gate_open":
-			return "The waterwheels raise the sluice gate and uncover the dry lane into the village."
+			return "The waterwheels clear the intake and restore the first flow. The maintenance board must carry it to the village outlet before the gate can open."
 		"waterworks_waiting_bowls":
 			return "Three bowls waited at the waterline. Each summer the children carried the first clean bowl to the village well before anyone drank."
 		"cistern_valve_pattern":

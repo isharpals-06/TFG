@@ -15,7 +15,7 @@ func run() -> void:
 		return
 	state = root.get_node("RunState")
 	state.start_new_journey()
-	state.story_flags = {"beth_awake": true, "reached_waterworks": true, "waterworks_solved": true, "in_cistern_vault": true}
+	state.story_flags = {"beth_awake": true, "reached_waterworks": true, "waterworks_solved": true, "waterworks_board_solved": true, "in_cistern_vault": true}
 	state.update_checkpoint("cistern_vault", Vector2(260, 220))
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
