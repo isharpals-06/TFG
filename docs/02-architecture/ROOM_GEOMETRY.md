@@ -1,6 +1,6 @@
 # Room geometry
 
-`src/core/room_geometry.gd` owns the currently authored solid footprints for the reading room, gallery, refuge table, Archive pool, village well, and hidden garden furniture. Coordinates use the game's 640 by 360 world canvas, not the source-image dimensions.
+`src/core/room_geometry.gd` owns the currently authored solid footprints for the reading room, gallery, refuge table, Archive pool, village well, hidden garden furniture, and observatory altar/plinth. Coordinates use the game's 640 by 360 world canvas, not the source-image dimensions.
 
 Each room entry has polygon outlines and a safe floor Y. The journey controller creates a static collision body when the room changes and places a collision polygon beneath each outline. The traveler's four-pixel foot circle collides with these bodies. Interaction anchors belong on reachable ground beside their depicted objects.
 

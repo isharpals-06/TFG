@@ -1,5 +1,11 @@
 # Test Plan
 
+## Observatory geometry regression
+
+Use the isolated launcher with `-TestScript tests/observatory_regression.gd -SuccessMarker 'OBSERVATORY_REGRESSION: PASS'`, optionally adding the usual Windows `-Pack` argument. It recovers an old altar checkpoint, drives movement into the altar, checks floor anchors, reads all three sightings, solves the astrolabe, reads its drawer, walks toward the inscription, and reloads saved alignment. The full journey regression separately checks the inscription animation, ending, and Continue.
+
+## Verification status
+
 Automated interaction-driven route checks have reached the ending and restored its save. These checks do not establish visual quality, physical controller usability, or first-play duration. A complete manual release playthrough remains open.
 
 Before release, review a fresh save and Continue path, all main puzzles without hints, the map chamber's wrong-place reset, saved sequence, Archive return and gallery exit, the lower cistern's water-clock clue, saved valve sequence and return, the optional causeway's wrong-step/reset and return paths, the archive's mirror-shard fourth path and still-open stair, optional hint levels and consequences, inventory full/swap/use behavior, controller and keyboard flow, settings, text scaling, reduced motion, save migration, autosave, and the ending. Verification is part of the authorized implementation work.

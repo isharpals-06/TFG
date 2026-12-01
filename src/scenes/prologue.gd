@@ -38,7 +38,7 @@ const REFUGE_SUPPLIES := {
 const REFUGE_PLACE := Vector2(146, 235)
 const OBSERVATORY_SIGHTS := {
 	"observatory_sunset": Vector2(60, 207),
-	"observatory_storm": Vector2(320, 57),
+	"observatory_storm": Vector2(220, 216),
 	"observatory_dawn": Vector2(558, 207)
 }
 const OBSERVATORY_SOLUTION := {"west": 3, "center": 0, "east": 1}
@@ -727,15 +727,15 @@ func _get_targets() -> Array[Dictionary]:
 			if not RunState.journal_entries.has(sight):
 				observatory_targets.append({"id": sight, "name": "the sighting notch", "position": OBSERVATORY_SIGHTS[sight]})
 		if not RunState.story_flags.get("observatory_chart_seen", false) or not RunState.story_flags.get("observatory_orrery_solved", false):
-			observatory_targets.append({"id": "observatory_chart", "name": "the keeper's star chart", "position": Vector2(148, 157)})
+			observatory_targets.append({"id": "observatory_chart", "name": "the keeper's star chart", "position": Vector2(170, 223)})
 		if RunState.story_flags.get("observatory_chart_seen", false) and not RunState.story_flags.get("observatory_orrery_solved", false):
-			observatory_targets.append({"id": "observatory_arm_west", "name": "the western astrolabe arm", "position": Vector2(87, 150)})
-			observatory_targets.append({"id": "observatory_arm_center", "name": "the upper astrolabe arm", "position": Vector2(108, 126)})
-			observatory_targets.append({"id": "observatory_arm_east", "name": "the eastern astrolabe arm", "position": Vector2(132, 150)})
+			observatory_targets.append({"id": "observatory_arm_west", "name": "the western astrolabe arm", "position": Vector2(92, 226)})
+			observatory_targets.append({"id": "observatory_arm_center", "name": "the upper astrolabe arm", "position": Vector2(122, 230)})
+			observatory_targets.append({"id": "observatory_arm_east", "name": "the eastern astrolabe arm", "position": Vector2(152, 235)})
 		if RunState.story_flags.get("observatory_orrery_solved", false) and not RunState.story_flags.get("observatory_weather_log_seen", false):
-			observatory_targets.append({"id": "observatory_weather_drawer", "name": "the narrow weather drawer", "position": Vector2(139, 179)})
+			observatory_targets.append({"id": "observatory_weather_drawer", "name": "the narrow weather drawer", "position": Vector2(177, 255)})
 		if RunState.story_flags.get("observatory_orrery_solved", false) and not RunState.story_flags.get("ending_revealed", false):
-			observatory_targets.append({"id": "final_inscription", "name": "the old inscription", "position": Vector2(320, 101)})
+			observatory_targets.append({"id": "final_inscription", "name": "the old inscription", "position": Vector2(320, 232)})
 		return observatory_targets
 	var targets: Array[Dictionary] = []
 	if phase == "ruins" and not RunState.story_flags.get("ruins_kiln_tag_seen", false):

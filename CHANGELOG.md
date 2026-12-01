@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Observatory altar and astrolabe plinth now block walking. Chart, arm, drawer, sighting, and final-inscription anchors sit on reachable terrace ground, with recovery for old altar checkpoints.
+
 - Village well and hidden garden bowl, raised bed, and bench now have solid footprints. Affected puzzle interactions use floor anchors; old checkpoints recover onto paving.
 
 - Archive pool now blocks walking and keeps lens, clue, and stair interactions on shore. Room obstacle outlines and old-checkpoint recovery now share a dedicated geometry catalog across the four authored locations.
