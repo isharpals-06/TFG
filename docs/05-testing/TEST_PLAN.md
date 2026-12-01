@@ -12,7 +12,11 @@ The launcher gives the test a fresh temporary APPDATA directory and restores the
 
 It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.
 
-## Opening interaction regression
+## Reading-room investigation regression
+
+Use the isolated launcher with `-TestScript tests/reading_regression.gd -SuccessMarker 'READING_REGRESSION: PASS'`, optionally appending `-Pack 'build/The Forgotten World.exe'`. It reads all three drawings, reloads a partially aligned marker, completes the lesson, reads the reward, returns to the village, and verifies the saved record. Physical movement and visual readability still require review.
+
+## Opening route regression
 
 The opening check uses the same launcher with `-TestScript tests/opening_regression.gd -SuccessMarker 'OPENING_REGRESSION: PASS'`. It checks the sleeping-Beth gate, wrong physical-order input, partial-save recovery, non-spoiling progress feedback, the completed-gate guard, and onward passage to the orchard.
 

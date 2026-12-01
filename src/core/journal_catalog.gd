@@ -110,12 +110,18 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 			return "The three marks answer around the well. A hidden line remembers how the village gathered before the road closed."
 		"village_last_gathering":
 			return "At the last gathering, the village set aside the first clean water, left a lamp in the doorway, and rang once when the road was empty. The register's blank final column is filled with one word: together."
+		"reading_crossing":
+			return "A drawing pinned above the low shelf shows children in a flat-bottomed boat. Their teacher holds the towrope across deep water."
+		"reading_passage":
+			return "On a loose practice sheet, a lantern hangs in a covered passage. Small footprints follow its pool of light through the dark."
+		"reading_bank":
+			return "A drawing beside the door shows reeds on a shallow bank. Children wait there in pairs while the teacher counts them."
 		"reading_order":
-			return "The children's slate shows a boat at the west mark, a lantern at center, and reeds at the east mark."
+			return "The lesson slate reads from left to right: cross the deep water; carry light through the dark passage; wait together at the rustling bank. Three drawings around the room illustrate the journey."
 		"reading_markers_aligned":
 			return "The three study markers now follow the order of the children's lesson slate."
 		"reading_lesson":
-			return "A damp lesson book says children learned the safe river path from boat, lantern, and reeds. The final page is filled with small copied drawings."
+			return "The final lesson asks each child to draw the safe journey. One page adds a smaller boat beside the first: 'For those who cannot walk fast.' Below it, the teacher wrote: 'We leave together.' The next page is blank."
 		"orchard_water_memory":
 			return "Three sluices feed the same basin; water returns to the garden."
 		"archive_reflection_map":

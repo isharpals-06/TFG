@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Reading room now connects a river-safety lesson to three inspectable drawings distributed around the room, with journal records and revised hints. Its final page adds a child's account of leaving together.
+
 - Opening resonators now require matching the mosaic's sequence to stones in a different physical order. Correct notes illuminate progress without announcing the next answer; Beth's explicit hint remains available. Existing semantic sequence saves remain compatible.
 
 - Completing the refuge hearth now lets Beth settle into the bowl briefly before following again, with a still pose for reduced motion and an immediate return when the traveler walks away.

@@ -52,6 +52,7 @@ const CAUSEWAY_STEP_MARKS := ["moon", "water", "seed", "water"]
 const QUARTER_OBJECTS := ["book", "bowl", "seed", "lamp"]
 const QUARTER_START := {"west": 2, "north": 0, "east": 3, "south": 1}
 const QUARTER_SOLUTION := {"west": 0, "north": 1, "east": 2, "south": 3}
+const READING_PICTURES := {"crossing": Vector2(150, 121), "passage": Vector2(293, 222), "bank": Vector2(388, 273)}
 const READING_START := {"west": 2, "center": 2, "east": 0}
 const READING_SOLUTION := {"west": 0, "center": 1, "east": 2}
 const MAP_ROUTE_SEQUENCE := ["spring", "bridge", "village"]
@@ -567,6 +568,8 @@ func _get_targets() -> Array[Dictionary]:
 		return quarter_targets
 	if phase == "reading_room":
 		var reading_targets: Array[Dictionary] = []
+		for picture in READING_PICTURES:
+			reading_targets.append({"id": "reading_picture_" + picture, "name": "the " + picture + " drawing", "position": READING_PICTURES[picture]})
 		if not RunState.story_flags.get("reading_mural_seen", false) or not RunState.story_flags.get("reading_puzzle_solved", false):
 			reading_targets.append({"id": "reading_mural", "name": "the children's lesson slate", "position": Vector2(519, 87)})
 		if not RunState.story_flags.get("reading_puzzle_solved", false):
@@ -934,6 +937,11 @@ func _examine_target() -> void:
 	traveler.inspect_at(target.position)
 	if target.id != "beth" and is_instance_valid(beth):
 		beth.investigate(target.position)
+	if str(target.id).begins_with("reading_picture_"):
+		var note: String = str(target.id).replace("reading_picture_", "reading_")
+		_record_clue_animated(note)
+		_set_status(_clue_text(note))
+		return
 	match target.id:
 		"medallion":
 			_set_status("A cool medallion rests in the dust. Its worn marks catch the light.")
@@ -1078,7 +1086,7 @@ func _examine_target() -> void:
 			else:
 				_set_status("Four warm reflections meet in the well. A stone stair descends through the water without wetting it.")
 		"reading_mural":
-			_set_status("A child's lesson shows a boat at the west mark, a lantern at the center, and reeds at the east mark.")
+			_set_status(_clue_text("reading_order"))
 			RunState.set_story_flag("reading_mural_seen")
 			_record_clue_animated("reading_order")
 			_update_objective()
@@ -1087,7 +1095,7 @@ func _examine_target() -> void:
 			var reading_tiles: Dictionary = RunState.puzzle_progress.get("reading_tiles", READING_START)
 			_set_status("The %s marker shows a %s." % [reading_side, _reading_mark_name(int(reading_tiles.get(reading_side, READING_START[reading_side])))])
 		"reading_ledger":
-			_reveal_world_memory("reading_lesson_seen", "reading_lesson", "A damp lesson book says children learned the safe river path from boat, lantern, and reeds. The final page is filled with small copied drawings.")
+			_reveal_world_memory("reading_lesson_seen", "reading_lesson", _clue_text("reading_lesson"))
 		"reading_return":
 			_set_status("The doorway opens back onto the village square.")
 		"archive_mural":
@@ -3214,6 +3222,11 @@ func _draw_orchard_sluice(pos: Vector2, name: String, index: int) -> void:
 	_draw_arrow(pos + Vector2(0, -1), orientation, Color("#8bc2c0") if is_aligned else Color("#4f6159"))
 
 func _draw_reading_room() -> void:
+	for picture in READING_PICTURES:
+		var point: Vector2 = READING_PICTURES[picture]
+		draw_rect(Rect2(point - Vector2(13, 12), Vector2(26, 24)), Color("#c5b48b"))
+		var mark: int = ["crossing", "passage", "bank"].find(picture)
+		_draw_reading_mark(point, mark, Color("#54594d"))
 	var tiles: Dictionary = RunState.puzzle_progress.get("reading_tiles", READING_START)
 	if not RunState.story_flags.get("reading_puzzle_solved", false):
 		for side in ["west", "center", "east"]:

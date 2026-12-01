@@ -17,7 +17,7 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 			return _pick(hint_level, "Beth follows the carved line around the well, then pauses at its first mark.", "The water carriers came before the lamplighter. The bell keeper waited for the lamp to go dark.", "Activate bowl, lamp, then bell.")
 		return _pick(hint_level, "Beth peers past the niches into the houses. Examine a doorway to see what its owner left behind.", "The ink belonged to a reader, the ladle to a cook. Look for signs of planting and lamplight at the other doors.", "West holds the book, north the bowl, east the seed, and south the lamp.")
 	if phase == "reading_room":
-		return _pick(hint_level, "Beth keeps drifting back to the children's lesson slate.", "Arrange the three study markers in the same order as the slate, from west to east.", "Set boat at the west mark, lantern at center, and reeds at the east mark.")
+		return _pick(hint_level, "Beth pauses beside a child's drawing, then looks toward the lesson slate.", "Compare the three drawings with the journey on the slate: deep water, dark passage, then rustling bank.", "Set boat at the west mark, lantern at center, and reeds at the east mark.")
 	if phase == "orchard":
 		if story_flags.get("orchard_water_restored", false):
 			return _pick(hint_level, "Beth follows the running water.", "The bloom at the far edge has opened. The arch above the basin is clear.", "Examine the bloom for a seed, or enter the channel arch to continue.")
