@@ -657,14 +657,15 @@ func _get_targets() -> Array[Dictionary]:
 		quarter_targets.append({"id": "quarter_channel_lane", "name": "the lane to the waterworks", "position": Vector2(65, 280)})
 		if RunState.story_flags.get("reached_bell_court", false):
 			quarter_targets.append({"id": "quarter_bell_lane", "name": "the steps to the bell garden", "position": Vector2(533, 286)})
-		if not RunState.story_flags.get("quarter_mural_seen", false) or not RunState.story_flags.get("quarter_household_restored", false):
+		# Solving opens the route without removing the households' history.
+		# Gathering controls share the well approach and take its place later.
+		if not _village_gathering_clues_complete():
 			quarter_targets.append({"id": "quarter_mural", "name": "the well's worn carving", "position": Vector2(320, 239)})
-		if not RunState.story_flags.get("quarter_household_restored", false):
-			quarter_targets.append({"id": "quarter_slot_west", "name": "the west-house niche", "position": Vector2(137, 222)})
-			quarter_targets.append({"id": "quarter_slot_north", "name": "the north-house niche", "position": Vector2(224, 152)})
-			quarter_targets.append({"id": "quarter_slot_east", "name": "the east-house niche", "position": Vector2(438, 152)})
-			quarter_targets.append({"id": "quarter_slot_south", "name": "the south-house niche", "position": Vector2(566, 210)})
-		else:
+		quarter_targets.append({"id": "quarter_slot_west", "name": "the west-house niche", "position": Vector2(137, 222)})
+		quarter_targets.append({"id": "quarter_slot_north", "name": "the north-house niche", "position": Vector2(224, 152)})
+		quarter_targets.append({"id": "quarter_slot_east", "name": "the east-house niche", "position": Vector2(438, 152)})
+		quarter_targets.append({"id": "quarter_slot_south", "name": "the south-house niche", "position": Vector2(566, 210)})
+		if RunState.story_flags.get("quarter_household_restored", false):
 			if RunState.story_flags.get("quarter_bridge_solved", false):
 				quarter_targets.append({"id": "quarter_well_stair", "name": "the opened well stair", "position": Vector2(380, 225)})
 			else:
@@ -968,7 +969,10 @@ func _update_prompt() -> void:
 		"village_gathering_bowl", "village_gathering_lamp", "village_gathering_bell":
 			prompt_label.text = "%s  examine     %s  answer the mark" % [_action_mark("examine"), _action_mark("activate")]
 		"quarter_slot_west", "quarter_slot_north", "quarter_slot_east", "quarter_slot_south":
-			prompt_label.text = "%s  examine     %s  turn the niche" % [_action_mark("examine"), _action_mark("activate")]
+			if RunState.story_flags.get("quarter_household_restored", false):
+				prompt_label.text = "%s  examine the restored household" % _action_mark("examine")
+			else:
+				prompt_label.text = "%s  examine     %s  turn the niche" % [_action_mark("examine"), _action_mark("activate")]
 		"quarter_well_stair":
 			prompt_label.text = "%s  look into the well     %s  descend" % [_action_mark("examine"), _action_mark("activate")]
 		"quarter_reading_door":
@@ -1807,6 +1811,9 @@ func _cross_bridge_model() -> void:
 	queue_redraw()
 
 func _rotate_quarter_slot(side: String) -> void:
+	if RunState.story_flags.get("quarter_household_restored", false):
+		_set_status("The household objects are home. Their doorways still hold the traces of daily life.")
+		return
 	if not RunState.story_flags.get("quarter_mural_seen", false):
 		_set_status("The worn carving around the well may explain these empty niches.")
 		return

@@ -24,6 +24,23 @@ func run() -> void:
 	for side in ["west", "west", "north", "east", "east", "east", "south", "south"]:
 		await interact("quarter_slot_" + side)
 	check(state.story_flags.get("quarter_household_restored", false), "Households must remain solvable")
+	var restored_slots: Dictionary = state.puzzle_progress["quarter_slots"].duplicate()
+	for side in ["west", "north", "east", "south"]:
+		await interact("quarter_slot_" + side, true)
+		check(state.journal_entries.has("quarter_threshold_" + side), "Restored doorway must still reveal its household evidence")
+		check(not room.prompt_label.text.contains("turn the niche"), "Completed household must offer inspection instead of turning")
+		await interact("quarter_slot_" + side)
+		check(state.puzzle_progress["quarter_slots"] == restored_slots, "Completed household must retain its restored objects")
+	await interact("quarter_mural", true)
+	state.save_game()
+	change_scene_to_file("res://src/scenes/main_menu.tscn")
+	await scene_changed
+	current_scene._continue_journey()
+	await scene_changed
+	room = current_scene
+	for side in ["west", "north", "east", "south"]:
+		await interact("quarter_slot_" + side, true)
+		check(state.journal_entries.has("quarter_threshold_" + side), "Household evidence must remain readable after Continue")
 	# Seed the separately tested cross-area discoveries to exercise the well controls.
 	for flag in ["waterworks_bowl_record_seen", "archive_last_entry_seen", "bell_keeper_names_seen"]:
 		state.story_flags[flag] = true

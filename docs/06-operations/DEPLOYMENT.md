@@ -1,5 +1,7 @@
 # Deployment
 
+Latest local household-discovery artifact: `build/The Forgotten World.exe`, SHA-256 `987b3ef9f254a5f99d6309da6ed9963aed71b67834bf71f2ba39f0bb51e06de5`. Embedded-resource checks passed restored household inspection/Continue, gathering and departure-model access, the full walking journey through ending/Continue, and copied-executable startup. The preceding ending-layout correction is included. This remains an unreleased working build.
+
 Latest local ending-layout artifact: `build/The Forgotten World.exe`, SHA-256 `9f6c97d38f8da31ea77fd75fce1ff882f4a3d62864ba77098df7574703150c8c`. Embedded-resource inscription checks passed all four text/motion combinations and eight save replays, including centered, separated text bounds; copied-executable startup passed. Normal and large-text source renders were locally reviewed. This is an unreleased working build.
 
 ## Status

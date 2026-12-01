@@ -2,6 +2,8 @@
 
 The full-game goal remains open. Current checks prove an executable route and local progress persistence; they do not prove a finished 2–3 hour game.
 
+Restored village households retain their inspection targets and existing doorway clues; activating them cannot disturb completed objects. The well carving remains available until cross-area gathering controls occupy that approach point. The Windows package `987b3ef9f254a5f99d6309da6ed9963aed71b67834bf71f2ba39f0bb51e06de5` passed the extended village/Continue check, full known-answer walking journey and copied-executable startup. Source checks also passed all fourteen optional completion cases. This preserves exploration after solving; it adds no new puzzle or measured playtime.
+
 The ending reading areas now establish their wrapping width before text shaping, preventing clipped or offscreen notes. Normal and large-text rendered captures show all three centered passages, the existing medallion/Beth artwork and a compact focused return button. The standalone package `9f6c97d38f8da31ea77fd75fce1ff882f4a3d62864ba77098df7574703150c8c` passed the reveal/Continue replay in all four text/motion combinations, including text bounds and separation checks, and the copied-executable startup check. This closes the observed ending layout issue, not the wider visual or accessibility review.
 
 | Requirement | Current evidence | Remaining work |

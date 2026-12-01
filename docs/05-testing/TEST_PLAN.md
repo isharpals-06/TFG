@@ -20,6 +20,8 @@ It also checks that read clue targets remain available for unsolved puzzles in t
 
 ## Village geometry regression
 
+The village check also inspects all four doorways after restoration, verifies their journal evidence and inspection-only prompts, attempts to turn each completed niche without changing its objects, and repeats the inspections after title Continue. It then completes the seeded gathering and departure model to check that preserved discoveries do not obstruct either route.
+
 Use `-TestScript tests/village_regression.gd -SuccessMarker 'VILLAGE_REGRESSION: PASS'` with the isolated launcher. It recovers a checkpoint inside the well, drives movement into the well base, solves the household puzzle and optional gathering, then takes the Archive stair. Gathering prerequisites are seeded directly; acquisition of the three cross-area records is outside this check. Garden regression now also checks raised-bed collision, old-checkpoint recovery, and floor anchors around all three garden obstacles.
 
 ## Gallery pool regression

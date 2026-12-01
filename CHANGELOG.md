@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Restored village households keep their inspection points and doorway evidence after completion and Continue. Completed niches no longer turn, and the well carving remains available until the later gathering controls need its approach point.
+
 - Corrected clipped/offscreen ending text in both text sizes, using width-aware wrapping, separated centered reading areas, existing medallion/Beth artwork and a compact return button. Reveal regression now checks ending text bounds alongside save/Continue behavior.
 
 - Grouped interaction saves keep puzzle state, solved flags, automatic journal rewards and local echo resets together; causeway landings commit after their hop. Added required/optional completion audits, recovery of known missing records and observation flags, and a guard for older stuck resonator counts. The Archive's second lens path now clears local echo.
