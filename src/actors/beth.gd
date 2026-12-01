@@ -10,6 +10,7 @@ const EXPRESSION_SOURCE_RECTS := [
 ]
 
 var follow_target: Node2D
+var observation_point := Vector2.INF
 var awake := false
 var hint_mood := 0
 var _time := 0.0
@@ -32,6 +33,13 @@ func _process(delta: float) -> void:
 	_investigation_time = maxf(0.0, _investigation_time - delta)
 	if awake and is_instance_valid(follow_target):
 		var reduced_motion := bool(RunState.settings.get("reduced_motion", false))
+		if observation_point.is_finite():
+			_playful_active = false
+			_still_time = 0.0
+			_rest_time = 0.0
+			global_position = observation_point if reduced_motion else global_position.lerp(observation_point, 1.0 - exp(-delta * 5.0))
+			queue_redraw()
+			return
 		if _rest_time > 0.0:
 			_rest_time = maxf(0.0, _rest_time - delta)
 			if follow_target.global_position.distance_to(_rest_target) > 80.0:

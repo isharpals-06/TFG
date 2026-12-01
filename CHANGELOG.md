@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Refined waterworks channel-board art with engraved ports, reciprocal wet seams and clear inlet/outlet shapes. Tile corner marks replace the obstructing overhead marker, and Beth waits clear of the board while a tile is selected.
+
 - Offline asset credits and engine/component notices are readable inside the standalone game, with controller/keyboard scrolling and Back navigation. The provenance document is explicitly included in exports. Fixed cached default button height causing menu overlap and footer clipping; checked both text sizes.
 
 - Added a mechanism/flag content inventory and reconciled product requirements, scope, roadmap and agent handoff with the current thirteen required stages, seven optional puzzles and scoped verification evidence. First-play duration and release quality remain open.

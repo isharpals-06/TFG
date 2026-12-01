@@ -14,6 +14,8 @@ The camera-framing package (`5ab1a7dcf5298ca97f50673bc8a0aa05d8572904df64f53ea65
 
 The offline-credits package (`a2b50f94d96fdfa325bdec4ad1207fdb9e928006baa5614c7d83f678ac7ef51a`) passed the packaged credits regression. Asset provenance, engine copyright information and full engine-supplied license texts can be read inside the executable without the repository or internet access. The export preset explicitly includes `design/assets/ASSET_CREDITS.md`; retain that include when changing export settings. The game's own release license and final rights review remain open.
 
+The maintenance-board art package (`1a8bb3cf2a61c90787fac4cb67120aee3d3b8ee4f4cefe144a48bc437b401931`) passed the channel regression and complete large-text camera-turn journey through ending/Continue against its embedded resources. The channel check includes Beth's board clearance, unobstructed focus and release of her observation position on completion. The art changes preserve the existing tile anchors and puzzle rules.
+
 ## Check the standalone package
 
 ```powershell

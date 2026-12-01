@@ -106,7 +106,7 @@ Run the isolated launcher with `-TestScript tests/walking_journey_regression.gd 
 
 ## Waterworks channel-board regression
 
-Use the isolated launcher with `-TestScript tests/channels_regression.gd -SuccessMarker 'CHANNELS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks the complete route, breaking each of its nine segments, four-turn reversibility, gate prerequisites, high-bit saved rotations, restoration history, and village passage. Waterworks traversal and full journey checks now solve this required board too. A source rendered review confirmed all nine pieces fit above the status panel.
+Use the isolated launcher with `-TestScript tests/channels_regression.gd -SuccessMarker 'CHANNELS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks the complete route, breaking each of its nine segments, four-turn reversibility, gate prerequisites, high-bit saved rotations, restoration history, and village passage. It also checks that Beth waits outside the board during tile focus, the overhead marker is hidden, and her observation point is released after completion. Waterworks traversal and full journey checks solve this stage too. Rendered dry, partial-flow and solved configurations show all nine pieces, reciprocal wet seams, focus corners and unobstructed ports at the reviewed position. Other positions/angles still need visual review.
 
 ## Village bridge-model regression
 

@@ -27,10 +27,17 @@ func run() -> void:
 	check(not gate_available, "Wheel sequence must not bypass channel board")
 	await interact("waterworks_board_note", true)
 	await interact("waterworks_board_8")
+	for frame in range(60):
+		await process_frame
+	check(not Rect2(237,264,148,64).grow(10).has_point(room.beth.position), "Beth must wait clear of channel tiles during inspection")
+	check(not room.target_icon.visible, "Overhead interaction marker must not obscure another channel tile")
 	var saved: int = state.puzzle_progress.get("waterworks_board", 0)
 	check(state.load_game(), "Partial channel-board save must load")
 	check(state.puzzle_progress.get("waterworks_board", 0) == saved, "High-bit tile rotations must survive save validation")
 	await solve_channel_board()
+	await process_frame
+	await process_frame
+	check(not room.beth.observation_point.is_finite(), "Beth must resume following after board completion")
 	check(state.journal_entries.has("waterworks_board_restored"), "Channel restoration must record keeper history")
 	await interact("waterworks_exit")
 	check(room.phase == "empty_quarter", "Restored outlet must open village route")

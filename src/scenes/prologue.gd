@@ -7,6 +7,7 @@ const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
 const BRIDGE_MODEL := preload("res://src/core/bridge_model.gd")
 const DEPARTURE_MODEL_ART := preload("res://src/art/departure_model_art.gd")
 const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
+const CHANNEL_BOARD_ART := preload("res://src/art/channel_board_art.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
@@ -99,6 +100,7 @@ var camera_zoom := 1.0
 var transitioning := false
 var _water_motion_time := 0.0
 var bridge_party := 0
+var focused_channel_tile := -1
 var cistern_pour_source := -1
 var _collision_phase := ""
 var _room_obstacles: StaticBody2D
@@ -868,18 +870,22 @@ func _update_prompt() -> void:
 	if prompt_label == null:
 		return
 	if journal_panel != null or hint_panel != null or pause_panel != null or inventory_panel != null or transitioning:
+		_focus_channel_tile(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
 	var target := _nearest_target()
 	if target.is_empty():
+		_focus_channel_tile(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
 	var screen_position: Vector2 = get_viewport().get_canvas_transform() * target.position
 	target_icon.position = screen_position + Vector2(-3, -18)
-	target_icon.visible = true
 	var id: String = target.id
+	var channel_tile := id.begins_with("waterworks_board_") and id != "waterworks_board_note"
+	target_icon.visible = not channel_tile
+	_focus_channel_tile(int(id.trim_prefix("waterworks_board_")) if channel_tile else -1)
 	match id:
 		"quarter_channel_lane", "quarter_bell_lane", "bell_village_lane":
 			prompt_label.text = "%s  follow %s" % [_action_mark("activate"), target.name]
@@ -1643,7 +1649,14 @@ func _release_orchard_water() -> void:
 	queue_redraw()
 
 func _channel_piece_position(tile: int) -> Vector2:
-	return Vector2(260 + (tile % 3) * 50, 278 + (tile / 3) * 18)
+	return CHANNEL_BOARD_ART.piece_position(tile)
+
+func _focus_channel_tile(tile: int) -> void:
+	if focused_channel_tile != tile:
+		focused_channel_tile = tile
+		if is_instance_valid(beth):
+			beth.observation_point = Vector2(310,248) if tile >= 0 else Vector2.INF
+		queue_redraw()
 
 func _turn_channel_piece(tile: int) -> void:
 	var channels := CHANNEL_BOARD.rotate(int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL)), tile)
@@ -3413,20 +3426,7 @@ func _draw_orchard() -> void:
 func _draw_waterworks() -> void:
 	if RunState.story_flags.get("waterworks_solved", false):
 		var channels := int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL))
-		var result := CHANNEL_BOARD.flow(channels)
-		draw_rect(Rect2(489,287,24,9), Color("#b5a583"))
-		for tile in range(9):
-			var point := _channel_piece_position(tile)
-			draw_rect(Rect2(point - Vector2(11,8), Vector2(22,16)), Color("#665b48"))
-			for side in range(4):
-				if CHANNEL_BOARD.mask(channels, tile) & (1 << side):
-					draw_line(point, point + Vector2(CHANNEL_BOARD.DIRECTIONS[side]) * 7, Color("#a3d8ce") if result.wet.has(tile) else Color("#b5a583"), 3)
-			if tile % 3 < 2:
-				draw_line(point + Vector2(11,0), point + Vector2(39,0), Color("#6c8076"))
-			if tile < 6:
-				draw_line(point + Vector2(0,8), point + Vector2(0,10), Color("#6c8076"))
-		_draw_arrow(Vector2(239,278), 1, Color("#a3d8ce"))
-		_draw_arrow(Vector2(383,314), 1, Color("#a3d8ce") if result.solved else Color("#776d57"))
+		CHANNEL_BOARD_ART.draw_board(self, channels, focused_channel_tile)
 	var wheel_positions := [Vector2(173, 151), Vector2(320, 128), Vector2(463, 151)]
 	var wheel_marks := ["water", "moon", "seed"]
 	for index in range(wheel_positions.size()):
