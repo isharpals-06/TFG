@@ -111,3 +111,7 @@ Use the isolated launcher with `-TestScript tests/channels_regression.gd -Succes
 ## Village bridge-model regression
 
 Use the isolated launcher with `-TestScript tests/bridge_regression.gd -SuccessMarker 'BRIDGE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks empty/oversized parties, the seventeen-measure optimum, exhausted oil, hint-guided recovery from the initial state, stair prerequisites, partial-save validation, free reset, reward, and Archive passage. Village and full journey checks solve this stage too. Rendered review moved the lever below the model to keep both banks visible.
+
+## Progress guidance regression
+
+Use the isolated launcher with `-TestScript tests/guidance_regression.gd -SuccessMarker 'GUIDANCE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks eighteen late-stage hint cases, including collected rewards and refuge carry/place states, against the next available interaction and checks resumed messages for the departure model, measuring lesson, and signal lanterns. This validates representative stage transitions rather than all possible flag combinations.

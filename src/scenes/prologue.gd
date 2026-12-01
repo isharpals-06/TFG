@@ -482,11 +482,19 @@ func _initial_status_for_phase() -> String:
 		"waterworks":
 			return "The water gate stands open toward the village." if RunState.story_flags.get("waterworks_board_solved", false) else ("Water waits at the maintenance board before the village gate." if RunState.story_flags.get("waterworks_solved", false) else "The old cistern waits beneath the orchard.")
 		"cistern_vault":
+			if RunState.story_flags.get("cistern_measure_solved", false):
+				return "The water is shared equally. The keeper's drawer stands open."
+			if RunState.story_flags.get("cistern_measure_seen", false):
+				return "Three vessels wait beside the ledger, holding eight measures between them."
 			return "The lower cistern keeps the old water clock running without a sound."
 		"reed_causeway":
 			return "The old stones lead across the still water."
 		"empty_quarter":
-			return "The well holds a pale, starless reflection." if RunState.story_flags.get("archive_puzzle_solved", false) else "Four dark doorways face the village well."
+			if RunState.story_flags.get("quarter_bridge_solved", false):
+				return "The keeper's wooden travelers stand together. The well stair is ready."
+			if RunState.story_flags.get("quarter_household_restored", false):
+				return "The keeper's wooden travelers wait beside the well. The model can be reset freely."
+			return "Four dark doorways face the village well."
 		"reading_room":
 			return "A lantern still warms the little room above the square."
 		"archive":
@@ -510,7 +518,7 @@ func _initial_status_for_phase() -> String:
 				return "A keeper's star chart rests beneath the roofless sky."
 			if not RunState.story_flags.get("observatory_orrery_solved", false):
 				return "The brass astrolabe waits for the chart's pattern."
-			return "The old inscription waits in the starlight."
+			return "The old inscription waits in the starlight." if RunState.story_flags.get("observatory_signals_solved", false) else "Five linked signal lanterns wait for the keeper's pattern."
 		_:
 			return status_text
 
@@ -3043,6 +3051,7 @@ func _reveal_world_memory(flag_name: String, clue_id: String, message: String) -
 	RunState.set_story_flag(flag_name)
 	_record_clue_animated(clue_id)
 	_set_status(message)
+	_update_objective()
 
 func _clue_text(clue_id: String) -> String:
 	return JOURNAL_CATALOG.get_text(clue_id, RunState.story_flags)

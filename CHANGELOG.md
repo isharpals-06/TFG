@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Completed-puzzle hints now point to available routes or discoveries rather than removed controls. Resumed village, cistern, and observatory text reflects the new puzzle stages, and world-memory discoveries refresh objectives.
+
 - Required village departure model after household restoration: carry four wooden travelers and a lantern across within seventeen oil measures. Includes free reset, saved banks/oil, contextual hints, visible state, and ordinary departure history before the Archive stair opens.
 
 - Required waterworks maintenance board after the wheel sequence: rotate nine channel pieces to carry water from inlet to outlet without leaks. Includes wet-channel feedback, connection descriptions, saved rotations, proportional hints, and a keeper-history reward.
