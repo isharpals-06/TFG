@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Controls now show keyboard/controller bindings together on backed, compact rows, follow keyboard/controller focus and retain the edited row after remapping. Reset controls restores both devices without replacing journey progress. Escape/controller cancel works through Controls, Settings, traveler choice and saved-journey confirmation. Added synthetic remapping, reset, reload, navigation and world-input checks.
+
 - Restored village households keep their inspection points and doorway evidence after completion and Continue. Completed niches no longer turn, and the well carving remains available until the later gathering controls need its approach point.
 
 - Corrected clipped/offscreen ending text in both text sizes, using width-aware wrapping, separated centered reading areas, existing medallion/Beth artwork and a compact return button. Reveal regression now checks ending text bounds alongside save/Continue behavior.

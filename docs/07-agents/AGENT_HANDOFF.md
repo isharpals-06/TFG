@@ -29,6 +29,8 @@ All automated runs must isolate APPDATA to protect player saves. Use `scripts/te
 
 ## Remaining work
 
+Recent control work adds a tested Reset controls action, dual-device binding labels, compact backed rows, retained remap focus and menu Back/Escape navigation. `tests/controls_regression.gd` covers all eighteen keyboard remaps/reload, one pad remap, exact reset without journey loss, row navigation in both text sizes and one custom-key world interaction. Leaving/resetting cancels pending capture. Credits and journey-panel checks also passed after the shared menu-back change. Physical input and full custom-control route coverage remain open.
+
 The full-game goal remains active. First-play discovery, comprehension and approximately 2–3 hour duration have not been measured. Known-answer routes take minutes and cannot establish those requirements. Continue authored content and production work; [CONTENT_PLAN.md](../04-development/CONTENT_PLAN.md) and [COMPLETION_AUDIT.md](../04-development/COMPLETION_AUDIT.md) preserve the full target.
 
 Finish remaining art/foreground and animation/audio quality, physical controller/custom-binding/display review, broader save/transition interruption checks, asset/license and release materials, another-system launch and creator review. Keep source understandable to a beginner; the large journey script still needs maintainability attention as changes justify it. Do not mark the goal complete or publish based only on automated route completion.

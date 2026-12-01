@@ -1,5 +1,9 @@
 # Test Plan
 
+## Controls and defaults regression
+
+Run `scripts/test_garden.ps1 -TestScript tests/controls_regression.gd -SuccessMarker 'CONTROLS_REGRESSION: PASS' -MaxFrames 12000`, optionally with the Windows `-Pack` argument. It navigates all remapping rows by synthetic D-pad events in both text sizes, checks focus scrolling, captures keyboard/controller changes, rejects conflicts, cancels a capture, reloads overrides and resets exact live defaults without losing journey data. All eighteen keyboard actions are rebound and reloaded; a custom physical-key event must wake Beth while its replaced default does nothing. Menu cancellation covers Controls, Settings, traveler choice and save-replacement confirmation. This does not prove physical controller/hardware behavior or a complete custom-binding playthrough.
+
 ## Observatory geometry regression
 
 Use the isolated launcher with `-TestScript tests/observatory_regression.gd -SuccessMarker 'OBSERVATORY_REGRESSION: PASS'`, optionally adding the usual Windows `-Pack` argument. It recovers an old altar checkpoint, drives movement into the altar, checks floor anchors, reads all three sightings, solves the astrolabe, reads its drawer, walks toward the inscription, and reloads saved alignment. The full journey regression separately checks the inscription animation, ending, and Continue.

@@ -4,6 +4,7 @@
 
 - Keyboard and controller defaults for movement and core actions.
 - Remapping for movement, run, examine, take, activate, keepsakes, journal, hints, pause, camera turns, zoom, and camera snap.
+- Controls shows keyboard and controller bindings together, scrolls focused rows into view, and offers Reset controls for both devices. Reset preserves journey progress. Escape/controller East cancels menu subpages and save-replacement confirmation; cancelling a key capture retains the existing binding.
 - Larger-text toggle applied to menu, journal, hint, inventory, pause, and ending text and buttons; long menu buttons widen to fit.
 - Reduced-motion option that removes the traveler step cycle and Beth's bobbing/reaction motion, makes area transitions and interface panels appear without slides/fades, and speeds up camera easing. The ending inscription resolves immediately while keeping its full reading pause.
 - Reduced motion skips the optional causeway hop animation while keeping the same safe stepping sequence and feedback.
@@ -25,3 +26,5 @@
 - Confirm that audio is never the only route or puzzle cue.
 
 No accessibility review has been completed in a runtime playthrough. Do not describe the game as fully accessible until this work is done.
+
+The controls regression exercises all eighteen custom keyboard mappings, a controller-button remap, conflict rejection, capture cancellation, per-device preservation, saved reload, repeated exact default restoration, every row's D-pad focus/scrolling in both text sizes, menu cancellation and one actual custom-key world interaction. Source renders of the first and last Controls rows were reviewed in both text sizes at 320×180. These are synthetic/local checks; physical device and full-route custom-control reviews remain.

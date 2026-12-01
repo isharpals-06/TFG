@@ -227,7 +227,14 @@ func _binding_is_in_use(action_name: String, candidate: Dictionary) -> bool:
 				return true
 	return false
 
-func get_binding_text(action_name: String) -> String:
+func reset_input_bindings() -> void:
+	input_bindings.clear()
+	for action_name in REBINDABLE_ACTIONS:
+		InputMap.action_erase_events(action_name)
+	_install_default_input_actions()
+	save_game()
+
+func get_binding_text(action_name: String, device: String = "") -> String:
 	var key_text := ""
 	var pad_button_text := ""
 	var pad_motion_text := ""
@@ -239,8 +246,9 @@ func get_binding_text(action_name: String) -> String:
 		elif event is InputEventJoypadMotion and pad_motion_text.is_empty():
 			pad_motion_text = _joy_motion_label(event as InputEventJoypadMotion)
 	var pad_text := pad_button_text if not pad_button_text.is_empty() else pad_motion_text
-	if last_input_device == "controller" and not pad_text.is_empty():
-		return pad_text
+	var requested_device := last_input_device if device.is_empty() else device
+	if requested_device == "controller" and (not pad_text.is_empty() or not device.is_empty()):
+		return pad_text if not pad_text.is_empty() else "Unbound"
 	if not key_text.is_empty():
 		return key_text
 	return pad_text if not pad_text.is_empty() else "Unbound"

@@ -7,7 +7,7 @@ var _has_focus_target := false
 var waiting_for_action := ""
 var _credits_scroll: ScrollContainer
 var _credits_offset := 0.0
-var _credits_back: Callable
+var _back_action: Callable
 var _engine_notices_cache := ""
 
 func _process(delta: float) -> void:
@@ -22,8 +22,8 @@ func _process(delta: float) -> void:
 		_credits_offset = bar.value
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _credits_back.is_valid():
-		_credits_back.call()
+	if event.is_action_pressed("ui_cancel") and _back_action.is_valid():
+		_back_action.call()
 		get_viewport().set_input_as_handled()
 
 func _input(event: InputEvent) -> void:
@@ -31,8 +31,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
+			var cancelled_action := waiting_for_action
 			waiting_for_action = ""
-			_show_controls()
+			_show_controls(cancelled_action)
 		else:
 			_finish_rebind(event)
 		get_viewport().set_input_as_handled()
@@ -46,7 +47,7 @@ func _finish_rebind(event: InputEvent) -> void:
 	if not RunState.rebind_action(action_name, event):
 		_set_rebind_status("That control is already assigned or cannot be used here.")
 		return
-	_show_controls()
+	_show_controls(action_name)
 
 func _ready() -> void:
 	Soundscape.leave_journey()
@@ -88,8 +89,9 @@ func _draw_distant_ruin(x: int, baseline: int, color: Color) -> void:
 	draw_rect(Rect2(x + 2, baseline - 37, 3, 4), color.lightened(0.08))
 
 func _clear_view() -> void:
+	waiting_for_action = ""
 	_credits_scroll = null
-	_credits_back = Callable()
+	_back_action = Callable()
 	_credits_offset = 0.0
 	if is_instance_valid(_view_root):
 		remove_child(_view_root)
@@ -127,7 +129,7 @@ func _show_main_menu() -> void:
 
 func _show_credits() -> void:
 	_clear_view()
-	_credits_back = _show_main_menu
+	_back_action = _show_main_menu
 	_add_centered_title("About & credits", 22)
 	var version: Dictionary = Engine.get_version_info()
 	var version_text := "%s.%s.%s" % [version.get("major", 0), version.get("minor", 0), version.get("patch", 0)]
@@ -161,7 +163,7 @@ func _show_engine_notices() -> void:
 
 func _show_credit_document(title: String, text: String) -> void:
 	_clear_view()
-	_credits_back = _show_credits
+	_back_action = _show_credits
 	_add_centered_title(title, 22)
 	var backing := ColorRect.new()
 	backing.position = Vector2(20, 40)
@@ -186,6 +188,7 @@ func _show_credit_document(title: String, text: String) -> void:
 
 func _show_identity_choice() -> void:
 	_clear_view()
+	_back_action = _show_main_menu
 	_add_centered_title("Choose your traveler", 26)
 	var note := _label("A small appearance choice; the story stays the same.", 7, Color("#b2c1bd"))
 	note.position = Vector2(24, 52)
@@ -204,6 +207,7 @@ func _select_identity(choice: int) -> void:
 
 func _show_new_journey_confirmation(choice: int) -> void:
 	_clear_view()
+	_back_action = _show_identity_choice
 	_add_centered_title("Begin again?", 30)
 	var warning := _label("This will replace the saved journey on this device.", 7, Color("#d5bd97"))
 	warning.position = Vector2(27, 54)
@@ -214,10 +218,18 @@ func _show_new_journey_confirmation(choice: int) -> void:
 	_add_button("Replace save and begin", Vector2(84, 91), _begin_journey.bind(choice))
 	_add_button("Keep saved journey", Vector2(84, 116), _show_identity_choice)
 
-func _show_controls() -> void:
+func _show_controls(focus_action: String = "move_left") -> void:
 	_clear_view()
+	_back_action = _show_main_menu
 	_add_centered_title("Controls", 26)
-	var movement := _label("Left stick works by default. Select a row to remap keys or buttons.", 6, Color("#bdc9c0"))
+	var backing := ColorRect.new()
+	backing.position = Vector2(12, 40)
+	backing.size = Vector2(296, 111)
+	backing.color = Color("#111b20", 0.94)
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_root.add_child(backing)
+	var movement := _label("Keyboard / controller. Select Change, then press a key or button.", 6, Color("#bdc9c0"))
+	movement.name = "RebindStatus"
 	movement.position = Vector2(19, 41)
 	movement.size = Vector2(282, 12)
 	_view_root.add_child(movement)
@@ -248,7 +260,10 @@ func _show_controls() -> void:
 		row.custom_minimum_size = Vector2(260, 13 + (2 if RunState.settings.get("large_text", false) else 0))
 		row.add_theme_constant_override("separation", 3)
 		rows.add_child(row)
-		var label := _label("%s   %s" % [display_name, RunState.get_binding_text(action_name)], 7, Color("#d4d7cc"))
+		var binding_text := "%s   %s / %s" % [display_name, RunState.get_binding_text(action_name, "keyboard"), RunState.get_binding_text(action_name, "controller")]
+		var label := _label(binding_text, 7, Color("#d4d7cc"))
+		label.clip_text = true
+		label.tooltip_text = binding_text
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(label)
@@ -257,9 +272,21 @@ func _show_controls() -> void:
 		change.custom_minimum_size = Vector2(68, 13 + (2 if RunState.settings.get("large_text", false) else 0))
 		change.focus_mode = Control.FOCUS_ALL
 		change.add_theme_font_size_override("font_size", 7 if not RunState.settings.get("large_text", false) else 9)
+		change.add_theme_stylebox_override("normal", _button_style(Color("#26373b")))
+		change.add_theme_stylebox_override("hover", _button_style(Color("#3b5557")))
+		change.add_theme_stylebox_override("pressed", _button_style(Color("#49666a")))
 		change.pressed.connect(_begin_rebind.bind(action_name))
 		row.add_child(change)
-	_add_button("Back", Vector2(116, 153), _show_main_menu)
+		if action_name == focus_action:
+			change.grab_focus()
+			_has_focus_target = true
+	_add_button("Reset controls", Vector2(18, 153), _reset_controls)
+	_add_button("Back", Vector2(178, 153), _show_main_menu)
+
+func _reset_controls() -> void:
+	RunState.reset_input_bindings()
+	_show_controls()
+	_set_rebind_status("Default keyboard and controller controls restored.")
 
 func _begin_rebind(action_name: String) -> void:
 	waiting_for_action = action_name
@@ -268,6 +295,7 @@ func _begin_rebind(action_name: String) -> void:
 func _set_rebind_status(message: String) -> void:
 	var old_message := _view_root.get_node_or_null("RebindStatus")
 	if is_instance_valid(old_message):
+		_view_root.remove_child(old_message)
 		old_message.queue_free()
 	var label := _label(message, 6, Color("#d5c59a"))
 	label.name = "RebindStatus"
@@ -278,6 +306,7 @@ func _set_rebind_status(message: String) -> void:
 
 func _show_settings() -> void:
 	_clear_view()
+	_back_action = _show_main_menu
 	_add_centered_title("Settings", 18)
 	_add_button(_setting_label("ambient_audio", "Ambient sound"), Vector2(70, 49), _toggle_setting.bind("ambient_audio"))
 	_add_button(_setting_label("reduced_motion", "Reduced motion"), Vector2(70, 70), _toggle_setting.bind("reduced_motion"))

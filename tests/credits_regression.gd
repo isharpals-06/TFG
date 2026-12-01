@@ -68,7 +68,7 @@ func run() -> void:
 		check(menu._credits_scroll.scroll_vertical > 20, "Controller must scroll engine notices")
 		await joy(JOY_BUTTON_B)
 		await joy(JOY_BUTTON_B)
-		check(menu._credits_back.is_null(), "Cancelling About must return to the main title")
+		check(menu._back_action.is_null(), "Cancelling About must return to the main title")
 	root.get_node("Soundscape").leave_journey()
 	menu.queue_free()
 	await process_frame

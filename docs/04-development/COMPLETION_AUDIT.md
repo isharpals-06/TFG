@@ -2,6 +2,10 @@
 
 The full-game goal remains open. Current checks prove an executable route and local progress persistence; they do not prove a finished 2–3 hour game.
 
+Controls now shows both device bindings in compact, backed rows and retains the edited row's focus. Reset restores both devices while preserving journey data. Leaving/resetting cancels pending captures; Escape/controller cancellation covers menu subpages and save replacement. Synthetic checks exercise all eighteen keyboard mappings, a controller remap, conflict/cancel behavior, reload/reset, every row's focus/scrolling in both text sizes and a custom-key world interaction. First/last-row renders were reviewed. This provides scoped input/UI evidence; physical devices and a complete custom-control route remain unverified.
+
+The controls artifact (`6cc325ab4f4b291807b178c9b3a704f48369894dced3dbb8f3fab5a4e0059537`) passed packaged controls, credits, journey-panel and save-recovery checks plus copied-executable startup.
+
 Restored village households retain their inspection targets and existing doorway clues; activating them cannot disturb completed objects. The well carving remains available until cross-area gathering controls occupy that approach point. The Windows package `987b3ef9f254a5f99d6309da6ed9963aed71b67834bf71f2ba39f0bb51e06de5` passed the extended village/Continue check, full known-answer walking journey and copied-executable startup. Source checks also passed all fourteen optional completion cases. This preserves exploration after solving; it adds no new puzzle or measured playtime.
 
 The ending reading areas now establish their wrapping width before text shaping, preventing clipped or offscreen notes. Normal and large-text rendered captures show all three centered passages, the existing medallion/Beth artwork and a compact focused return button. The standalone package `9f6c97d38f8da31ea77fd75fce1ff882f4a3d62864ba77098df7574703150c8c` passed the reveal/Continue replay in all four text/motion combinations, including text bounds and separation checks, and the copied-executable startup check. This closes the observed ending layout issue, not the wider visual or accessibility review.
