@@ -11,3 +11,7 @@ Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1` from the 
 The launcher gives the test a fresh temporary APPDATA directory and restores the environment afterward, protecting player saves. It checks the unread-carving gate, incorrect first note, saved partial sequence, water–seed–moon solution, journal reward, orchard return checkpoint, and garden re-entry. It positions the traveler at targets and invokes interaction handlers; it does not test walking or actual device input.
 
 It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.
+
+## Refuge interaction regression
+
+Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1 -TestScript tests/refuge_regression.gd -SuccessMarker 'REFUGE_REGRESSION: PASS'`, optionally appending the same `-Pack` argument. This reuses the isolated launcher. It prepares all three hearth objects through interaction handlers, checks Beth's arrival and return to following, verifies reduced-motion positioning and walking-away cancellation, and reloads the saved completion record.

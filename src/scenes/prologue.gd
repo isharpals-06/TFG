@@ -2200,7 +2200,7 @@ func _set_refuge_place() -> void:
 			queue_redraw()
 			if RunState.story_flags.get("refuge_set_bowl", false) and RunState.story_flags.get("refuge_set_blanket", false) and RunState.story_flags.get("refuge_set_stool", false):
 				_record_clue_animated("refuge_place_set")
-				beth.react_to_discovery()
+				beth.rest_at(REFUGE_PLACE + Vector2(8, -6))
 				_set_status(_clue_text("refuge_place_set"))
 			return
 	_set_status("Three shapes remain in the dust: the feet of a stool, a folded blanket and the rim of a bowl.")

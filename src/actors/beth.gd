@@ -23,6 +23,8 @@ var _playful_elapsed := 0.0
 var _playful_active := false
 var _last_follow_position := Vector2.ZERO
 var _has_last_follow_position := false
+var _rest_time := 0.0
+var _rest_target := Vector2.ZERO
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -30,6 +32,14 @@ func _process(delta: float) -> void:
 	_investigation_time = maxf(0.0, _investigation_time - delta)
 	if awake and is_instance_valid(follow_target):
 		var reduced_motion := bool(RunState.settings.get("reduced_motion", false))
+		if _rest_time > 0.0:
+			_rest_time = maxf(0.0, _rest_time - delta)
+			if follow_target.global_position.distance_to(_rest_target) > 80.0:
+				_rest_time = 0.0
+			else:
+				global_position = _rest_target if reduced_motion else global_position.lerp(_rest_target, 1.0 - exp(-delta * 5.0))
+				queue_redraw()
+				return
 		_update_playful_state(delta, reduced_motion)
 		var bob_amount := 1.0 if reduced_motion else 3.0
 		var reaction_bob := 0.0
@@ -75,6 +85,7 @@ func wake() -> void:
 	awake = true
 
 func react_to_hint(points: int) -> void:
+	_rest_time = 0.0
 	hint_mood = clampi(hint_mood + points, 0, 12)
 	_playful_active = false
 	_still_time = 0.0
@@ -82,12 +93,14 @@ func react_to_hint(points: int) -> void:
 	_reaction_time = 0.7
 
 func react_to_discovery() -> void:
+	_rest_time = 0.0
 	_playful_active = false
 	_still_time = 0.0
 	_expression = 2
 	_reaction_time = 0.7
 
 func investigate(world_position: Vector2) -> void:
+	_rest_time = 0.0
 	if not awake or RunState.settings.get("reduced_motion", false):
 		return
 	_playful_active = false
@@ -95,15 +108,28 @@ func investigate(world_position: Vector2) -> void:
 	_investigation_target = world_position
 	_investigation_time = 1.35
 
+func rest_at(world_position: Vector2) -> void:
+	if not awake:
+		return
+	_rest_target = world_position
+	_rest_time = 3.5
+	_investigation_time = 0.0
+	_reaction_time = 0.0
+	_playful_active = false
+	_still_time = 0.0
+	if RunState.settings.get("reduced_motion", false):
+		global_position = _rest_target
+	queue_redraw()
+
 func _draw() -> void:
-	var hover_amount := 0.0 if RunState.settings.get("reduced_motion", false) else 1.0
+	var hover_amount := 0.0 if _rest_time > 0.0 or RunState.settings.get("reduced_motion", false) else 1.0
 	var hover := roundi(sin(_time * 2.7) * hover_amount)
-	var breath := 0.0 if RunState.settings.get("reduced_motion", false) else sin(_time * 2.7) * 0.035
+	var breath := 0.0 if _rest_time > 0.0 or RunState.settings.get("reduced_motion", false) else sin(_time * 2.7) * 0.035
 	var reaction_bloom := 0.08 if _reaction_time > 0.0 and not RunState.settings.get("reduced_motion", false) else 0.0
 	var bloom := 1.0 + breath + reaction_bloom
 	var hint_tint := Color.WHITE.lerp(Color("#dfb6cb"), clampf(float(hint_mood) / 12.0, 0.0, 0.55))
 	var frame := 0
-	if not awake:
+	if not awake or _rest_time > 0.0:
 		frame = 1
 	elif _reaction_time > 0.0:
 		frame = _expression

@@ -1,4 +1,4 @@
-param([string]$Pack = '')
+param([string]$Pack = '', [string]$TestScript = 'tests\garden_regression.gd', [string]$SuccessMarker = 'GARDEN_REGRESSION: PASS')
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $testData = Join-Path ([IO.Path]::GetTempPath()) ('tfw-garden-test-' + [guid]::NewGuid().ToString('N'))
@@ -9,14 +9,14 @@ try {
     $env:APPDATA = $testData
     $env:TFW_TEST_ISOLATED = '1'
     $godot = Join-Path $projectRoot 'Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
-    $arguments = @('--headless', '--path', $projectRoot, '--fixed-fps', '60', '--script', (Join-Path $projectRoot 'tests\garden_regression.gd'), '--quit-after', '6000')
+    $arguments = @('--headless', '--path', $projectRoot, '--fixed-fps', '60', '--script', (Join-Path $projectRoot $TestScript), '--quit-after', '6000')
     if ($Pack) { $arguments += @('--main-pack', (Resolve-Path -LiteralPath $Pack).Path) }
     $ErrorActionPreference = 'Continue'
     $output = & $godot @arguments 2>&1
     $result = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
     $output | ForEach-Object { Write-Output $_ }
-    if ($result -ne 0 -or -not ($output -match 'GARDEN_REGRESSION: PASS')) { throw 'Garden regression failed.' }
+    if ($result -ne 0 -or -not ($output -match [regex]::Escape($SuccessMarker))) { throw 'Game regression failed.' }
 } finally {
     $env:APPDATA = $previousAppData
     $env:TFW_TEST_ISOLATED = $previousIsolation
