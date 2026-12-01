@@ -6,11 +6,41 @@ func run() -> void:
 		return
 	state = root.get_node("RunState")
 	state.start_new_journey()
-	state.story_flags = {"crossed_into_world": true}
-	state.update_checkpoint("ruins", Vector2(285, 248))
+	state.update_checkpoint("crossing", Vector2(278, 180))
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
 	room = current_scene
+	check(room.traveler.position.y >= 300.0, "Old altar checkpoint must recover onto ground")
+	room.traveler.position = Vector2(278, 240)
+	Input.action_press("move_left")
+	Input.action_press("move_up")
+	for frame in range(100):
+		await physics_frame
+	Input.action_release("move_left")
+	Input.action_release("move_up")
+	await physics_frame
+	check(room.traveler.position.y >= 201.0 and room.traveler.position.y < 215.0, "Altar must stop walking through stone")
+	for target in room._get_targets():
+		for outline in room.ROOM_GEOMETRY.get_polygons("crossing"):
+			check(not Geometry2D.is_point_in_polygon(target.position, outline), "Crossing interaction must stay outside obstacles: " + target.id)
+	await walk_to(Vector2(278, 216))
+	room._pick_up_target()
+	await walk_to(Vector2(360, 230))
+	await walk_to(Vector2(490, 180))
+	await interact("arch")
+	check(room.phase == "ruins", "Crossing arch must remain usable")
+	room.traveler.position = Vector2(320, 290)
+	Input.action_press("move_left")
+	Input.action_press("move_up")
+	for frame in range(100):
+		await physics_frame
+	Input.action_release("move_left")
+	Input.action_release("move_up")
+	await physics_frame
+	check(room.traveler.position.y >= 249.0 and room.traveler.position.y < 260.0, "Middle resonator must stop walking through its base")
+	for target in room._get_targets():
+		for outline in room.ROOM_GEOMETRY.get_polygons("ruins"):
+			check(not Geometry2D.is_point_in_polygon(target.position, outline), "Ruin interaction must stay outside obstacles: " + target.id)
 	await interact("resonator_moon")
 	check(state.puzzle_progress.get("first_gate", 0) == 0, "Sleeping Beth must gate attunement")
 	await interact("beth", true)

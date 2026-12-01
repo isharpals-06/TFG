@@ -67,3 +67,7 @@ Use the isolated launcher with `-TestScript tests/bells_regression.gd -SuccessMa
 ## Waterworks traversal regression
 
 Use the isolated launcher with `-TestScript tests/waterworks_regression.gd -SuccessMarker 'WATERWORKS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks old basin-checkpoint recovery, blocked water movement, dry interaction anchors, walking around both sides and behind the wheels, wrong wheel recovery, partial-save reload, solving, a cistern visit and return, and the village exit. The walking helper is shared with the refuge check.
+
+## Opening obstacle coverage
+
+The opening regression also starts from an older checkpoint inside the altar, tests altar and resonator collision with movement input, walks to collect the medallion and approach the arch, and checks initial interaction anchors against obstacle outlines. It continues through the first puzzle to the orchard. Other opening interactions still use direct positioning in this automated check.

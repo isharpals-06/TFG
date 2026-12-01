@@ -3,6 +3,18 @@ extends RefCounted
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"crossing": {"safe_y": 300.0, "outlines": [
+		[Vector2(255,166), Vector2(322,166), Vector2(334,192), Vector2(260,200)],
+		[Vector2(22,140), Vector2(85,140), Vector2(110,185), Vector2(55,198), Vector2(22,185)],
+		[Vector2(600,180), Vector2(640,180), Vector2(640,270), Vector2(585,255)]
+	]},
+	"ruins": {"safe_y": 275.0, "outlines": [
+		[Vector2(55,95), Vector2(130,95), Vector2(135,210), Vector2(55,210)],
+		[Vector2(150,40), Vector2(290,40), Vector2(290,194), Vector2(150,194)],
+		[Vector2(200,212), Vector2(250,212), Vector2(252,245), Vector2(200,245)],
+		[Vector2(300,210), Vector2(342,210), Vector2(345,246), Vector2(300,246)],
+		[Vector2(400,212), Vector2(444,212), Vector2(448,246), Vector2(400,246)]
+	]},
 	"waterworks": {"safe_y": 290.0, "outlines": [[Vector2(100,210), Vector2(150,186), Vector2(500,186), Vector2(548,216), Vector2(520,249), Vector2(440,268), Vector2(225,268), Vector2(110,235)]]},
 	"bell_court": {"safe_y": 310.0, "outlines": [
 		[Vector2(0,0), Vector2(640,0), Vector2(640,190), Vector2(0,190)],

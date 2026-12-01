@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Crossing altar/trees and ruin clue walls/resonators now block walking. Opening interactions use ground anchors, with old-checkpoint recovery and movement coverage through the medallion approach and arch.
+
 - Waterworks basin now blocks walking while both side routes and the rear wheel path remain traversable. Bowl record sits on dry paving; old basin checkpoints recover outside the water.
 
 - Bell Court rear wall and bench now block walking, with bell ropes, carving, bench, and onward door reachable from the paving. Added regression coverage for both normal and hint-altered bell sequences.

@@ -23,7 +23,7 @@ const HIGHLAND_STEPS_BACKGROUND: Texture2D = preload("res://design/assets/highla
 const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_observatory.png")
 const WORLD_SIZE := Vector2(640, 360)
 const PUZZLE_ORDER := ["moon", "water", "seed"]
-const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
+const RESONATOR_POSITIONS := {"moon": Vector2(420, 268), "water": Vector2(320, 268), "seed": Vector2(230, 268)}
 const ARCHIVE_RECORDS := {"morning": Vector2(591, 151), "water": Vector2(320, 302), "evening": Vector2(58, 151)}
 const ARCHIVE_SOLUTION := {"west": 1, "center": 2, "east": 3}
 const ARCHIVE_FOURTH_PATH_SOLUTION := {"west": 0, "center": 1, "east": 2}
@@ -493,12 +493,12 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "crossing":
 		var crossing_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("medallion_found", false):
-			crossing_targets.append({"id": "medallion", "name": "the medallion", "position": Vector2(278, 170)})
+			crossing_targets.append({"id": "medallion", "name": "the medallion", "position": Vector2(278, 216)})
 		if not RunState.story_flags.get("moss_button_found", false):
 			crossing_targets.append({"id": "moss_button", "name": "the green brass button", "position": Vector2(190, 250)})
-		crossing_targets.append({"id": "arch", "name": "the buried arch", "position": Vector2(490, 123)})
+		crossing_targets.append({"id": "arch", "name": "the buried arch", "position": Vector2(490, 180)})
 		if not RunState.story_flags.get("crossing_stone_seen", false):
-			crossing_targets.append({"id": "crossing_stone", "name": "the old roadstone", "position": Vector2(103, 194)})
+			crossing_targets.append({"id": "crossing_stone", "name": "the old roadstone", "position": Vector2(124, 208)})
 		return crossing_targets
 	if phase == "orchard":
 		var orchard_targets: Array[Dictionary] = []
@@ -743,19 +743,19 @@ func _get_targets() -> Array[Dictionary]:
 	if not RunState.story_flags.get("beth_awake", false):
 		targets.append({"id": "beth", "name": "Beth", "position": Vector2(48, 230)})
 	if not RunState.story_flags.get("inscription_seen", false) or (RunState.inventory.has("stone_chip") and not RunState.journal_entries.has("matching_stone_cuts")):
-		targets.append({"id": "inscription", "name": "the inscription", "position": Vector2(72, 150)})
+		targets.append({"id": "inscription", "name": "the inscription", "position": Vector2(78, 231)})
 	if RunState.story_flags.get("inscription_seen", false) and not RunState.story_flags.get("stone_chip_found", false):
-		targets.append({"id": "stone_chip", "name": "a loose inscription chip", "position": Vector2(77, 178)})
+		targets.append({"id": "stone_chip", "name": "a loose inscription chip", "position": Vector2(78, 250)})
 	if not RunState.story_flags.get("old_bead_found", false):
 		targets.append({"id": "old_bead", "name": "a cloudy bead", "position": Vector2(150, 251)})
 	if not RunState.story_flags.get("resonance_clue_seen", false) or not RunState.story_flags.get("first_gate_open", false):
-		targets.append({"id": "mosaic", "name": "the faded mosaic", "position": Vector2(205, 111)})
+		targets.append({"id": "mosaic", "name": "the faded mosaic", "position": Vector2(205, 202)})
 	if not RunState.story_flags.get("first_gate_open", false):
 		targets.append({"id": "resonator_moon", "name": "the crescent resonator", "position": RESONATOR_POSITIONS["moon"]})
 		targets.append({"id": "resonator_water", "name": "the rain-line resonator", "position": RESONATOR_POSITIONS["water"]})
 		targets.append({"id": "resonator_seed", "name": "the seed resonator", "position": RESONATOR_POSITIONS["seed"]})
 	else:
-		targets.append({"id": "gate", "name": "the opened gate", "position": Vector2(320, 155)})
+		targets.append({"id": "gate", "name": "the opened gate", "position": Vector2(380, 210)})
 	return targets
 
 func _nearest_target() -> Dictionary:
@@ -3099,7 +3099,7 @@ func _draw_ruins() -> void:
 	var progress := int(RunState.puzzle_progress.get("first_gate", 0))
 	for index in range(PUZZLE_ORDER.size()):
 		var symbol: String = PUZZLE_ORDER[index]
-		var point: Vector2 = RESONATOR_POSITIONS[symbol] - Vector2(0, 7)
+		var point := Vector2(RESONATOR_POSITIONS[symbol].x, 218)
 		var lit: bool = index < progress or RunState.story_flags.get("first_gate_open", false)
 		_draw_symbol(point, symbol, Color("#d5e8d5") if lit else Color("#a9a58a"))
 		if lit:
