@@ -12,6 +12,10 @@ The launcher gives the test a fresh temporary APPDATA directory and restores the
 
 It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.
 
+## Opening interaction regression
+
+The opening check uses the same launcher with `-TestScript tests/opening_regression.gd -SuccessMarker 'OPENING_REGRESSION: PASS'`. It checks the sleeping-Beth gate, wrong physical-order input, partial-save recovery, non-spoiling progress feedback, the completed-gate guard, and onward passage to the orchard.
+
 ## Refuge interaction regression
 
 Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1 -TestScript tests/refuge_regression.gd -SuccessMarker 'REFUGE_REGRESSION: PASS'`, optionally appending the same `-Pack` argument. This reuses the isolated launcher. It prepares all three hearth objects through interaction handlers, checks Beth's arrival and return to following, verifies reduced-motion positioning and walking-away cancellation, and reloads the saved completion record.

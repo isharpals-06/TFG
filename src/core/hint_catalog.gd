@@ -8,8 +8,8 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 		if not story_flags.get("inscription_seen", false):
 			return _pick(hint_level, "Beth brushes dust from a groove in the old wall.", "Above the place where Beth slept, a line of cuts runs across the stone.", "Examine the inscription on the western wall.")
 		if not story_flags.get("resonance_clue_seen", false):
-			return _pick(hint_level, "A fleck of colored plaster clings to Beth's light.", "Beyond the inscription, three shapes survive on the higher wall.", "Examine the faded mosaic above the crescent resonator.")
-		return _pick(hint_level, "Beth traces the first curve of the mosaic in the air.", "Match each shape on the mosaic to a stone, reading from left to right.", "Attune the crescent, then rain-line, then seed.")
+			return _pick(hint_level, "A fleck of colored plaster clings to Beth's light.", "Beyond the inscription, three shapes survive on the higher wall.", "Examine the faded mosaic on the higher western wall.")
+		return _pick(hint_level, "Beth traces the first curve of the mosaic in the air.", "Read the mosaic from left to right, then find those marks on the stones. The stones stand in a different order.", "Attune the crescent, then rain-line, then seed.")
 	if phase == "reed_causeway":
 		return _pick(hint_level, "Beth follows a ripple up the stones, then watches it return to shore.", "The shoreline marks rise to the far stone and descend in reverse.", "Activate near, second, third, far, third, second, then near.")
 	if phase == "empty_quarter":

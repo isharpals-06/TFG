@@ -22,6 +22,7 @@ const HIGHLAND_STEPS_BACKGROUND: Texture2D = preload("res://design/assets/highla
 const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_observatory.png")
 const WORLD_SIZE := Vector2(640, 360)
 const PUZZLE_ORDER := ["moon", "water", "seed"]
+const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
 const ARCHIVE_SOLUTION := {"west": 1, "center": 2, "east": 3}
 const ARCHIVE_FOURTH_PATH_SOLUTION := {"west": 0, "center": 1, "east": 2}
 const ORCHARD_SOLUTION := {"west": 1, "north": 2, "east": 3}
@@ -720,9 +721,9 @@ func _get_targets() -> Array[Dictionary]:
 	if not RunState.story_flags.get("resonance_clue_seen", false) or not RunState.story_flags.get("first_gate_open", false):
 		targets.append({"id": "mosaic", "name": "the faded mosaic", "position": Vector2(205, 111)})
 	if not RunState.story_flags.get("first_gate_open", false):
-		targets.append({"id": "resonator_moon", "name": "the crescent resonator", "position": Vector2(230, 215)})
-		targets.append({"id": "resonator_water", "name": "the rain-line resonator", "position": Vector2(320, 204)})
-		targets.append({"id": "resonator_seed", "name": "the seed resonator", "position": Vector2(420, 215)})
+		targets.append({"id": "resonator_moon", "name": "the crescent resonator", "position": RESONATOR_POSITIONS["moon"]})
+		targets.append({"id": "resonator_water", "name": "the rain-line resonator", "position": RESONATOR_POSITIONS["water"]})
+		targets.append({"id": "resonator_seed", "name": "the seed resonator", "position": RESONATOR_POSITIONS["seed"]})
 	else:
 		targets.append({"id": "gate", "name": "the opened gate", "position": Vector2(320, 155)})
 	return targets
@@ -964,11 +965,11 @@ func _examine_target() -> void:
 				_update_objective()
 				_animate_journal_signal()
 		"resonator_moon":
-			_set_status("A crescent mark is cut into the first resonator.")
+			_set_status("A crescent mark is cut into the eastern resonator.")
 		"resonator_water":
-			_set_status("A line of falling rain marks the second resonator.")
+			_set_status("A line of falling rain marks the middle resonator.")
 		"resonator_seed":
-			_set_status("A small seed mark rests on the third resonator.")
+			_set_status("A small seed mark rests on the western resonator.")
 		"ruins_kiln_tag":
 			_reveal_world_memory("ruins_kiln_tag_seen", "ruins_kiln_tag", "The kiln's last clay tag reads: bowls packed first; bells left to dry.")
 		"gate":
@@ -2399,6 +2400,8 @@ func _rotate_archive_lens(which: String) -> void:
 	queue_redraw()
 
 func _activate_resonator(symbol: String) -> void:
+	if RunState.story_flags.get("first_gate_open", false):
+		return
 	if not RunState.story_flags.get("beth_awake", false):
 		_set_status("A soft pulse travels through the stone, then fades. Something is still asleep nearby.")
 		return
@@ -2423,8 +2426,7 @@ func _activate_resonator(symbol: String) -> void:
 			_update_objective()
 			queue_redraw()
 		else:
-			var next_name: String = ["crescent", "rain-line", "seed"][progress]
-			_set_status("A low note settles into the wall. The next mark is the %s." % next_name)
+			_set_status("A low note holds in the wall. One pale seam brightens beneath the mosaic." if progress == 1 else "A second note joins the first. Two seams catch the light.")
 	else:
 		Soundscape.play_event("soft_fade")
 		RunState.puzzle_progress["first_gate"] = 0
@@ -3055,10 +3057,13 @@ func _draw_ruins() -> void:
 	_draw_inscription(Vector2(72, 150))
 	_draw_mosaic(Vector2(205, 111))
 	var progress := int(RunState.puzzle_progress.get("first_gate", 0))
-	var resonators := [Vector2(230, 208), Vector2(320, 197), Vector2(420, 208)]
-	for index in range(resonators.size()):
+	for index in range(PUZZLE_ORDER.size()):
+		var symbol: String = PUZZLE_ORDER[index]
+		var point: Vector2 = RESONATOR_POSITIONS[symbol] - Vector2(0, 7)
 		var lit: bool = index < progress or RunState.story_flags.get("first_gate_open", false)
-		_draw_symbol(resonators[index], PUZZLE_ORDER[index], Color("#d5e8d5") if lit else Color("#a9a58a"))
+		_draw_symbol(point, symbol, Color("#d5e8d5") if lit else Color("#a9a58a"))
+		if lit:
+			draw_rect(Rect2(194 + index * 9, 124, 6, 1), Color("#b5d8c4"))
 	if not RunState.story_flags.get("old_bead_found", false):
 		draw_rect(Rect2(148, 248, 5, 3), Color("#657b79"))
 		draw_rect(Rect2(149, 249, 2, 2), Color("#9acbd2"))
