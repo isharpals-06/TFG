@@ -16,6 +16,7 @@ try {
     $result = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
     $output | ForEach-Object { Write-Output $_ }
+    if (($output | Out-String) -match '(?m)SCRIPT ERROR:|ERROR:|Parse Error') { throw 'Godot reported a runtime or script error.' }
     if ($result -ne 0 -or -not ($output -match [regex]::Escape($SuccessMarker))) { throw 'Game regression failed.' }
 } finally {
     $env:APPDATA = $previousAppData

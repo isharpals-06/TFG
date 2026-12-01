@@ -2,7 +2,7 @@
 
 ## Target
 
-Design for a first playthrough of about 2 hours 15 minutes on the main route, with optional areas adding about 25–35 minutes. These are future pacing targets, not measured results. The existing route has not had a complete playthrough and remains shorter than the 2–3 hour goal.
+Design for a first playthrough of about 2 hours 15 minutes on the main route, with optional areas adding about 25–35 minutes. These are future pacing targets, not measured results. The existing route has passed an automated interaction-driven playthrough, but remains shorter than the 2–3 hour goal. First-time player duration has not been measured.
 
 | Chapter | Main spaces | First-play target | Content needed before the target is credible |
 | --- | --- | ---: | --- |
@@ -22,7 +22,7 @@ The main chapter targets total approximately 135 minutes. Optional paths should 
 - The village well's saved bowl → lamp → bell sequence connects three records from separate locations and reveals ordinary valley history.
 - The highland refuge adds a saveable rest area and three records between Bell Court and High Steps.
 - Optional records, wrong-input recovery, local saves, three hint levels, reduced motion, and a Windows export exist.
-- No complete runtime playthrough or duration measurement has been performed. The 2–3 hour target remains open.
+- A repeatable automated journey reaches the ending and restores it through Continue. It uses known answers and positions the traveler at targets. A manual playthrough and first-time duration measurement remain open. The 2–3 hour target remains open.
 
 ## Completion approach
 

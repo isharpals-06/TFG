@@ -6,6 +6,9 @@ No versioned release has been published.
 
 ### Added
 
+- Repeatable isolated full-journey check covering all required puzzles, the ending save, and Continue. Test runs now reject Godot runtime errors even when a success marker is printed.
+- Ending button takes focus immediately, avoiding a deferred focus call after a rapid return to the title.
+
 - Archive lens clues now connect the keeper's daily duties to three inspectable room records. Solving the main alignment restores the ceiling arrows used by the optional older reflection path.
 
 - Reading room now connects a river-safety lesson to three inspectable drawings distributed around the room, with journal records and revised hints. Its final page adds a child's account of leaving together.

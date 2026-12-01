@@ -34,7 +34,7 @@ func _ready() -> void:
 	button.add_theme_font_size_override("font_size", 10 if RunState.settings.get("large_text", false) else 8)
 	button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn"))
 	add_child(button)
-	button.call_deferred("grab_focus")
+	button.grab_focus()
 	queue_redraw()
 
 func _draw() -> void:
