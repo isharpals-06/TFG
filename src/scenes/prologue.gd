@@ -58,7 +58,7 @@ const READING_PICTURES := {"crossing": Vector2(150, 211), "passage": Vector2(293
 const READING_START := {"west": 2, "center": 2, "east": 0}
 const READING_SOLUTION := {"west": 0, "center": 1, "east": 2}
 const MAP_ROUTE_SEQUENCE := ["spring", "bridge", "village"]
-const MAP_ROUTE_POSITIONS := {"spring": Vector2(240, 144), "bridge": Vector2(320, 165), "village": Vector2(402, 144), "ford": Vector2(283, 204), "ferry": Vector2(368, 201)}
+const MAP_ROUTE_POSITIONS := {"spring": Vector2(200, 286), "bridge": Vector2(320, 286), "village": Vector2(440, 286), "ford": Vector2(260, 318), "ferry": Vector2(380, 318)}
 const VILLAGE_GATHERING_SEQUENCE := ["bowl", "lamp", "bell"]
 
 var traveler: Traveler
@@ -649,15 +649,15 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "map_chamber":
 		var map_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("map_chamber_mural_seen", false) or not RunState.story_flags.get("map_route_solved", false):
-			map_targets.append({"id": "map_chamber_mural", "name": "the old valley map", "position": Vector2(320, 95)})
+			map_targets.append({"id": "map_chamber_mural", "name": "the old valley map", "position": Vector2(320, 252)})
 		if not RunState.story_flags.get("map_route_solved", false):
 			for route_node in MAP_ROUTE_POSITIONS:
-				map_targets.append({"id": "map_route_%s" % route_node, "name": "the %s on the map" % route_node, "position": MAP_ROUTE_POSITIONS[route_node]})
+				map_targets.append({"id": "map_route_%s" % route_node, "name": "the %s floor mark" % route_node, "position": MAP_ROUTE_POSITIONS[route_node]})
 		elif not RunState.story_flags.get("map_chamber_record_seen", false):
-			map_targets.append({"id": "map_chamber_record", "name": "the keeper's route ledger", "position": Vector2(88, 274)})
+			map_targets.append({"id": "map_chamber_record", "name": "the keeper's route ledger", "position": Vector2(88, 290)})
 		map_targets.append({"id": "map_chamber_return", "name": "the stair back to the archive", "position": Vector2(320, 314)})
 		if RunState.story_flags.get("map_route_solved", false):
-			map_targets.append({"id": "map_chamber_exit", "name": "the opened gallery arch", "position": Vector2(320, 222)})
+			map_targets.append({"id": "map_chamber_exit", "name": "the opened gallery arch", "position": Vector2(320, 252)})
 		return map_targets
 	if phase == "bell_court":
 		var bell_targets: Array[Dictionary] = []

@@ -3,6 +3,11 @@ extends RefCounted
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"map_chamber": {"safe_y": 285.0, "outlines": [
+		[Vector2(0,0), Vector2(640,0), Vector2(640,244), Vector2(0,244)],
+		[Vector2(60,244), Vector2(245,244), Vector2(238,270), Vector2(60,270)],
+		[Vector2(395,244), Vector2(575,244), Vector2(575,270), Vector2(402,270)]
+	]},
 	"observatory": {"safe_y": 245.0, "outlines": [
 		[Vector2(240,40), Vector2(400,40), Vector2(400,178), Vector2(380,200), Vector2(260,200), Vector2(240,178)],
 		[Vector2(85,165), Vector2(152,165), Vector2(158,200), Vector2(100,212), Vector2(85,200)]

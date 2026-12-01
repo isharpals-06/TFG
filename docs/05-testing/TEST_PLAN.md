@@ -51,3 +51,7 @@ The opening check uses the same launcher with `-TestScript tests/opening_regress
 This check also recovers a checkpoint inside the table, walks into its edge, verifies guest-book access, follows four waypoints around the furniture using movement actions, and checks that interaction anchors stay outside its footprint.
 
 Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1 -TestScript tests/refuge_regression.gd -SuccessMarker 'REFUGE_REGRESSION: PASS'`, optionally appending the same `-Pack` argument. This reuses the isolated launcher. It prepares all three hearth objects through interaction handlers, checks Beth's arrival and return to following, verifies reduced-motion positioning and walking-away cancellation, and reloads the saved completion record.
+
+## Map chamber geometry regression
+
+Use the isolated launcher with `-TestScript tests/map_regression.gd -SuccessMarker 'MAP_REGRESSION: PASS'`, optionally adding the usual Windows `-Pack` argument. It checks old-checkpoint recovery, movement into a side pool, reachable floor anchors, wrong crossing choices, partial-save recovery, solving, the ledger reward, Archive return and re-entry, and the gallery exit.
