@@ -95,6 +95,13 @@ func _notification(what: int) -> void:
 		save_game()
 
 func _install_default_input_actions() -> void:
+	# Menu cancel remains available independently of remapped journey actions.
+	_add_action("ui_cancel", [KEY_ESCAPE], [], [JOY_BUTTON_B])
+	_add_action("ui_accept", [KEY_ENTER, KEY_SPACE], [], [JOY_BUTTON_A])
+	_add_action("ui_up", [KEY_UP], [[JOY_AXIS_LEFT_Y, -1.0]], [JOY_BUTTON_DPAD_UP])
+	_add_action("ui_down", [KEY_DOWN], [[JOY_AXIS_LEFT_Y, 1.0]], [JOY_BUTTON_DPAD_DOWN])
+	_add_action("ui_left", [KEY_LEFT], [[JOY_AXIS_LEFT_X, -1.0]], [JOY_BUTTON_DPAD_LEFT])
+	_add_action("ui_right", [KEY_RIGHT], [[JOY_AXIS_LEFT_X, 1.0]], [JOY_BUTTON_DPAD_RIGHT])
 	_add_action("move_left", [KEY_A, KEY_LEFT], [[JOY_AXIS_LEFT_X, -1.0]])
 	_add_action("move_right", [KEY_D, KEY_RIGHT], [[JOY_AXIS_LEFT_X, 1.0]])
 	_add_action("move_up", [KEY_W, KEY_UP], [[JOY_AXIS_LEFT_Y, -1.0]])

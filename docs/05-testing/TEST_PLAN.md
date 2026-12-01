@@ -91,3 +91,7 @@ Use the isolated launcher with `-TestScript tests/measure_regression.gd -Success
 ## Observatory signal regression
 
 Use the isolated launcher with `-TestScript tests/signals_regression.gd -SuccessMarker 'SIGNALS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks hint-guided recovery and reversible toggles from all 32 configurations, inscription gating, a saved non-default light state, completion, and the journal reward. Observatory geometry and full journey checks now solve the required signal stage too. These do not establish first-player difficulty or visual readability.
+
+## Panel input regression
+
+Use the isolated launcher with `-TestScript tests/panels_regression.gd -SuccessMarker 'PANELS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It injects keyboard and joypad events through Godot input dispatch, tests opening/cancelling panels in normal and large text, checks movement and journey-clock restoration, navigates to the second hint and accepts it exactly once, then navigates to Continue at the title. Synthetic events do not verify physical controller hardware or visual clipping.

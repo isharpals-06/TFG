@@ -180,6 +180,21 @@ func _process(delta: float) -> void:
 func _unhandled_input(_event: InputEvent) -> void:
 	if transitioning:
 		return
+	if _event.is_action_pressed("ui_cancel"):
+		var closed := true
+		if hint_panel != null:
+			_close_hint_panel()
+		elif pause_panel != null:
+			_close_pause_menu()
+		elif inventory_panel != null:
+			_close_inventory()
+		elif journal_panel != null:
+			_close_journal()
+		else:
+			closed = false
+		if closed:
+			get_viewport().set_input_as_handled()
+			return
 	if hint_panel != null:
 		if Input.is_action_just_pressed("hint_1"):
 			_give_hint(1)
@@ -2662,7 +2677,7 @@ func _open_journal() -> void:
 			line.visible = index == 0 or line.get_meta("place", "") == selected_place
 		journal_scroll.scroll_vertical = 0
 	)
-	var close_hint := _new_label("%s / %s  scroll     %s  close" % [_action_mark("move_up"), _action_mark("move_down"), _action_mark("journal")], 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO)
+	var close_hint := _new_label("%s / %s  scroll     %s  close" % [_action_mark("move_up"), _action_mark("move_down"), _action_mark("ui_cancel")], 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO)
 	close_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(close_hint)
 	hud.add_child(journal_panel)
@@ -2732,7 +2747,7 @@ func _open_inventory() -> void:
 			row.add_child(item_action)
 			column.add_child(row)
 	var close := Button.new()
-	close.text = "%s / %s  close" % [_action_mark("inventory"), _action_mark("pause")]
+	close.text = "%s / %s  close" % [_action_mark("inventory"), _action_mark("ui_cancel")]
 	close.custom_minimum_size = Vector2(224, 15 + (4 if RunState.settings.get("large_text", false) else 0))
 	close.add_theme_font_size_override("font_size", 8 if RunState.settings.get("large_text", false) else 6)
 	close.pressed.connect(_close_inventory)
@@ -2814,7 +2829,7 @@ func _open_hint_panel() -> void:
 	_add_hint_button(column, "1  A gentle nudge", 1)
 	_add_hint_button(column, "2  A clearer clue", 2)
 	_add_hint_button(column, "3  Nearly the answer", 3)
-	var close_hint := _new_label("%s / %s  close" % [_action_mark("hints"), _action_mark("pause")], 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO)
+	var close_hint := _new_label("%s / %s  close" % [_action_mark("hints"), _action_mark("ui_cancel")], 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO)
 	column.add_child(close_hint)
 	hud.add_child(hint_panel)
 	(column.get_child(3) as Button).grab_focus()
@@ -2889,6 +2904,7 @@ func _open_pause_menu() -> void:
 	save_and_leave.add_theme_font_size_override("font_size", 10 if RunState.settings.get("large_text", false) else 8)
 	save_and_leave.pressed.connect(_save_and_return_to_title)
 	column.add_child(save_and_leave)
+	column.add_child(_new_label("%s  close" % _action_mark("ui_cancel"), 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO))
 	hud.add_child(pause_panel)
 	resume.grab_focus()
 	var tween := create_tween()

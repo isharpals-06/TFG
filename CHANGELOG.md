@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Explicit controller menu navigation, South/A accept, and East/B cancel bindings. Journal, inventory, hints, and pause support consistent cancellation and updated close labels. Added synthetic keyboard/controller panel and title-Continue checks in both text sizes.
+
 - Required observatory signal puzzle after the astrolabe: five linked shutters must match the keeper's constellation before the inscription is available. Includes saved lights, state-aware hints, visible rods/target pattern, and ordinary keeper history.
 
 - Optional cistern measuring puzzle: divide eight measures equally using three-, five-, and eight-measure vessels, with saved pours, safe refill, state-aware hints, visible quantities, and a keeper-history reward.
