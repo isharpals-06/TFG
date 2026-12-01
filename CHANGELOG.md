@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Archive pool now blocks walking and keeps lens, clue, and stair interactions on shore. Room obstacle outlines and old-checkpoint recovery now share a dedicated geometry catalog across the four authored locations.
+
 - Refuge table now blocks movement, with a reachable guest-book anchor, a floor-level blanket pickup, and recovery for older checkpoints inside the table. Movement checks cover approaching and walking around it.
 
 - Reflection gallery pool now blocks walking, mirror controls and the stair can be reached from shore, and old checkpoints in the water recover onto the floor. Direction overlays now sit on the painted mirrors.

@@ -7,10 +7,21 @@ func run() -> void:
 	state = root.get_node("RunState")
 	state.start_new_journey()
 	state.story_flags = {"beth_awake": true, "reached_archive": true}
-	state.update_checkpoint("archive", Vector2(320, 250))
+	state.update_checkpoint("archive", Vector2(320, 220))
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
 	room = current_scene
+	check(room.traveler.position.y >= 280.0, "Older pool checkpoint must recover to floor")
+	Input.action_press("move_left")
+	Input.action_press("move_up")
+	for frame in range(100):
+		await physics_frame
+	Input.action_release("move_left")
+	Input.action_release("move_up")
+	await physics_frame
+	check(room.traveler.position.y >= 251.0 and room.traveler.position.y < 260.0, "Archive pool must stop walking at its rim")
+	for target in room._get_targets():
+		check(not Geometry2D.is_point_in_polygon(target.position, room.ROOM_GEOMETRY.get_polygons("archive")[0]), "Archive target must remain on shore: " + target.id)
 	await interact("archive_mural", true)
 	for record in ["morning", "water", "evening"]:
 		await interact("archive_record_" + record, true)

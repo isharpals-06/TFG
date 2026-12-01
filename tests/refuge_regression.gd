@@ -41,7 +41,7 @@ func run() -> void:
 		await walk_to(waypoint)
 	await interact("refuge_guest_book", true)
 	for target in room._get_targets():
-		check(not Geometry2D.is_point_in_polygon(target.position, room.REFUGE_TABLE_EDGE), "Refuge target must stay outside table: " + target.id)
+		check(not Geometry2D.is_point_in_polygon(target.position, room.ROOM_GEOMETRY.get_polygons("highland_refuge")[0]), "Refuge target must stay outside table: " + target.id)
 	for supply in ["bowl", "blanket", "stool"]:
 		await interact("refuge_supply_" + supply)
 		await interact("refuge_place")

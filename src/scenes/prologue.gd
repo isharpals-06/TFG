@@ -3,6 +3,7 @@ extends Node2D
 const TRAVELER_SCENE := preload("res://src/scenes/traveler.tscn")
 const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
+const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
 const RUINS_BACKGROUND: Texture2D = preload("res://design/assets/first_ruins.png")
@@ -21,9 +22,7 @@ const QUIET_GARDEN_BACKGROUND: Texture2D = preload("res://design/assets/quiet_ga
 const HIGHLAND_STEPS_BACKGROUND: Texture2D = preload("res://design/assets/highland_steps.png")
 const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_observatory.png")
 const WORLD_SIZE := Vector2(640, 360)
-var GALLERY_POOL_EDGE := PackedVector2Array([Vector2(100,150), Vector2(150,112), Vector2(240,100), Vector2(400,100), Vector2(500,123), Vector2(548,160), Vector2(495,195), Vector2(365,217), Vector2(250,217), Vector2(150,190)])
 const PUZZLE_ORDER := ["moon", "water", "seed"]
-var REFUGE_TABLE_EDGE := PackedVector2Array([Vector2(240,215), Vector2(357,201), Vector2(393,226), Vector2(275,258)])
 const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
 const ARCHIVE_RECORDS := {"morning": Vector2(591, 151), "water": Vector2(320, 302), "evening": Vector2(58, 151)}
 const ARCHIVE_SOLUTION := {"west": 1, "center": 2, "east": 3}
@@ -255,18 +254,7 @@ func _create_traveler() -> void:
 			_:
 				traveler.position = Vector2(320, 248)
 	traveler.movement_bounds = Rect2(22, 40, 596, 300)
-	if phase == "reading_room":
-		traveler.position.y = maxf(traveler.position.y, 206.0)
-	if phase == "gallery":
-		for offset in [Vector2.ZERO, Vector2(0, -6), Vector2(0, 6), Vector2(-6, 0), Vector2(6, 0)]:
-			if Geometry2D.is_point_in_polygon(traveler.position + offset, GALLERY_POOL_EDGE):
-				traveler.position.y = 235.0
-				break
-	if phase == "highland_refuge":
-		for offset in [Vector2.ZERO, Vector2(0, -6), Vector2(0, 6), Vector2(-6, 0), Vector2(6, 0)]:
-			if Geometry2D.is_point_in_polygon(traveler.position + offset, REFUGE_TABLE_EDGE):
-				traveler.position.y = 280.0
-				break
+	traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position)
 	traveler.z_index = 10
 	add_child(traveler)
 	RunState.update_checkpoint(phase, traveler.global_position)
@@ -282,23 +270,13 @@ func _update_room_collision() -> void:
 	_room_obstacles.collision_layer = 1
 	_room_obstacles.collision_mask = 2
 	add_child(_room_obstacles)
-	if phase == "reading_room":
-		# Shelves and the desk occupy the rear of this painted interior.
-		# Interaction anchors sit on the floor in front of those surfaces.
-		var shape := RectangleShape2D.new()
-		shape.size = Vector2(640, 198)
-		var collider := CollisionShape2D.new()
-		collider.shape = shape
-		collider.position = Vector2(320, 99)
+	for outline in ROOM_GEOMETRY.get_polygons(phase):
+		var collider := CollisionPolygon2D.new()
+		collider.polygon = outline
 		_room_obstacles.add_child(collider)
-	elif phase == "gallery":
-		var pool := CollisionPolygon2D.new()
-		pool.polygon = GALLERY_POOL_EDGE
-		_room_obstacles.add_child(pool)
-	elif phase == "highland_refuge":
-		var table := CollisionPolygon2D.new()
-		table.polygon = REFUGE_TABLE_EDGE
-		_room_obstacles.add_child(table)
+	if is_instance_valid(traveler):
+		traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position)
+		RunState.update_checkpoint(phase, traveler.position)
 
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
 	match checkpoint_name:
@@ -632,19 +610,19 @@ func _get_targets() -> Array[Dictionary]:
 		for record in ARCHIVE_RECORDS:
 			archive_targets.append({"id": "archive_record_" + record, "name": "the " + record + " record", "position": ARCHIVE_RECORDS[record]})
 		if not RunState.story_flags.get("archive_mural_seen", false) or not RunState.story_flags.get("archive_puzzle_solved", false) or (RunState.inventory.has("mirror_shard") and not RunState.journal_entries.has("archive_second_image")):
-			archive_targets.append({"id": "archive_mural", "name": "the ceiling mural", "position": Vector2(320, 84)})
+			archive_targets.append({"id": "archive_mural", "name": "the ceiling mural", "position": Vector2(320, 294)})
 		if not RunState.story_flags.get("archive_memory_seen", false) or (RunState.inventory.has("river_glass") and not RunState.journal_entries.has("river_glass_memory")):
-			archive_targets.append({"id": "archive_memory", "name": "the reflecting pool", "position": Vector2(434, 192)})
+			archive_targets.append({"id": "archive_memory", "name": "the reflecting pool", "position": Vector2(434, 270)})
 		if not RunState.story_flags.get("archive_puzzle_solved", false):
-			archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 220)})
-			archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 220)})
-			archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 220)})
+			archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 279)})
+			archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 279)})
+			archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 279)})
 		else:
 			if RunState.journal_entries.has("archive_second_image") and not RunState.story_flags.get("archive_fourth_path_solved", false):
-				archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 220)})
-				archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 220)})
-				archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 220)})
-			archive_targets.append({"id": "archive_stair", "name": "the stair to the map chamber", "position": Vector2(320, 142)})
+				archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 279)})
+				archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 279)})
+				archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 279)})
+			archive_targets.append({"id": "archive_stair", "name": "the stair to the map chamber", "position": Vector2(380, 282)})
 			archive_targets.append({"id": "archive_well_stair", "name": "the stair back to the village well", "position": Vector2(320, 264)})
 		if RunState.story_flags.get("archive_fourth_path_solved", false) and not RunState.story_flags.get("archive_hidden_ledger_seen", false):
 			archive_targets.append({"id": "archive_hidden_ledger", "name": "a leaf on the low shelf", "position": Vector2(72, 205)})

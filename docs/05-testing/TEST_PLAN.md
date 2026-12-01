@@ -22,6 +22,8 @@ Run the isolated launcher with `-TestScript tests/journey_regression.gd -Success
 
 ## Archive room regression
 
+The check also begins with an older position inside the Archive pool, verifies floor recovery, drives movement into the rim, and checks that available interaction anchors remain outside the pool footprint.
+
 Use `-TestScript tests/archive_regression.gd -SuccessMarker 'ARCHIVE_REGRESSION: PASS'` with the isolated launcher. It reads the three new records, reloads partially aligned lenses, solves the main and older alignments, reads the hidden keeper record, and verifies onward passage and saved records. The older-image unlock is seeded directly; this check does not cover acquiring or using the mirror shard.
 
 ## Reading-room route regression

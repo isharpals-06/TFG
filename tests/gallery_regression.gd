@@ -24,7 +24,7 @@ func run() -> void:
 	check(room.traveler.position.y < 230.0, "Pool rim must remain approachable")
 	check(room._nearest_target().get("id", "") == "gallery_mirror_center", "Center mirror must be reachable from shore")
 	for target in room._get_targets():
-		check(not Geometry2D.is_point_in_polygon(target.position, room.GALLERY_POOL_EDGE), "Gallery target must be on shore: " + target.id)
+		check(not Geometry2D.is_point_in_polygon(target.position, room.ROOM_GEOMETRY.get_polygons("gallery")[0]), "Gallery target must be on shore: " + target.id)
 	await interact("gallery_mural", true)
 	await interact("gallery_pool", true)
 	await interact("gallery_mirror_center")
