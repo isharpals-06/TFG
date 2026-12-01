@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Large-text full-inventory swap panel now opens high enough to keep its close button on screen. Added viewport/button-fit checks across keepsake descriptions and journey panels, plus a rendered layout review.
+
 - Explicit controller menu navigation, South/A accept, and East/B cancel bindings. Journal, inventory, hints, and pause support consistent cancellation and updated close labels. Added synthetic keyboard/controller panel and title-Continue checks in both text sizes.
 
 - Required observatory signal puzzle after the astrolabe: five linked shutters must match the keeper's constellation before the inscription is available. Includes saved lights, state-aware hints, visible rods/target pattern, and ordinary keeper history.

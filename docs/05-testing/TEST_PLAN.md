@@ -95,3 +95,7 @@ Use the isolated launcher with `-TestScript tests/signals_regression.gd -Success
 ## Panel input regression
 
 Use the isolated launcher with `-TestScript tests/panels_regression.gd -SuccessMarker 'PANELS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It injects keyboard and joypad events through Godot input dispatch, tests opening/cancelling panels in normal and large text, checks movement and journey-clock restoration, navigates to the second hint and accepts it exactly once, then navigates to Continue at the title. Synthetic events do not verify physical controller hardware or visual clipping.
+
+## Panel layout regression
+
+Use the isolated launcher with `-TestScript tests/layout_regression.gd -SuccessMarker 'LAYOUT_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks viewport bounds and button text/containment for full inventories, swap mode, all keepsake descriptions, journal, hints, and pause in both text sizes. A source rendered review of the large-text four-item swap panel showed its close button fully visible. This does not substitute for a complete art/readability review.

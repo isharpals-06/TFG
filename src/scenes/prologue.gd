@@ -2762,7 +2762,8 @@ func _open_inventory() -> void:
 	if RunState.inventory.has(RunState.selected_item_id):
 		inventory_description_label.text = _item_description(RunState.selected_item_id)
 	var tween := create_tween()
-	tween.tween_property(inventory_panel, "position:y", 20.0, _motion_duration(0.24)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var panel_top := 3.0 if RunState.settings.get("large_text", false) and pending_pickup_id != "" else 20.0
+	tween.tween_property(inventory_panel, "position:y", panel_top, _motion_duration(0.24)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _close_inventory() -> void:
 	var panel := inventory_panel
