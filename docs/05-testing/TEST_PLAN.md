@@ -12,7 +12,11 @@ The launcher gives the test a fresh temporary APPDATA directory and restores the
 
 It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.
 
-## Reading-room investigation regression
+## Archive investigation regression
+
+Use `-TestScript tests/archive_regression.gd -SuccessMarker 'ARCHIVE_REGRESSION: PASS'` with the isolated launcher. It reads the three new records, reloads partially aligned lenses, solves the main and older alignments, reads the hidden keeper record, and verifies onward passage and saved records. The older-image unlock is seeded directly; this check does not cover acquiring or using the mirror shard.
+
+## Reading-room route regression
 
 Use the isolated launcher with `-TestScript tests/reading_regression.gd -SuccessMarker 'READING_REGRESSION: PASS'`, optionally appending `-Pack 'build/The Forgotten World.exe'`. It reads all three drawings, reloads a partially aligned marker, completes the lesson, reads the reward, returns to the village, and verifies the saved record. Physical movement and visual readability still require review.
 

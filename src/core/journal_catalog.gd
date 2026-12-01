@@ -124,8 +124,14 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 			return "The final lesson asks each child to draw the safe journey. One page adds a smaller boat beside the first: 'For those who cannot walk fast.' Below it, the teacher wrote: 'We leave together.' The next page is blank."
 		"orchard_water_memory":
 			return "Three sluices feed the same basin; water returns to the garden."
+		"archive_bearing_morning":
+			return "Morning record. The eastern window caught the first light. Readers opened the shutters before bringing out the day's volumes."
+		"archive_bearing_water":
+			return "Water record. A channel carried clean water to the entrance on the south wall. Each arriving reader washed ink from their hands there."
+		"archive_bearing_evening":
+			return "Evening record. The last reader sat at the western desk to mend torn leaves in the setting light. A needle still lies beside a folded scrap."
 		"archive_reflection_map":
-			return "The archive ceiling shows a reflection turning right, down, then left."
+			return "The keeper assigned the western lens to morning light, the middle lens to water at the entrance, and the eastern lens to the evening desk. Small records remain at each place."
 		"archive_memory":
 			return "The reflecting pool holds a sky that is absent above the ruins."
 		"archive_hidden_stair":

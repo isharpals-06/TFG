@@ -23,6 +23,7 @@ const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_
 const WORLD_SIZE := Vector2(640, 360)
 const PUZZLE_ORDER := ["moon", "water", "seed"]
 const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
+const ARCHIVE_RECORDS := {"morning": Vector2(591, 151), "water": Vector2(320, 302), "evening": Vector2(58, 151)}
 const ARCHIVE_SOLUTION := {"west": 1, "center": 2, "east": 3}
 const ARCHIVE_FOURTH_PATH_SOLUTION := {"west": 0, "center": 1, "east": 2}
 const ORCHARD_SOLUTION := {"west": 1, "north": 2, "east": 3}
@@ -582,6 +583,8 @@ func _get_targets() -> Array[Dictionary]:
 		return reading_targets
 	if phase == "archive":
 		var archive_targets: Array[Dictionary] = []
+		for record in ARCHIVE_RECORDS:
+			archive_targets.append({"id": "archive_record_" + record, "name": "the " + record + " record", "position": ARCHIVE_RECORDS[record]})
 		if not RunState.story_flags.get("archive_mural_seen", false) or not RunState.story_flags.get("archive_puzzle_solved", false) or (RunState.inventory.has("mirror_shard") and not RunState.journal_entries.has("archive_second_image")):
 			archive_targets.append({"id": "archive_mural", "name": "the ceiling mural", "position": Vector2(320, 84)})
 		if not RunState.story_flags.get("archive_memory_seen", false) or (RunState.inventory.has("river_glass") and not RunState.journal_entries.has("river_glass_memory")):
@@ -937,6 +940,11 @@ func _examine_target() -> void:
 	traveler.inspect_at(target.position)
 	if target.id != "beth" and is_instance_valid(beth):
 		beth.investigate(target.position)
+	if str(target.id).begins_with("archive_record_"):
+		var note: String = str(target.id).replace("archive_record_", "archive_bearing_")
+		_record_clue_animated(note)
+		_set_status(_clue_text(note))
+		return
 	if str(target.id).begins_with("reading_picture_"):
 		var note: String = str(target.id).replace("reading_picture_", "reading_")
 		_record_clue_animated(note)
@@ -1099,7 +1107,7 @@ func _examine_target() -> void:
 		"reading_return":
 			_set_status("The doorway opens back onto the village square.")
 		"archive_mural":
-			_set_status("Three reflected paths are carved overhead: turn right, then down, then left.")
+			_set_status(_clue_text("archive_reflection_map"))
 			RunState.set_story_flag("archive_mural_seen")
 			if RunState.record_clue("archive_reflection_map"):
 				Soundscape.play_event("journal")
@@ -3359,7 +3367,16 @@ func _draw_water_channel(name: String, wet: bool) -> void:
 			draw_line(Vector2(415, 155), Vector2(337, 185), water, 2.0)
 
 func _draw_archive() -> void:
-	_draw_archive_arrows(Vector2(320, 85))
+	if RunState.story_flags.get("archive_puzzle_solved", false):
+		_draw_archive_arrows(Vector2(320, 85))
+	else:
+		for index in range(3):
+			_draw_symbol(Vector2(296 + index * 24, 85), ["seed", "water", "moon"][index], Color("#c5b48b"))
+	for record in ARCHIVE_RECORDS:
+		var point: Vector2 = ARCHIVE_RECORDS[record]
+		draw_rect(Rect2(point - Vector2(9, 7), Vector2(18, 14)), Color("#a89976"))
+		draw_line(point + Vector2(-5, -2), point + Vector2(5, -2), Color("#565f55"))
+		draw_line(point + Vector2(-5, 2), point + Vector2(3, 2), Color("#565f55"))
 	_draw_archive_lens(Vector2(145, 213), "west")
 	_draw_archive_lens(Vector2(320, 213), "center")
 	_draw_archive_lens(Vector2(525, 213), "east")

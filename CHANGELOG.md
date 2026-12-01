@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Archive lens clues now connect the keeper's daily duties to three inspectable room records. Solving the main alignment restores the ceiling arrows used by the optional older reflection path.
+
 - Reading room now connects a river-safety lesson to three inspectable drawings distributed around the room, with journal records and revised hints. Its final page adds a child's account of leaving together.
 
 - Opening resonators now require matching the mosaic's sequence to stones in a different physical order. Correct notes illuminate progress without announcing the next answer; Beth's explicit hint remains available. Existing semantic sequence saves remain compatible.

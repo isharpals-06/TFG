@@ -33,7 +33,7 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 			return _pick(hint_level, "Beth catches a glint beyond the eastern lens.", "A scrap of silvered glass can show older lines on the ceiling.", "Take the shard in the southeast corner and use it on the ceiling mural, or follow the open stair.")
 		if story_flags.get("archive_puzzle_solved", false):
 			return _pick(hint_level, "Beth follows the shard's pale line back over the three lenses.", "Compare each older groove to the ceiling arrow above its lens. One backward turn takes three clockwise clicks.", "Turn west north, center east, and east south.")
-		return _pick(hint_level, "Beth watches the three lenses without blinking.", "The ceiling shows right, down, then left.", "Point west right, center down, and east left.")
+		return _pick(hint_level, "Beth moves from the ceiling marks toward the little records around the pool.", "Match each lens duty on the ceiling to a place in the room. The records name the bearings.", "Point west right, center down, and east left.")
 	if phase == "map_chamber":
 		return _pick(hint_level, "Beth peers at the little cart tracks. Inspect the places along the river.", "Start where clean water fills the cart. Compare the flood marks and look for wheel ruts on dry ground.", "Trace the spring, the bridge, then the village.")
 	if phase == "gallery":
