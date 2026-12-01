@@ -1,5 +1,7 @@
 # Deployment
 
+Latest local ending-layout artifact: `build/The Forgotten World.exe`, SHA-256 `9f6c97d38f8da31ea77fd75fce1ff882f4a3d62864ba77098df7574703150c8c`. Embedded-resource inscription checks passed all four text/motion combinations and eight save replays, including centered, separated text bounds; copied-executable startup passed. Normal and large-text source renders were locally reviewed. This is an unreleased working build.
+
 ## Status
 
 The development build is a standalone Windows x86_64 executable with embedded game data. For a playtest, give the player `build/The Forgotten World.exe` and its matching `build/SHA256SUMS.txt`. They can launch the executable directly without installing Godot.

@@ -39,6 +39,8 @@ func run() -> void:
 					saw_partial = saw_partial or (text != room.FINAL_INSCRIPTION and text != room.JOURNAL_CATALOG.INSCRIPTION_RUBBING)
 					saw_full_before_commit = saw_full_before_commit or (text == room.FINAL_INSCRIPTION and not state.story_flags.get("ending_revealed",false))
 			check(current_scene.scene_file_path.ends_with("ending.tscn"), "Actual inscription sequence must reach the ending")
+			await process_frame
+			check_ending_layout()
 			check(saw_partial != reduced, "Only normal motion should animate intermediate inscription text")
 			check(saw_full_before_commit, "Full inscription must have a reading pause before completion commits")
 			check(not premature_record, "Animation must not add the journal message before completing the reveal")
@@ -80,3 +82,17 @@ func run() -> void:
 	await process_frame
 	print("INSCRIPTION_SAVE_REGRESSION: ", "PASS" if failures == 0 else "FAIL", " (", checked, " snapshots)")
 	quit(0 if failures == 0 else 1)
+
+func check_ending_layout() -> void:
+	var labels := 0
+	var previous_bottom := 0.0
+	for child in current_scene.get_children():
+		if child is Label:
+			var bounds: Rect2 = child.get_global_rect()
+			check(Rect2(0, 0, 320, 148).encloses(bounds), "Ending text must fit above its return button")
+			check(absf(bounds.get_center().x - 160.0) < 0.5, "Ending text must stay centered")
+			check(bounds.position.y >= previous_bottom, "Ending reading areas must not overlap")
+			check(child.get_minimum_size().y <= child.size.y, "Ending must show every wrapped line")
+			previous_bottom = bounds.end.y
+			labels += 1
+	check(labels == 3, "Ending must retain the inscription, Beth note and answering light")

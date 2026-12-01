@@ -2,6 +2,8 @@
 
 The full-game goal remains open. Current checks prove an executable route and local progress persistence; they do not prove a finished 2–3 hour game.
 
+The ending reading areas now establish their wrapping width before text shaping, preventing clipped or offscreen notes. Normal and large-text rendered captures show all three centered passages, the existing medallion/Beth artwork and a compact focused return button. The standalone package `9f6c97d38f8da31ea77fd75fce1ff882f4a3d62864ba77098df7574703150c8c` passed the reveal/Continue replay in all four text/motion combinations, including text bounds and separation checks, and the copied-executable startup check. This closes the observed ending layout issue, not the wider visual or accessibility review.
+
 | Requirement | Current evidence | Remaining work |
 | --- | --- | --- |
 | Beginning through cliffhanger | Direct-position and walking journey regressions reach ending and restore Continue | Manual first-play comprehension and pacing review |
