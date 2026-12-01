@@ -7,6 +7,7 @@ signal setting_changed(setting_name: String, value: Variant)
 signal input_device_changed(device: String)
 
 const SAVE_PATH := "user://forgotten_world_save.json"
+const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const SAVE_VERSION := 3
 const INVENTORY_LIMIT := 4
 const SAVE_COUNTER_LIMIT := 1000000
@@ -49,6 +50,8 @@ var checkpoint_phase := "crossing"
 var checkpoint_position := Vector2(205, 226)
 var seconds_played: float = 0.0
 var seconds_since_autosave: float = 0.0
+var _save_action_depth := 0
+var _save_action_pending := false
 var settings: Dictionary = {
 	"ambient_audio": true,
 	"reduced_motion": false,
@@ -401,9 +404,8 @@ func remove_item(item_id: String) -> void:
 		save_game()
 
 func record_clue(clue_id: String) -> bool:
-	if journal_entries.has(clue_id):
+	if not _ensure_journal_record(clue_id):
 		return false
-	journal_entries.append(clue_id)
 	clue_recorded.emit(clue_id)
 	save_game()
 	return true
@@ -458,12 +460,24 @@ func commit_inscription_reveal() -> void:
 		clue_recorded.emit("message_from_past")
 
 func _ensure_inscription_record() -> bool:
-	if journal_entries.has("message_from_past"):
+	var protected: Array[String] = ["message_from_past"]
+	for flag_name in JOURNAL_CATALOG.AUTO_RECORDED_CLUES:
+		if story_flags.get(flag_name, false):
+			protected.append(JOURNAL_CATALOG.AUTO_RECORDED_CLUES[flag_name])
+	return _ensure_journal_record("message_from_past", protected)
+
+func _ensure_journal_record(clue_id: String, protected: Array[String] = []) -> bool:
+	if journal_entries.has(clue_id):
 		return false
-	# The mandatory ending record takes priority if an imported journal is full.
+	# Keep recovered/new records within the same bound used by imported saves.
 	while journal_entries.size() >= 128:
-		journal_entries.remove_at(0)
-	journal_entries.append("message_from_past")
+		var discard := 0
+		for index in range(journal_entries.size()):
+			if not protected.has(journal_entries[index]):
+				discard = index
+				break
+		journal_entries.remove_at(discard)
+	journal_entries.append(clue_id)
 	return true
 
 func set_story_flag(flag_name: String, value: Variant = true) -> void:
@@ -475,7 +489,23 @@ func set_setting(setting_name: String, value: Variant) -> void:
 	setting_changed.emit(setting_name, value)
 	save_game()
 
+func perform_persistent_action(action: Callable) -> void:
+	# Group synchronous interaction mutations, including nested item use, before
+	# writing. Asynchronous arrivals/landings commit separately after their await.
+	_save_action_depth += 1
+	action.call()
+	_save_action_depth -= 1
+	if _save_action_depth == 0 and _save_action_pending:
+		_save_action_pending = false
+		_write_save_game()
+
 func save_game() -> void:
+	if _save_action_depth > 0:
+		_save_action_pending = true
+		return
+	_write_save_game()
+
+func _write_save_game() -> void:
 	var checkpoint_data: Dictionary = {}
 	if checkpoint_valid and SAVE_PHASES.has(checkpoint_phase):
 		checkpoint_data = {
@@ -554,6 +584,10 @@ func load_game() -> bool:
 	puzzle_progress = _sanitize_puzzle_progress(loaded_puzzles)
 	var loaded_flags: Variant = parsed.get("story_flags", {})
 	story_flags = _sanitize_story_flags(loaded_flags)
+	var gate_limit: int = PUZZLE_COUNTER_LIMITS["first_gate"]
+	if not story_flags.get("first_gate_open", false) and int(puzzle_progress.get("first_gate", 0)) >= gate_limit:
+		# An older write could persist the last note before the gate flag.
+		puzzle_progress["first_gate"] = gate_limit - 1
 	for item_id in ITEM_IDS:
 		var consumed_seed: bool = item_id == "seed_pod" and story_flags.get("quiet_garden_restored", false)
 		story_flags[item_id + "_found"] = inventory.has(item_id) or consumed_seed
@@ -597,8 +631,19 @@ func load_game() -> bool:
 		story_flags["bell_echo_variant"] = hint_uses >= 8
 	if story_flags.get("reached_high_steps", false) and not story_flags.has("high_steps_echo_variant"):
 		story_flags["high_steps_echo_variant"] = hint_uses >= 12
+	var recovered_records: Array[String] = []
+	for flag_name in JOURNAL_CATALOG.AUTO_RECORDED_CLUES:
+		var clue_id: String = JOURNAL_CATALOG.AUTO_RECORDED_CLUES[flag_name]
+		if story_flags.get(flag_name, false):
+			recovered_records.append(clue_id)
+		elif flag_name.ends_with("_seen") and journal_entries.has(clue_id):
+			# Old reads could write the journal before the matching observation flag.
+			story_flags[flag_name] = true
+			recovered_records.append(clue_id)
 	if story_flags.get("ending_revealed", false):
-		_ensure_inscription_record()
+		recovered_records.append("message_from_past")
+	for clue_id in recovered_records:
+		_ensure_journal_record(clue_id, recovered_records)
 	seconds_since_autosave = 0.0
 	inventory_changed.emit(inventory)
 	hint_echo_changed.emit(hint_echo)

@@ -1063,6 +1063,9 @@ func _update_prompt() -> void:
 		prompt_label.text += "     %s  %s" % [_action_mark("use_item"), item_hint]
 
 func _examine_target() -> void:
+	RunState.perform_persistent_action(_examine_target_now)
+
+func _examine_target_now() -> void:
 	var target := _nearest_target()
 	if target.is_empty():
 		_set_status("The quiet gives you time to look around.")
@@ -1378,6 +1381,9 @@ func _examine_target() -> void:
 			_set_status("The %s astrolabe arm points %s." % [arm_name, _direction_name(int(arms.get(arm_name, 0)))])
 
 func _pick_up_target() -> void:
+	RunState.perform_persistent_action(_pick_up_target_now)
+
+func _pick_up_target_now() -> void:
 	var target := _nearest_target()
 	if target.is_empty():
 		_set_status("There is nothing nearby to carry.")
@@ -1435,6 +1441,9 @@ func _item_description(item_id: String) -> String:
 		_: return "A small keepsake from the forgotten world."
 
 func _activate_target() -> void:
+	RunState.perform_persistent_action(_activate_target_now)
+
+func _activate_target_now() -> void:
 	var target := _nearest_target()
 	if target.is_empty():
 		_set_status("Nothing nearby responds.")
@@ -1565,6 +1574,9 @@ func _activate_target() -> void:
 		_set_status("The stone remains still.")
 
 func _use_selected_item() -> void:
+	RunState.perform_persistent_action(_use_selected_item_now)
+
+func _use_selected_item_now() -> void:
 	var target := _nearest_target()
 	if target.is_empty():
 		_set_status("Move closer to something that might accept a keepsake.")
@@ -2039,6 +2051,9 @@ func _step_causeway(step_index: int) -> void:
 	transitioning = true
 	Soundscape.play_event("resonance" if correct else "soft_fade")
 	await traveler.hop_to(landing, _motion_duration(0.28))
+	RunState.perform_persistent_action(_finish_causeway_landing.bind(landing, progress, correct))
+
+func _finish_causeway_landing(landing: Vector2, progress: int, correct: bool) -> void:
 	RunState.update_checkpoint(phase, landing)
 	RunState.puzzle_progress["causeway_sequence"] = progress
 	if progress == CAUSEWAY_STEP_PATTERN.size():
@@ -2656,6 +2671,7 @@ func _rotate_archive_lens(which: String) -> void:
 				fourth_path_aligned = false
 		if fourth_path_aligned:
 			RunState.set_story_flag("archive_fourth_path_solved")
+			RunState.reset_local_hint_echo()
 			_record_clue_animated("archive_fourth_path")
 			beth.react_to_discovery()
 			Soundscape.play_event("complete")
@@ -2676,7 +2692,7 @@ func _activate_resonator(symbol: String) -> void:
 	if not RunState.story_flags.get("resonance_clue_seen", false):
 		_set_status("The marks answer, but their order is unclear. Look around the old wall.")
 		return
-	var progress := int(RunState.puzzle_progress.get("first_gate", 0))
+	var progress := clampi(int(RunState.puzzle_progress.get("first_gate", 0)), 0, PUZZLE_ORDER.size() - 1)
 	if symbol == PUZZLE_ORDER[progress]:
 		Soundscape.play_event("resonance")
 		progress += 1

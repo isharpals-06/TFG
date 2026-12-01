@@ -19,7 +19,11 @@ Version 1 saves are accepted and receive a conservative estimated hint-use count
 
 Versions 1–3 also repair absent Bell Court/High Steps variant decisions when the corresponding reached flag is present, using the loaded request count (including version 1's estimate). An explicitly stored false decision remains false even if later requests crossed the threshold. The schema remains version 3; grouped room commits change write ordering, not the serialized field format.
 
-Completed endings also require the `message_from_past` journal ID. If an older reached ending lacks it, loading adds it in memory. At the 128-entry import limit, the oldest entry makes room for this mandatory ending record; normal project content remains below that limit. Loading does not rewrite files, and explicit unfinished endings receive no message. Fresh inscription completion saves the flag and message in one record, with no duplicate clue on repeated completion.
+Completed endings also require the `message_from_past` journal ID. If an older reached ending lacks it, loading adds it in memory. At the 128-entry import limit, oldest non-required entries make room for recovered facts and this mandatory ending record; normal project content remains below that limit. Loading does not rewrite files, and explicit unfinished endings receive no message. Fresh inscription completion saves the flag and message in one record, with no duplicate clue on repeated completion.
+
+`journal_catalog.gd` lists 64 unconditional flag/record relationships used to recover older split writes. A persisted discovery or completion restores only its corresponding automatic record; a separate unread reward, such as the cistern measuring drawer, is not inferred from puzzle completion. Recorded observations can also recover their matching `_seen` flags. The repair protects all required records while trimming non-required oldest entries from an overfull import. New records obey the same 128-entry bound. An old full resonator count with a closed gate resumes at the final step instead of indexing past the pattern. These repairs remain in memory until a normal save.
+
+Synchronous interaction writes are grouped by `perform_persistent_action`; only `_write_save_game` performs file I/O. Group depth/pending state are runtime implementation details and are not serialized. Asynchronous room changes and causeway landings own explicit commit boundaries. The format remains version 3.
 
 ## Current limitations
 

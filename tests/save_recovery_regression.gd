@@ -99,11 +99,55 @@ func run() -> void:
 		check(state.load_game() and state.journal_entries.size() == 128 and state.journal_entries.has("message_from_past"), "Mandatory ending repair must respect the imported journal cap")
 		state.commit_inscription_reveal()
 		check(state.journal_entries.count("message_from_past") == 1, "Repeated ending completion must not duplicate its message")
+	var catalog := preload("res://src/core/journal_catalog.gd")
+	for flag_name in catalog.AUTO_RECORDED_CLUES:
+		var clue_id: String = catalog.AUTO_RECORDED_CLUES[flag_name]
+		var reward_save := valid.duplicate(true)
+		reward_save["story_flags"] = {flag_name:true}
+		reward_save["journal_entries"] = []
+		write_json(state.SAVE_PATH, reward_save)
+		check(state.load_game() and state.journal_entries.has(clue_id), "Known persisted fact must recover its lost record: " + flag_name)
+		reward_save["story_flags"][flag_name] = false
+		write_json(state.SAVE_PATH, reward_save)
+		check(state.load_game() and not state.journal_entries.has(clue_id), "Unobserved fact must not gain a record: " + flag_name)
+		if flag_name.ends_with("_seen"):
+			reward_save["journal_entries"] = [clue_id]
+			write_json(state.SAVE_PATH, reward_save)
+			check(state.load_game() and state.story_flags.get(flag_name,false), "Recorded observation must recover its seen flag: " + flag_name)
+	var crowded := valid.duplicate(true)
+	crowded["story_flags"] = {"ending_revealed":true}
+	crowded["journal_entries"] = []
+	for flag_name in catalog.AUTO_RECORDED_CLUES:
+		crowded["story_flags"][flag_name] = true
+	for clue_id in catalog.AUTO_RECORDED_CLUES.values().slice(0,16):
+		crowded["journal_entries"].append(clue_id)
+	for index in range(112):
+		crowded["journal_entries"].append("record_" + str(index))
+	write_json(state.SAVE_PATH, crowded)
+	check(state.load_game() and state.journal_entries.size() == 128, "Bulk recovery must preserve the journal bound")
+	for clue_id in catalog.AUTO_RECORDED_CLUES.values():
+		check(state.journal_entries.has(clue_id), "Bulk recovery must protect all required records")
+	check(state.journal_entries.has("message_from_past"), "Bulk recovery must retain the final message")
+	var interrupted_gate := valid.duplicate(true)
+	interrupted_gate["story_flags"] = {"crossed_into_world":true,"beth_awake":true,"inscription_seen":true,"resonance_clue_seen":false}
+	interrupted_gate["journal_entries"] = ["resonance_mosaic"]
+	interrupted_gate["puzzle_progress"] = {"first_gate":3}
+	interrupted_gate["checkpoint"] = {"phase":"ruins","position":[285,275]}
+	write_json(state.SAVE_PATH, interrupted_gate)
+	check(state.load_game(), "Legacy final-count gate save must load")
+	check(state.puzzle_progress.get("first_gate",0) == 2 and state.story_flags.get("resonance_clue_seen",false), "Legacy gate must resume at its final step with its recorded clue recognized")
+	change_scene_to_file("res://src/scenes/prologue.tscn")
+	await scene_changed
+	room = current_scene
+	await interact("resonator_seed")
+	check(state.story_flags.get("first_gate_open",false), "Interrupted final resonator count must recover without indexing past the pattern")
+	var retained_progress: Dictionary = state.puzzle_progress.duplicate(true)
 	write_json(state.SAVE_PATH, {"version":4})
 	write_json(state.SAVE_PATH + ".bak", {"version":4})
 	check(not state.load_game(), "Two unsupported saves must fail cleanly")
-	check(state.puzzle_progress.get("first_gate", 0) == 2, "Failed load must retain in-memory journey")
+	check(state.puzzle_progress == retained_progress, "Failed load must retain in-memory journey")
 	root.get_node("Soundscape").leave_journey()
+	room.queue_free()
 	await process_frame
 	OS.delay_msec(100)
 	await process_frame

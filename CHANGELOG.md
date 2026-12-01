@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Grouped interaction saves keep puzzle state, solved flags, automatic journal rewards and local echo resets together; causeway landings commit after their hop. Added required/optional completion audits, recovery of known missing records and observation flags, and a guard for older stuck resonator counts. The Archive's second lens path now clears local echo.
+
 - Inscription completion now saves the ending flag and journal message together; interrupted reveals remain replayable. Older completed saves recover a missing message without revealing it in unfinished journeys. Added actual reveal/Continue snapshot checks across both text and motion options.
 
 - Room arrivals now save the checkpoint, branch flags and hint-dependent variant as one record, preventing partial doorway saves from restoring the wrong room or variant. Added replay coverage for 100 committed transition snapshots in both motion modes and legacy recovery of absent variant decisions while preserving explicit normal choices.

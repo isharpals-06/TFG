@@ -22,6 +22,8 @@ The grouped-arrival package (`72cc46836566ce7381280b5649cfe1e06335dd59d2bd425267
 
 The inscription-save package (`2ebdbfc2e9158b8eac057662afcced9f5b567c608f329fd9a79238a86cf6180e`) passed actual reveal/Continue replay for eight committed snapshots across both text and motion options, plus the extended versions 1–3 recovery checks. Replays confirmed intermediate glyphs only in normal motion, a full-message reading pause, no premature journal message, replayable unfinished reveals and paired completed-ending data. Puzzle-reward and filesystem-interruption review remain separate.
 
+The grouped-interaction package (`30d30eca199509ff9292896a9cf8309c3339d7f1cfe5a578e811be3ee25df805`) passed the heavy-hint walking save audit for all thirteen required completions across 139 committed journey snapshots, all seven optional final actions in both motion modes, extended recovery fixtures, 100 room-transition snapshot replays and eight inscription snapshot replays. Known lost records recover without awarding unread rewards; the older final-count resonator case is replayable. These checks do not establish arbitrary filesystem termination behavior or first-play pacing.
+
 ## Check the standalone package
 
 ```powershell

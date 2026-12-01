@@ -26,4 +26,6 @@ On loading an older save, reached Bell Court/High Steps rooms with absent varian
 
 The inscription's start saves a replayable observatory checkpoint. Its animation and reading pause do not persist a completed ending. `RunState.commit_inscription_reveal` then stores `ending_revealed` and `message_from_past` together, before emitting the clue notification. Older completed saves with a missing message repair that journal entry on load; unfinished saves do not gain it.
 
+Examine, take, activate and item-use handlers run through `RunState.perform_persistent_action`. Nested synchronous actions defer their save requests until the outer action returns, so a mechanism's state, completion flag, automatic journal reward and local-echo reset share one write. Early returns still leave the wrapper normally. This groups writes; it is not an in-memory rollback mechanism. Do not keep the group open over an `await`: doorway arrivals already commit explicitly, and a causeway landing starts a separate grouped action after its hop completes.
+
 Playtime pauses while journal, inventory, hints, pause, and ending overlays are open.
