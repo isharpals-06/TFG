@@ -18,6 +18,8 @@ The maintenance-board art package (`1a8bb3cf2a61c90787fac4cb67120aee3d3b8ee4f4ce
 
 The audio-continuity package (`89e1e4ed8f3ab62523d3d42697df8b9403aff32dc6b0e7cc279dad31e7e67026`) passed audio signal/lifecycle checks across all sixteen area loops and thirteen event sounds, plus the direct-position beginning-to-ending/Continue journey. Loop joins no longer introduce a sample jump larger than neighboring changes under the check's tolerance, and normal crossfades retain midpoint gain power. Human listening remains open.
 
+The grouped-arrival package (`72cc46836566ce7381280b5649cfe1e06335dd59d2bd425267cea5acb77141f0`) passed 100 committed-save snapshot reloads across 25 room-transition cases in both motion modes, retaining inventory/selection, journal, puzzle values and hint trace with 50 committed destinations. The heavy-hint walking journey and extended versions 1–3 recovery checks also passed against its embedded resources. Filesystem-rename termination and interruption during puzzle rewards/inscription are separate remaining review cases.
+
 ## Check the standalone package
 
 ```powershell

@@ -63,6 +63,23 @@ func run() -> void:
 		check(state.load_game(), "Supported save version must migrate: " + str(version))
 		check(state.puzzle_progress.get("first_gate", 0) == 2, "Existing puzzle progress must survive migration")
 		check(state.input_bindings.get("examine", {}).get("key", -1) == KEY_Q, "Legacy JSON numeric binding must migrate")
+	for version in [1,2,3]:
+		for requests in [0,8,16]:
+			var variant_save := valid.duplicate(true)
+			variant_save["version"] = version
+			variant_save["puzzle_progress"] = {"first_gate":2}
+			variant_save["hint_uses"] = requests
+			variant_save["total_hint_points"] = requests * 2
+			variant_save["story_flags"] = {"reached_bell_court":true,"reached_high_steps":true}
+			write_json(state.SAVE_PATH, variant_save)
+			check(state.load_game(), "Interrupted legacy variant save must load")
+			check(state.story_flags.get("bell_echo_variant", false) == (requests >= 8), "Missing bell variant must infer from saved requests")
+			check(state.story_flags.get("high_steps_echo_variant", false) == (requests >= 12), "Missing vane variant must infer from saved requests")
+			variant_save["story_flags"]["bell_echo_variant"] = false
+			variant_save["story_flags"]["high_steps_echo_variant"] = false
+			write_json(state.SAVE_PATH, variant_save)
+			check(state.load_game(), "Explicit legacy normal variants must load")
+			check(not state.story_flags.get("bell_echo_variant", true) and not state.story_flags.get("high_steps_echo_variant", true), "Explicit normal variants must survive later hint requests")
 	write_json(state.SAVE_PATH, {"version":4})
 	write_json(state.SAVE_PATH + ".bak", {"version":4})
 	check(not state.load_game(), "Two unsupported saves must fail cleanly")

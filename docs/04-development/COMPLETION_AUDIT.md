@@ -10,7 +10,7 @@ The full-game goal remains open. Current checks prove an executable route and lo
 | Consistent pixel-art presentation | Backgrounds cover current locations; central approach captures reviewed in all sixteen rooms at 320×180; HUD contrast/large-text overlap and cistern walk detail improved | Review other positions and puzzle states, align gameplay overlays to art, and complete character/foreground production |
 | Atmosphere and audio | Original procedural ambience/motifs and event tones; sixteen loop joins checked; corrected crossfade gain-power dip; signal/lifecycle regression exists | Human listening for balance, repetition, transitions, tone and hardware, followed by any required audio refinement |
 | Beth and hints | Heavy-hint walking route reaches ending/Continue with both later variants; displayed costs, persistent trace, and local reset checked | End-to-end variant balance and physical controller review |
-| Local saves | Full ending save and several partial puzzle saves tested in isolation | Repeat recovery/migration review against current build and transition interruption cases |
+| Local saves | Full ending and partial puzzles checked; corruption/versions 1–3 recovery and grouped room commits; transition replay covers 25 cases in both motion modes | Broader puzzle-reward/inscription interruption review and another-system save/restore review |
 | Accessible controls and text | Remapping, controller labels, reduced motion, larger text exist | Full keyboard/controller navigation and clipping review across every panel |
 | Windows distribution | Repeatable standalone export/checksum; copied executable launches with fresh APPDATA and no project files alongside it | Final rights, release notes, another-system launch and visible release review |
 

@@ -120,6 +120,8 @@ Use the isolated launcher with `-TestScript tests/guidance_regression.gd -Succes
 
 Use the isolated launcher with `-TestScript tests/save_recovery_regression.gd -SuccessMarker 'SAVE_RECOVERY_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks malformed top-level numeric fields, unsupported/fractional versions, interrupted JSON, healthy-backup preservation after recovery, large finite number bounds, nested orientation bounds, versions 1–3, legacy bindings, and clean failure when both saves are unsupported. Fixtures use a temporary APPDATA directory and never touch player saves.
 
+Legacy variant fixtures also cover versions 1–3 at zero, eight and sixteen hint requests: reached rooms with missing decisions infer the appropriate bell/vane variant, while explicit normal decisions remain normal.
+
 ## Heavy-hint walking journey regression
 
 Use the isolated launcher with `-TestScript tests/hinted_journey_regression.gd -SuccessMarker 'HINTED_ROUTE_AUDIT: PASS' -MaxFrames 60000`, optionally adding the Windows `-Pack` argument. It walks the required route, requests two level-three hints through the real panel in each available main room, checks displayed versus charged escalation, solves the five-note Bell Court and altered High Steps, reaches the ending, and restores Continue. It verifies persistent hint trace and variant flags plus cleared local echo. Source validation used 22 requests and 176 trace points. This establishes completable variants, not player-perceived balance.
@@ -137,3 +139,9 @@ Use the isolated launcher with `-TestScript tests/credits_regression.gd -Success
 ## Audio signal and lifecycle regression
 
 Use the isolated launcher with `-TestScript tests/audio_regression.gd -SuccessMarker 'AUDIO_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It decodes all generated area loops and event effects, checks non-silent/unclipped PCM, compares each loop join with nearby sample changes, and bounds the current two-ambience/one-effect mix at default gains. It steps a crossfade to its midpoint to check gain-power balance, interrupts another fade, checks that the newest area settles with one player, and exercises ambience off/on plus journey-exit cleanup. Ambience muting intentionally leaves event sounds available. These are signal/control checks, not listening, speaker/headphone, or artistic approval.
+
+## Room-transition save regression
+
+Use the isolated launcher with `-TestScript tests/transition_save_regression.gd -SuccessMarker 'TRANSITION_SAVE_REGRESSION: PASS' -MaxFrames 30000`, optionally adding the Windows `-Pack` argument. A test-only RunState subclass records each primary save after the real writer runs. Twenty-five transition cases cover all nineteen arrival/return methods, branch/backtracking entry arguments, and a pre-existing normal bell variant. Each runs with normal and reduced motion. Replaying the source baseline and every committed arrival through the real loader/room scene checks source-or-destination restoration, control availability, solid-floor recovery, retained inventory/puzzle values, and variant decisions. The grouped implementation produces 100 snapshots across those cases.
+
+This replays committed files rather than terminating Windows during a filesystem rename. Malformed/truncated primary and backup behavior has separate recovery coverage. It does not prove every possible interruption point during puzzle rewards or the inscription sequence.

@@ -20,4 +20,8 @@ Take item → add if a slot is free → otherwise open the exchange panel → pr
 
 Persistent state → JSON version 3 in Godot's per-user data directory. Writes use a temporary file and a `.bak` fallback. Autosave runs every 30 seconds during active play and state-changing interactions save immediately. Continue restores the current area and bounded player position, falling back to story progress for invalid checkpoints.
 
+Room arrival → update destination collision/recover a safe floor position → `RunState.commit_room_checkpoint` applies the checkpoint and related branch/reached/variant flags → save one complete arrival record. All nineteen doorway/return methods use this grouped commit. A close around the transition can restore its previous committed source or its complete destination; it must not observe a reached room without the hint variant selected for that entry.
+
+On loading an older save, reached Bell Court/High Steps rooms with absent variant decisions infer them from the saved hint-request count. Explicit true or false decisions are preserved. This repair stays in memory until a normal subsequent save; loading does not overwrite the primary or backup.
+
 Playtime pauses while journal, inventory, hints, pause, and ending overlays are open.

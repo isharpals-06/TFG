@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Room arrivals now save the checkpoint, branch flags and hint-dependent variant as one record, preventing partial doorway saves from restoring the wrong room or variant. Added replay coverage for 100 committed transition snapshots in both motion modes and legacy recovery of absent variant decisions while preserving explicit normal choices.
+
 - Corrected ambience loop discontinuities and the deep area-crossfade volume dip. Ambient frequencies now complete whole cycles within the loop and motifs release before boundaries; fades use equal-power amplitude gains. Added signal, mix-headroom, mute/resume, interrupted-fade and cleanup checks.
 
 - Refined waterworks channel-board art with engraved ports, reciprocal wet seams and clear inlet/outlet shapes. Tile corner marks replace the obstructing overhead marker, and Beth waits clear of the board while a tile is selected.

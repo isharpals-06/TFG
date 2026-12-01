@@ -311,6 +311,10 @@ func _update_room_collision() -> void:
 		traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position, RunState.story_flags)
 		RunState.update_checkpoint(phase, traveler.position)
 
+func _commit_room_arrival(story_changes: Dictionary) -> void:
+	_update_room_collision()
+	RunState.commit_room_checkpoint(phase, traveler.global_position, story_changes)
+
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
 	match checkpoint_name:
 		"crossing": return not RunState.story_flags.get("crossed_into_world", false)
@@ -2092,8 +2096,7 @@ func _enter_orchard() -> void:
 	phase = "orchard"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 248)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_orchard")
+	_commit_room_arrival({"reached_orchard": true})
 	beth.global_position = Vector2(337, 232)
 	beth.visible = true
 	beth.awake = true
@@ -2118,8 +2121,7 @@ func _enter_quiet_garden() -> void:
 	phase = "quiet_garden"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 250)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_quiet_garden")
+	_commit_room_arrival({"in_quiet_garden": true})
 	beth.global_position = Vector2(337, 232)
 	beth.visible = true
 	beth.awake = true
@@ -2145,9 +2147,7 @@ func _return_to_orchard() -> void:
 	phase = "orchard"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(548, 102) if returned_from_causeway else Vector2(182, 242)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_quiet_garden", false)
-	RunState.set_story_flag("in_causeway", false)
+	_commit_room_arrival({"in_quiet_garden": false, "in_causeway": false})
 	beth.global_position = Vector2(560, 85) if returned_from_causeway else Vector2(196, 225)
 	_set_status("The orchard path is just as you left it. The reed causeway remains open." if returned_from_causeway else "The orchard path is just as you left it. The hidden garden remains open behind you.")
 	_update_objective()
@@ -2169,8 +2169,7 @@ func _enter_causeway() -> void:
 	phase = "reed_causeway"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 310)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_causeway")
+	_commit_room_arrival({"in_causeway": true})
 	beth.global_position = Vector2(337, 292)
 	beth.visible = true
 	beth.awake = true
@@ -2197,9 +2196,7 @@ func _enter_waterworks(from_causeway: bool = false, from_village: bool = false) 
 	traveler.global_position = Vector2(554, 260) if from_causeway else Vector2(94, 280)
 	if from_village:
 		traveler.global_position = Vector2(550, 113)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_waterworks")
-	RunState.set_story_flag("in_causeway", false)
+	_commit_room_arrival({"reached_waterworks": true, "in_causeway": false})
 	beth.global_position = traveler.global_position + Vector2(-13, -19)
 	beth.visible = true
 	beth.awake = true
@@ -2226,9 +2223,7 @@ func _enter_cistern_vault() -> void:
 	phase = "cistern_vault"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 284)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_cistern_vault")
-	RunState.save_game()
+	_commit_room_arrival({"in_cistern_vault": true})
 	beth.global_position = Vector2(337, 264)
 	beth.visible = true
 	beth.awake = true
@@ -2250,12 +2245,10 @@ func _return_to_waterworks() -> void:
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_cover, "modulate:a", 1.0, _motion_duration(0.35))
 	await fade_out.finished
-	RunState.set_story_flag("in_cistern_vault", false)
 	phase = "waterworks"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(82, 164)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.save_game()
+	_commit_room_arrival({"in_cistern_vault": false})
 	_set_status("The roofless waterworks opens again toward the village and orchard.")
 	_update_objective()
 	queue_redraw()
@@ -2276,10 +2269,7 @@ func _enter_empty_quarter() -> void:
 	phase = "empty_quarter"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 286)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_causeway", false)
-	RunState.set_story_flag("in_reading_room", false)
-	RunState.set_story_flag("reached_quarter")
+	_commit_room_arrival({"in_causeway": false, "in_reading_room": false, "reached_quarter": true})
 	beth.global_position = Vector2(337, 270)
 	beth.visible = true
 	beth.awake = true
@@ -2309,8 +2299,7 @@ func _enter_reading_room() -> void:
 	phase = "reading_room"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 284)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_reading_room")
+	_commit_room_arrival({"in_reading_room": true})
 	beth.global_position = Vector2(337, 265)
 	beth.visible = true
 	beth.awake = true
@@ -2334,8 +2323,7 @@ func _enter_archive() -> void:
 	phase = "archive"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 248)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_archive")
+	_commit_room_arrival({"reached_archive": true})
 	camera_target_rotation = 0.0
 	_set_status("The archive holds its breath beneath the orchard. Beth's light doubles in the still water.")
 	Soundscape.play_event("complete")
@@ -2393,10 +2381,7 @@ func _enter_map_chamber() -> void:
 	phase = "map_chamber"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 282)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_map_chamber")
-	RunState.set_story_flag("in_map_chamber")
-	RunState.save_game()
+	_commit_room_arrival({"reached_map_chamber": true, "in_map_chamber": true})
 	camera_target_rotation = 0.0
 	_set_status("A broad map of the valley waits beneath the archive. A stone arch seals the far wall.")
 	Soundscape.play_event("complete")
@@ -2416,12 +2401,10 @@ func _return_to_archive() -> void:
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_cover, "modulate:a", 1.0, _motion_duration(0.35))
 	await fade_out.finished
-	RunState.set_story_flag("in_map_chamber", false)
 	phase = "archive"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 185)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.save_game()
+	_commit_room_arrival({"in_map_chamber": false})
 	_update_objective()
 	queue_redraw()
 	var fade_in := create_tween()
@@ -2439,12 +2422,9 @@ func _enter_gallery() -> void:
 	fade_out.tween_property(transition_cover, "modulate:a", 1.0, _motion_duration(0.4))
 	await fade_out.finished
 	phase = "gallery"
-	RunState.set_story_flag("in_map_chamber", false)
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 248)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_gallery")
-	RunState.save_game()
+	_commit_room_arrival({"in_map_chamber": false, "reached_gallery": true})
 	beth.global_position = Vector2(337, 232)
 	beth.visible = true
 	beth.awake = true
@@ -2470,10 +2450,7 @@ func _enter_bell_court() -> void:
 	phase = "bell_court"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 250)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_bell_court")
-	if not RunState.story_flags.has("bell_echo_variant"):
-		RunState.set_story_flag("bell_echo_variant", RunState.hint_uses >= 8)
+	_commit_room_arrival({"reached_bell_court": true, "bell_echo_variant": bool(RunState.story_flags.get("bell_echo_variant", RunState.hint_uses >= 8))})
 	beth.global_position = Vector2(337, 234)
 	beth.visible = true
 	beth.awake = true
@@ -2515,9 +2492,7 @@ func _enter_highland_refuge() -> void:
 	phase = "highland_refuge"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 284)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("in_highland_refuge")
-	RunState.set_story_flag("reached_highland_refuge")
+	_commit_room_arrival({"in_highland_refuge": true, "reached_highland_refuge": true})
 	beth.global_position = Vector2(337, 265)
 	beth.visible = true
 	beth.awake = true
@@ -2539,12 +2514,10 @@ func _return_to_bell_court() -> void:
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_cover, "modulate:a", 1.0, _motion_duration(0.35))
 	await fade_out.finished
-	RunState.set_story_flag("in_highland_refuge", false)
 	phase = "bell_court"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 250)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.save_game()
+	_commit_room_arrival({"in_highland_refuge": false})
 	_set_status("The bell garden is quiet beneath the open sky.")
 	_update_objective()
 	queue_redraw()
@@ -2562,14 +2535,10 @@ func _enter_high_steps() -> void:
 	var fade_out := create_tween()
 	fade_out.tween_property(transition_cover, "modulate:a", 1.0, _motion_duration(0.4))
 	await fade_out.finished
-	RunState.set_story_flag("in_highland_refuge", false)
 	phase = "high_steps"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 252)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_high_steps")
-	RunState.set_story_flag("high_steps_echo_variant", RunState.hint_uses >= 12)
-	RunState.save_game()
+	_commit_room_arrival({"in_highland_refuge": false, "reached_high_steps": true, "high_steps_echo_variant": RunState.hint_uses >= 12})
 	beth.global_position = Vector2(337, 234)
 	beth.visible = true
 	beth.awake = true
@@ -2594,8 +2563,7 @@ func _enter_observatory() -> void:
 	phase = "observatory"
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(320, 250)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("reached_observatory")
+	_commit_room_arrival({"reached_observatory": true})
 	camera_target_rotation = 0.0
 	_set_status("The stair opens beneath a roofless observatory. A keeper's star chart rests beneath the open sky.")
 	Soundscape.play_event("complete")
@@ -2756,8 +2724,7 @@ func _cross_into_world() -> void:
 	Soundscape.set_area(phase)
 	traveler.global_position = Vector2(285, 248)
 	traveler.movement_bounds = Rect2(22, 40, 596, 300)
-	RunState.update_checkpoint(phase, traveler.global_position)
-	RunState.set_story_flag("crossed_into_world")
+	_commit_room_arrival({"crossed_into_world": true})
 	beth.visible = true
 	beth.global_position = Vector2(48, 230)
 	beth.awake = false

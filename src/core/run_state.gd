@@ -440,6 +440,14 @@ func reset_local_hint_echo() -> void:
 	local_hint_points = 0
 	save_game()
 
+func commit_room_checkpoint(phase_name: String, position: Vector2, story_changes: Dictionary) -> void:
+	if not SAVE_PHASES.has(phase_name):
+		return
+	# An arrival is one persisted state: checkpoint, branch flags and variants.
+	update_checkpoint(phase_name, position)
+	story_flags.merge(story_changes, true)
+	save_game()
+
 func set_story_flag(flag_name: String, value: Variant = true) -> void:
 	story_flags[flag_name] = value
 	save_game()
@@ -565,6 +573,12 @@ func load_game() -> bool:
 	# and estimate enough uses that later hints do not reset its consequence.
 	if version == 1:
 		hint_uses = maxi(hint_uses, ceili(float(total_hint_points) / 2.0))
+	# Older room arrivals could save the reached flag before their variant.
+	# Infer only absent decisions; an explicit normal variant remains normal.
+	if story_flags.get("reached_bell_court", false) and not story_flags.has("bell_echo_variant"):
+		story_flags["bell_echo_variant"] = hint_uses >= 8
+	if story_flags.get("reached_high_steps", false) and not story_flags.has("high_steps_echo_variant"):
+		story_flags["high_steps_echo_variant"] = hint_uses >= 12
 	seconds_since_autosave = 0.0
 	inventory_changed.emit(inventory)
 	hint_echo_changed.emit(hint_echo)
