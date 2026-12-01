@@ -42,6 +42,10 @@ func run() -> void:
 	if failures > 0:
 		quit(1)
 		return
+	await interact("observatory_signal_plate", true)
+	for lamp in [1, 2, 3]:
+		await interact("observatory_signal_" + str(lamp))
+	check(state.story_flags.get("observatory_signals_solved", false), "Signal lanterns must restore inscription access")
 	state.select_item("medallion")
 	for target in room._get_targets():
 		if target.id == "final_inscription":

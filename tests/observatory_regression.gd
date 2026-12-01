@@ -31,6 +31,10 @@ func run() -> void:
 	await interact("observatory_arm_east")
 	check(state.story_flags.get("observatory_orrery_solved", false), "Astrolabe must remain solvable from terrace")
 	await interact("observatory_weather_drawer", true)
+	await interact("observatory_signal_plate", true)
+	for lamp in [1, 2, 3]:
+		await interact("observatory_signal_" + str(lamp))
+	check(state.story_flags.get("observatory_signals_solved", false), "Signal lanterns must restore inscription access")
 	room.traveler.position = Vector2(320, 260)
 	Input.action_press("move_left")
 	Input.action_press("move_up")

@@ -42,6 +42,10 @@ static func get_place_name(clue_id: String) -> String:
 
 static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 	match clue_id:
+		"observatory_signal_pattern":
+			return "The keeper's signal plate shows five lamps from west to east: lit, dark, lit, dark, lit. Each shutter moves its own lamp and both neighbors. A return rod links the two ends. This signal guided the last walkers through the valley fog."
+		"observatory_signal_restored":
+			return "The keeper's three steady signal lights shine again. The same pattern once marked a safe path home through low cloud."
 		"cistern_measuring_lesson":
 			return "Three vessels hold three, five, and eight measures. Eight measures remain in the largest. Divide them equally between the five- and eight-measure vessels. Pour until one vessel empties or the other fills. The spout returns all water for another attempt."
 		"cistern_last_water":

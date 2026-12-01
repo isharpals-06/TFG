@@ -4,6 +4,7 @@ const TRAVELER_SCENE := preload("res://src/scenes/traveler.tscn")
 const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
+const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
@@ -750,7 +751,12 @@ func _get_targets() -> Array[Dictionary]:
 			observatory_targets.append({"id": "observatory_arm_east", "name": "the eastern astrolabe arm", "position": Vector2(152, 235)})
 		if RunState.story_flags.get("observatory_orrery_solved", false) and not RunState.story_flags.get("observatory_weather_log_seen", false):
 			observatory_targets.append({"id": "observatory_weather_drawer", "name": "the narrow weather drawer", "position": Vector2(177, 255)})
-		if RunState.story_flags.get("observatory_orrery_solved", false) and not RunState.story_flags.get("ending_revealed", false):
+		if RunState.story_flags.get("observatory_orrery_solved", false) and not RunState.story_flags.get("observatory_signals_solved", false):
+			observatory_targets.append({"id": "observatory_signal_plate", "name": "the keeper's signal plate", "position": Vector2(500, 260)})
+			if RunState.story_flags.get("observatory_signals_seen", false):
+				for lamp in range(5):
+					observatory_targets.append({"id": "observatory_signal_%d" % lamp, "name": "signal lantern %d" % (lamp + 1), "position": Vector2(205 + lamp * 55, 300)})
+		if RunState.story_flags.get("observatory_signals_solved", false) and not RunState.story_flags.get("ending_revealed", false):
 			observatory_targets.append({"id": "final_inscription", "name": "the old inscription", "position": Vector2(320, 232)})
 		return observatory_targets
 	var targets: Array[Dictionary] = []
@@ -997,7 +1003,15 @@ func _examine_target() -> void:
 		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state", 0)))
 		_set_status("The %s vessel holds %d of %d measures." % [WATER_MEASURE.NAMES[jug], water[jug], WATER_MEASURE.CAPACITIES[jug]])
 		return
+	if str(target.id).begins_with("observatory_signal_") and target.id != "observatory_signal_plate":
+		var lamp := int(str(target.id).trim_prefix("observatory_signal_"))
+		var signals := int(RunState.puzzle_progress.get("observatory_signals", 0))
+		_set_status("Lantern %d is %s. Brass rods link its shutter to both neighboring lamps, including the two ends." % [lamp + 1, "lit" if signals & (1 << lamp) else "dark"])
+		return
 	match target.id:
+		"observatory_signal_plate":
+			_reveal_world_memory("observatory_signals_seen", "observatory_signal_pattern", _clue_text("observatory_signal_pattern"))
+			_update_objective()
 		"cistern_measure_notice":
 			_reveal_world_memory("cistern_measure_seen", "cistern_measuring_lesson", _clue_text("cistern_measuring_lesson"))
 		"cistern_measure_reward":
@@ -1419,6 +1433,8 @@ func _activate_target() -> void:
 		_return_to_bell_court()
 	elif target.id.begins_with("steps_vane_"):
 		_rotate_steps_vane(target.id.trim_prefix("steps_vane_"))
+	elif target.id.begins_with("observatory_signal_") and target.id != "observatory_signal_plate":
+		_turn_signal_lantern(int(target.id.trim_prefix("observatory_signal_")))
 	elif target.id.begins_with("observatory_arm_"):
 		_rotate_observatory_arm(target.id.trim_prefix("observatory_arm_"))
 	elif target.id == "steps_door" and RunState.story_flags.get("high_steps_aligned", false):
@@ -1740,6 +1756,22 @@ func _rotate_steps_vane(which: String) -> void:
 	else:
 		Soundscape.play_event("resonance")
 		_set_status("The %s vane clicks into place, pointing %s." % [which, _direction_name(int(vanes[which]))])
+	queue_redraw()
+
+func _turn_signal_lantern(lamp: int) -> void:
+	var signals := SIGNAL_LANTERNS.toggle(int(RunState.puzzle_progress.get("observatory_signals", 0)), lamp)
+	RunState.puzzle_progress["observatory_signals"] = signals
+	if signals == SIGNAL_LANTERNS.GOAL:
+		RunState.set_story_flag("observatory_signals_solved")
+		RunState.reset_local_hint_echo()
+		_record_clue_animated("observatory_signal_restored")
+		Soundscape.play_event("complete")
+		_set_status("Three steady lights answer the chart. The rods settle, leaving the old inscription in a clear pool of light.")
+	else:
+		RunState.save_game()
+		Soundscape.play_event("resonance")
+		_set_status("Three shutters turn together. Compare the five lights with the keeper's plate.")
+	_update_objective()
 	queue_redraw()
 
 func _rotate_observatory_arm(which: String) -> void:
@@ -2994,7 +3026,7 @@ func _update_objective() -> void:
 			elif not RunState.story_flags.get("observatory_orrery_solved", false):
 				objective_label.text = "Set the astrolabe to the chart"
 			elif not RunState.story_flags.get("ending_revealed", false):
-				objective_label.text = "Approach the old inscription"
+				objective_label.text = "Restore the keeper's five signal lanterns" if not RunState.story_flags.get("observatory_signals_solved", false) else "Approach the old inscription"
 			else:
 				objective_label.text = "The world remembers"
 
@@ -3656,6 +3688,17 @@ func _draw_high_steps() -> void:
 		draw_rect(Rect2(546, 61, 38, 45), Color("#1e2a31"))
 
 func _draw_observatory() -> void:
+	if RunState.story_flags.get("observatory_orrery_solved", false):
+		var signals := int(RunState.puzzle_progress.get("observatory_signals", 0))
+		draw_line(Vector2(205, 290), Vector2(425, 290), Color("#8e8064"), 1)
+		draw_polyline(PackedVector2Array([Vector2(205,290), Vector2(205,320), Vector2(425,320), Vector2(425,290)]), Color("#8e8064"))
+		for lamp in range(5):
+			var point := Vector2(205 + lamp * 55, 287)
+			draw_rect(Rect2(point - Vector2(5,9), Vector2(10,13)), Color("#736651"))
+			draw_rect(Rect2(point - Vector2(3,7), Vector2(6,8)), Color("#f0d693") if signals & (1 << lamp) else Color("#293a40"))
+		draw_rect(Rect2(483, 243, 36, 12), Color("#687569"))
+		for star in range(5):
+			draw_circle(Vector2(489 + star * 6, 249), 1.5, Color("#eed8a5") if SIGNAL_LANTERNS.GOAL & (1 << star) else Color("#26383d"))
 	for sight in OBSERVATORY_SIGHTS:
 		var foot: Vector2 = OBSERVATORY_SIGHTS[sight]
 		draw_rect(Rect2(foot - Vector2(8, 6), Vector2(17, 8)), Color("#63736d"))

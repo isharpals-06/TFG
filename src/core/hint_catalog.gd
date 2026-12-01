@@ -63,6 +63,10 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 	if phase == "quiet_garden":
 		return _pick(hint_level, "Beth listens to the glass chimes above the seedling.", "The cup shows the marks for watering and sowing. The bench bears the sign of the night watch.", "Ring rain-line, seed, then crescent.")
 	if phase == "observatory":
+		if story_flags.get("observatory_orrery_solved", false) and not story_flags.get("observatory_signals_solved", false):
+			if not story_flags.get("observatory_signals_seen", false):
+				return _pick(hint_level, "Beth waits beside five shuttered lamps.", "The keeper left a small signal plate on the eastern terrace.", "Examine the keeper's signal plate beside the five lamps.")
+			return preload("res://src/core/signal_lanterns.gd").hint(int(puzzle_progress.get("observatory_signals", 0)), hint_level)
 		if not story_flags.get("observatory_orrery_solved", false):
 			return _pick(hint_level, "Beth peers between two brass teeth at the terrace edge.", "Match each sign on the chart to a view through a terrace notch. Turn its arm toward that horizon.", "Point the crescent west, the rain-line north, and the seed east.")
 		return _pick(hint_level, "Beth's light lingers over the hollow beneath the inscription.", "The medallion's edge fits the empty space in the old stone.", "Choose the medallion and use it on the inscription.")

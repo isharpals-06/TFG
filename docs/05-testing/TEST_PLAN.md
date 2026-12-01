@@ -87,3 +87,7 @@ Use the isolated launcher with `-TestScript tests/causeway_regression.gd -Succes
 ## Cistern measuring regression
 
 Use the isolated launcher with `-TestScript tests/measure_regression.gd -SuccessMarker 'MEASURE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It verifies conservation, capacities, and a hint-guided solution from all 24 distributions, then completes the seven-pour room interaction, tests refill and partial-save sanitization, collects the reward, returns, and reloads completion.
+
+## Observatory signal regression
+
+Use the isolated launcher with `-TestScript tests/signals_regression.gd -SuccessMarker 'SIGNALS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks hint-guided recovery and reversible toggles from all 32 configurations, inscription gating, a saved non-default light state, completion, and the journal reward. Observatory geometry and full journey checks now solve the required signal stage too. These do not establish first-player difficulty or visual readability.

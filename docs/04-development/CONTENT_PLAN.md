@@ -18,7 +18,7 @@ The main chapter targets total approximately 135 minutes. Optional paths should 
 
 ## Current content status
 
-- Twelve main spaces, ten main puzzle mechanisms, and seven optional puzzles are implemented in the local source. The observatory's chart-led astrolabe is now required before the inscription; its weather ledger remains optional. The High Steps also has an optional ridge-fork cairn and a short record of the trail custom.
+- Twelve main spaces, eleven main puzzle mechanisms, and seven optional puzzles are implemented in the local source. The observatory's chart-led astrolabe is now required before the inscription; its weather ledger remains optional. The High Steps also has an optional ridge-fork cairn and a short record of the trail custom.
 - The village well's saved bowl → lamp → bell sequence connects three records from separate locations and reveals ordinary valley history.
 - The highland refuge adds a saveable rest area and three records between Bell Court and High Steps.
 - Optional records, wrong-input recovery, local saves, three hint levels, reduced motion, and a Windows export exist.
@@ -41,3 +41,5 @@ In the village, the well carving lists four objects. Examining the houses record
 The Archive map asks players to deliver spring water during a flood. They can inspect five landmarks and compare three crossings. The submerged ford and the missing ferry each explain why the cart cannot pass. Trying either preserves the traced spring. A fresh-save Godot run tried both crossings, completed the delivery, reached the cliffhanger and reloaded all five map notes.
 
 The lower cistern now includes a second optional challenge after its ledger: a three-, five-, and eight-measure vessel puzzle. Players pour between vessels to divide eight measures equally; a refill spout supports experimentation and the third hint responds to the current distribution. It rewards a record of two households sharing the last water. Added playtime remains unmeasured.
+
+The observatory now requires the keeper's five-lantern signal after astrolabe alignment. Players observe the ring linkage and target constellation, then toggle shutters to match it. Wrong configurations are reversible, all 32 states can reach the target, and the third hint responds to the current pattern. The inscription remains the sole clear reveal of the traveler's connection to the past. Added first-play time remains unmeasured.

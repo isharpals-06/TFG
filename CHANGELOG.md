@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Required observatory signal puzzle after the astrolabe: five linked shutters must match the keeper's constellation before the inscription is available. Includes saved lights, state-aware hints, visible rods/target pattern, and ordinary keeper history.
+
 - Optional cistern measuring puzzle: divide eight measures equally using three-, five-, and eight-measure vessels, with saved pours, safe refill, state-aware hints, visible quantities, and a keeper-history reward.
 
 - Causeway walking stays on shore and stones; correct hops land on the selected stone, mistakes return to shore, and completing the pattern reveals a narrow walking path to the gate. Added normal/reduced-motion traversal and save checks.
