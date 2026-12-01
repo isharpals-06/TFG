@@ -55,7 +55,7 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 	if phase == "highland_refuge":
 		return _pick(hint_level, "Beth rests in the sheltered light, then looks toward the ridge path.", "The guest book and lantern hold small pieces of the refuge's story.", "Examine the map, guest book, and lantern; the path to the high steps stays open.")
 	if phase == "quiet_garden":
-		return _pick(hint_level, "Beth listens to the glass chimes above the seedling.", "The wall carving gives three marks from left to right.", "Ring rain-line, seed, then crescent.")
+		return _pick(hint_level, "Beth listens to the glass chimes above the seedling.", "The cup shows the marks for watering and sowing. The bench bears the sign of the night watch.", "Ring rain-line, seed, then crescent.")
 	if phase == "observatory":
 		if not story_flags.get("observatory_orrery_solved", false):
 			return _pick(hint_level, "Beth peers between two brass teeth at the terrace edge.", "Match each sign on the chart to a view through a terrace notch. Turn its arm toward that horizon.", "Point the crescent west, the rain-line north, and the seed east.")

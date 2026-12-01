@@ -73,7 +73,7 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"refuge_last_lantern":
 			return "A keeper asks that the sheltered lantern stay lit until the last bell is answered."
 		"quiet_garden_cup":
-			return "An upside-down clay cup shelters a seed hollow from the rain."
+			return "Under the clay cup, a rain-line marks the watering groove. The seed fits a hollow just above it."
 		"gibberish_inscription":
 			return "A rubbing from the ruin wall:\n" + INSCRIPTION_RUBBING
 		"resonance_mosaic":
@@ -175,9 +175,9 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"observatory_weather_log":
 			return "The drawer holds years of careful weather notes: first floodwater, last spring rain, and the nights the valley's lanterns were lit. The final page is a blank table for the next season."
 		"quiet_garden_order":
-			return "The small garden carving gives three marks: rain-line, seed, crescent."
+			return "The gardener carved three scenes: a hand wets the earth, a thumb presses a hollow, then someone takes the night watch."
 		"quiet_garden_bench":
-			return "The old stone bench holds the warmth of a place where someone once waited."
+			return "A crescent marks the night watcher’s seat. Beth settles in the hollow worn by years of watching the beds."
 		"quiet_garden_song":
 			return "Three glass chimes answered above the seedling; one white flower opened by the basin."
 		"matching_stone_cuts":

@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Hidden garden chimes now use distinct tones and an arrangement that must be interpreted from the carving, cup, and bench clues. Added an isolated regression check for the solution, partial saves, and return route.
+
 - Context prompts follow the last-used keyboard or controller; controller movement labels show stick directions and button labels use positions such as South and East.
 - Main-route highland refuge between the bell garden and High Steps, with original background art, a separate ambient motif, three ordinary-history journal entries, a visible return arch, and safe return and onward paths.
 - Optional village-well gathering sequence that connects three history records across the route, saves its bowl-lamp-bell progress, and reveals a final account of ordinary valley life.

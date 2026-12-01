@@ -36,7 +36,17 @@ New-Item -ItemType Directory -Force -Path $exportDirectory | Out-Null
 $stdoutFile = Join-Path $tempRoot 'godot-export-stdout.log'
 $stderrFile = Join-Path $tempRoot 'godot-export-stderr.log'
 $argumentLine = '--headless --quiet --path "{0}" --export-release "Windows Desktop" "{1}"' -f $exportProject, $stagingFile
-$exportProcess = Start-Process -FilePath $godotPath -ArgumentList $argumentLine -WorkingDirectory $exportProject -Wait -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+$editorData = Join-Path $tempRoot 'editor-data'
+$isolatedTemplates = Join-Path $editorData 'Godot\export_templates\4.7.2.stable'
+New-Item -ItemType Directory -Force -Path $isolatedTemplates | Out-Null
+Copy-Item -LiteralPath $templatePath -Destination $isolatedTemplates
+$previousAppData = $env:APPDATA
+try {
+	$env:APPDATA = $editorData
+	$exportProcess = Start-Process -FilePath $godotPath -ArgumentList $argumentLine -WorkingDirectory $exportProject -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+} finally {
+	$env:APPDATA = $previousAppData
+}
 $exportExitCode = $exportProcess.ExitCode
 $engineOutput = @()
 if (Test-Path -LiteralPath $stdoutFile) { $engineOutput += Get-Content -LiteralPath $stdoutFile }

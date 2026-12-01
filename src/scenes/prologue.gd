@@ -40,6 +40,7 @@ const OBSERVATORY_SIGHTS := {
 }
 const OBSERVATORY_SOLUTION := {"west": 3, "center": 0, "east": 1}
 const BELL_SEQUENCE := ["moon", "water", "seed", "moon"]
+const GARDEN_CHIME_MARKS := ["moon", "water", "seed"]
 const QUIET_GARDEN_SEQUENCE := ["water", "seed", "moon"]
 const CAUSEWAY_STEP_PATTERN := [0, 1, 2, 3, 2, 1, 0]
 const CAUSEWAY_STONE_POSITIONS := [Vector2(320, 258), Vector2(320, 218), Vector2(320, 178), Vector2(320, 140)]
@@ -1169,18 +1170,14 @@ func _examine_target() -> void:
 		"garden_return":
 			_set_status("The arch leads back to the orchard path whenever you are ready.")
 		"garden_carving":
-			_set_status("Three small marks hang above the seed bed: rain-line, seed, crescent.")
-			RunState.set_story_flag("garden_carving_seen")
-			_record_clue_animated("quiet_garden_order")
+			_reveal_world_memory("garden_carving_seen", "quiet_garden_order", _clue_text("quiet_garden_order"))
 		"garden_bench":
-			_set_status("The stone holds the last warmth of the day. Beth settles beside you, quiet and still.")
-			RunState.set_story_flag("garden_bench_seen")
-			_record_clue_animated("quiet_garden_bench")
+			_reveal_world_memory("garden_bench_seen", "quiet_garden_bench", _clue_text("quiet_garden_bench"))
 		"garden_cup":
-			_reveal_world_memory("garden_cup_seen", "quiet_garden_cup", "A clay cup sits upside down over a seed hollow, sheltering it from the rain.")
+			_reveal_world_memory("garden_cup_seen", "quiet_garden_cup", _clue_text("quiet_garden_cup"))
 		"garden_chime_0", "garden_chime_1", "garden_chime_2":
 			var chime_index := int(target.id.trim_prefix("garden_chime_"))
-			_set_status("A small glass chime bears the %s mark." % ["rain-line", "seed", "crescent"][chime_index])
+			_set_status("A small glass chime bears the %s mark." % ["crescent", "rain-line", "seed"][chime_index])
 		"final_inscription":
 			_set_status("The same unreadable marks from the first ruin. The medallion warms in your hand.")
 		"observatory_chart":
@@ -1761,28 +1758,28 @@ func _ring_garden_chime(index: int) -> void:
 		Soundscape.play_event("resonance")
 		return
 	var progress := int(RunState.puzzle_progress.get("quiet_garden_sequence", 0))
-	var note: String = QUIET_GARDEN_SEQUENCE[index]
+	var note: String = GARDEN_CHIME_MARKS[index]
 	if progress < QUIET_GARDEN_SEQUENCE.size() and note == QUIET_GARDEN_SEQUENCE[progress]:
 		progress += 1
 		RunState.puzzle_progress["quiet_garden_sequence"] = progress
-		RunState.save_game()
-		Soundscape.play_event("resonance")
+
 		if progress == QUIET_GARDEN_SEQUENCE.size():
 			RunState.set_story_flag("quiet_garden_song_solved")
 			RunState.reset_local_hint_echo()
 			beth.react_to_discovery()
 			_record_clue_animated("quiet_garden_song")
-			Soundscape.play_event("complete")
+
 			_set_status("A low chord passes through the basin. One white flower opens beside the new seedling.")
 			_update_objective()
 		else:
-			_set_status("A clear note hangs among the leaves. Beth waits for the next one.")
+			RunState.save_game()
+			_set_status("The first furrow darkens with water." if progress == 1 else "A green shoot lifts the rim of the clay cup.")
 	else:
 		progress = 1 if note == QUIET_GARDEN_SEQUENCE[0] else 0
 		RunState.puzzle_progress["quiet_garden_sequence"] = progress
 		RunState.save_game()
-		Soundscape.play_event("soft_fade")
 		_set_status("The notes drift apart in the leaves. The garden grows quiet again.")
+	Soundscape.play_event("garden_" + note)
 	queue_redraw()
 
 func _enter_orchard() -> void:
@@ -3477,8 +3474,9 @@ func _draw_quiet_garden() -> void:
 	var chime_positions := [Vector2(342, 108), Vector2(400, 116), Vector2(448, 132)]
 	for index in range(QUIET_GARDEN_SEQUENCE.size()):
 		var pos: Vector2 = chime_positions[index]
-		var lit: bool = index < int(RunState.puzzle_progress.get("quiet_garden_sequence", 0)) or RunState.story_flags.get("quiet_garden_song_solved", false)
-		_draw_symbol(pos, QUIET_GARDEN_SEQUENCE[index], Color("#e4ead0") if lit else Color("#b6ad87"))
+		var played_at := QUIET_GARDEN_SEQUENCE.find(GARDEN_CHIME_MARKS[index])
+		var lit: bool = played_at < int(RunState.puzzle_progress.get("quiet_garden_sequence", 0)) or RunState.story_flags.get("quiet_garden_song_solved", false)
+		_draw_symbol(pos, GARDEN_CHIME_MARKS[index], Color("#e4ead0") if lit else Color("#b6ad87"))
 		if lit:
 			draw_rect(Rect2(pos.x - 5, pos.y + 7, 10, 1), Color("#a8d3c7"))
 	if RunState.story_flags.get("quiet_garden_song_solved", false):

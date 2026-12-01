@@ -1,0 +1,23 @@
+param([string]$Pack = '')
+$ErrorActionPreference = 'Stop'
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$testData = Join-Path ([IO.Path]::GetTempPath()) ('tfw-garden-test-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $testData | Out-Null
+$previousAppData = $env:APPDATA
+$previousIsolation = $env:TFW_TEST_ISOLATED
+try {
+    $env:APPDATA = $testData
+    $env:TFW_TEST_ISOLATED = '1'
+    $godot = Join-Path $projectRoot 'Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
+    $arguments = @('--headless', '--path', $projectRoot, '--fixed-fps', '60', '--script', (Join-Path $projectRoot 'tests\garden_regression.gd'), '--quit-after', '6000')
+    if ($Pack) { $arguments += @('--main-pack', (Resolve-Path -LiteralPath $Pack).Path) }
+    $ErrorActionPreference = 'Continue'
+    $output = & $godot @arguments 2>&1
+    $result = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $output | ForEach-Object { Write-Output $_ }
+    if ($result -ne 0 -or -not ($output -match 'GARDEN_REGRESSION: PASS')) { throw 'Garden regression failed.' }
+} finally {
+    $env:APPDATA = $previousAppData
+    $env:TFW_TEST_ISOLATED = $previousIsolation
+}
