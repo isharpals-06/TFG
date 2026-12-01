@@ -27,6 +27,7 @@
 - `beth_sprite.png` — original transparent character sprite for Beth, generated from a text prompt on 2026-11-06.
 - `traveler_walk.png` — original transparent alternate walking pose, generated from the traveler sprite on 2026-11-10.
 - Puzzle-state marks, interface shapes, and sound effects are drawn or synthesized by the project scripts.
+- `src/art/departure_model_art.gd` — original procedural pixel artwork for the village departure relief: wood frame, stone banks, plank bridge, four role silhouettes, lantern, oil gauge, book, lever, and reset crank. Authored in project code without external image assets or copied reference art.
 
 ## Third-party assets
 

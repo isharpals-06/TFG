@@ -5,6 +5,7 @@ const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
 const BRIDGE_MODEL := preload("res://src/core/bridge_model.gd")
+const DEPARTURE_MODEL_ART := preload("res://src/art/departure_model_art.gd")
 const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
@@ -3590,22 +3591,7 @@ func _draw_reading_mark(point: Vector2, mark: int, color: Color) -> void:
 func _draw_empty_quarter() -> void:
 	if RunState.story_flags.get("quarter_household_restored", false):
 		var code := int(RunState.puzzle_progress.get("quarter_bridge", 0))
-		draw_rect(Rect2(214,243,185,73), Color("#5b5748"))
-		draw_rect(Rect2(214,269,185,12), Color("#385b60"))
-		draw_rect(Rect2(303,267,20,16), Color("#b09b72"))
-		for person in range(4):
-			var point := Vector2(230 + person * 50, 255 if code & (1 << person) else 293)
-			draw_circle(point - Vector2(0,4), 3, Color("#d9c395"))
-			draw_rect(Rect2(point - Vector2(3,1), Vector2(6,7)), Color("#a88e64"))
-			draw_string(ThemeDB.fallback_font, Vector2(point.x - 5,307), str(BRIDGE_MODEL.COSTS[person]), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ead7ae"))
-			if bridge_party & (1 << person):
-				draw_arc(point, 8, 0, TAU, 12, Color("#d4dfbc"))
-		draw_circle(Vector2(420,252 if code & 16 else 293), 4, Color("#ead49c"))
-		draw_string(ThemeDB.fallback_font, Vector2(438,261), "Oil %d/17" % (17 - code / 32), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ead7ae"))
-		draw_rect(Rect2(489,264,22,10), Color("#a79b79"))
-		draw_rect(Rect2(311,310,9,8), Color("#9f8960"))
-		draw_line(Vector2(315,314), Vector2(319,305), Color("#d9c395"), 2)
-		draw_arc(Vector2(540,306), 7, 0, TAU, 12, Color("#b1c6ae"))
+		DEPARTURE_MODEL_ART.draw_model(self, code, bridge_party)
 	_draw_lane_steps(Vector2(65, 280))
 	if RunState.story_flags.get("reached_bell_court", false):
 		_draw_lane_steps(Vector2(533, 286))

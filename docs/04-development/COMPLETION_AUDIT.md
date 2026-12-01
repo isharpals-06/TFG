@@ -14,3 +14,5 @@ The full-game goal remains open. Current checks prove an executable route and lo
 | Windows distribution | Repeatable standalone export/checksum; copied executable launches with fresh APPDATA and no project files alongside it | Final rights, release notes, another-system launch and visible release review |
 
 Do not close the goal using automated known-answer route completion as a substitute for the content, physical exploration, or first-play requirements.
+
+The village departure model's flat placeholder board and markers have been replaced with an authored wooden relief, stone banks, plank bridge, four role silhouettes, lantern, and numbered selection plaques. Initial, partial/selected, and completed states were reviewed in room renders. The oil counter was moved inside the board after the first render exposed right-edge clipping at the lever. This closes that local presentation issue; it does not complete the full art pass.
