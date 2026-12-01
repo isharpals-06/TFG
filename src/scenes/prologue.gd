@@ -23,6 +23,7 @@ const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_
 const WORLD_SIZE := Vector2(640, 360)
 var GALLERY_POOL_EDGE := PackedVector2Array([Vector2(100,150), Vector2(150,112), Vector2(240,100), Vector2(400,100), Vector2(500,123), Vector2(548,160), Vector2(495,195), Vector2(365,217), Vector2(250,217), Vector2(150,190)])
 const PUZZLE_ORDER := ["moon", "water", "seed"]
+var REFUGE_TABLE_EDGE := PackedVector2Array([Vector2(240,215), Vector2(357,201), Vector2(393,226), Vector2(275,258)])
 const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
 const ARCHIVE_RECORDS := {"morning": Vector2(591, 151), "water": Vector2(320, 302), "evening": Vector2(58, 151)}
 const ARCHIVE_SOLUTION := {"west": 1, "center": 2, "east": 3}
@@ -32,7 +33,7 @@ const GALLERY_SOLUTION := {"west": 0, "center": 2, "east": 3}
 const HIGH_STEPS_SOLUTION := {"west": 3, "center": 0, "east": 1}
 const REFUGE_SUPPLIES := {
 	"bowl": Vector2(226, 207),
-	"blanket": Vector2(404, 144),
+	"blanket": Vector2(404, 254),
 	"stool": Vector2(490, 236)
 }
 const REFUGE_PLACE := Vector2(146, 235)
@@ -261,6 +262,11 @@ func _create_traveler() -> void:
 			if Geometry2D.is_point_in_polygon(traveler.position + offset, GALLERY_POOL_EDGE):
 				traveler.position.y = 235.0
 				break
+	if phase == "highland_refuge":
+		for offset in [Vector2.ZERO, Vector2(0, -6), Vector2(0, 6), Vector2(-6, 0), Vector2(6, 0)]:
+			if Geometry2D.is_point_in_polygon(traveler.position + offset, REFUGE_TABLE_EDGE):
+				traveler.position.y = 280.0
+				break
 	traveler.z_index = 10
 	add_child(traveler)
 	RunState.update_checkpoint(phase, traveler.global_position)
@@ -289,6 +295,10 @@ func _update_room_collision() -> void:
 		var pool := CollisionPolygon2D.new()
 		pool.polygon = GALLERY_POOL_EDGE
 		_room_obstacles.add_child(pool)
+	elif phase == "highland_refuge":
+		var table := CollisionPolygon2D.new()
+		table.polygon = REFUGE_TABLE_EDGE
+		_room_obstacles.add_child(table)
 
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
 	match checkpoint_name:
@@ -708,7 +718,7 @@ func _get_targets() -> Array[Dictionary]:
 		if not RunState.story_flags.get("refuge_map_seen", false):
 			refuge_targets.append({"id": "refuge_map", "name": "the refuge's high-path map", "position": Vector2(110, 132)})
 		if not RunState.story_flags.get("refuge_guest_book_seen", false):
-			refuge_targets.append({"id": "refuge_guest_book", "name": "the guest book on the long table", "position": Vector2(304, 205)})
+			refuge_targets.append({"id": "refuge_guest_book", "name": "the guest book on the long table", "position": Vector2(304, 270)})
 		if not RunState.story_flags.get("refuge_lantern_seen", false):
 			refuge_targets.append({"id": "refuge_lantern", "name": "the sheltered lantern", "position": Vector2(78, 190)})
 		if RunState.story_flags.get("refuge_guest_book_seen", false) and not RunState.journal_entries.has("refuge_place_set"):

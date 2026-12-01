@@ -36,4 +36,6 @@ The opening check uses the same launcher with `-TestScript tests/opening_regress
 
 ## Refuge interaction regression
 
+This check also recovers a checkpoint inside the table, walks into its edge, verifies guest-book access, follows four waypoints around the furniture using movement actions, and checks that interaction anchors stay outside its footprint.
+
 Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1 -TestScript tests/refuge_regression.gd -SuccessMarker 'REFUGE_REGRESSION: PASS'`, optionally appending the same `-Pack` argument. This reuses the isolated launcher. It prepares all three hearth objects through interaction handlers, checks Beth's arrival and return to following, verifies reduced-motion positioning and walking-away cancellation, and reloads the saved completion record.

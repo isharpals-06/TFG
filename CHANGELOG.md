@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Refuge table now blocks movement, with a reachable guest-book anchor, a floor-level blanket pickup, and recovery for older checkpoints inside the table. Movement checks cover approaching and walking around it.
+
 - Reflection gallery pool now blocks walking, mirror controls and the stair can be reached from shore, and old checkpoints in the water recover onto the floor. Direction overlays now sit on the painted mirrors.
 
 - Traveler foot collider and the first room geometry pass: the reading-room shelves and desk now block walking, with reachable floor interaction anchors and recovery for older checkpoints behind the boundary. Other rooms still require authored geometry.
