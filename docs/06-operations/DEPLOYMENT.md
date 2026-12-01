@@ -6,6 +6,16 @@ The development build is a standalone Windows x86_64 executable with embedded ga
 
 Build `5f67feb` started from an empty working directory on Windows with an isolated save folder. Its SHA-256 matched the export manifest. This was a headless startup check. An automated journey against the embedded game data also reached the cliffhanger and resumed through Continue. First-time puzzle comprehension, physical controller use and the 2–3 hour duration still need player testing.
 
+The current local package (`fb31447d9debee7ca55309500b215e68b1239b0ed443db291670c61dead01b6c`) also passed the repeatable standalone startup check below. Its heavy-hint walking journey reached the ending and Continue with 22 requests, 176 trace points, and both later puzzle variants. These checks do not establish visual quality or first-play duration.
+
+## Check the standalone package
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/test_windows_package.ps1
+```
+
+The check verifies the manifest, copies only the executable into a fresh temporary folder, starts that copied executable headlessly with isolated APPDATA, and requires a clean exit within 30 seconds. It retains logs on failure and removes its temporary files on success. It does not open a visible window, simulate playing, or prove compatibility with another Windows computer.
+
 ## Release preparation
 
 1. Finish the 2–3 hour route and final art/audio.

@@ -3,6 +3,9 @@ extends "res://tests/garden_regression.gd"
 func approach(point: Vector2) -> void:
 	room.traveler.global_position = point
 
+func audit_journey() -> void:
+	pass
+
 func steps(sequence: String) -> void:
 	for token in sequence.split(" ", false):
 		var parts := token.split("*")
@@ -73,6 +76,7 @@ func run() -> void:
 	current_scene._continue_journey()
 	await scene_changed
 	check(current_scene.scene_file_path.ends_with("ending.tscn"), "Continue must restore ending")
+	audit_journey()
 	# Let the restored ending finish its deferred focus setup before teardown.
 	await process_frame
 	await process_frame

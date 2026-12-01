@@ -6,6 +6,10 @@ No versioned release has been published.
 
 ### Added
 
+- Repeatable Windows package startup check verifies the checksum and launches a copied executable from an otherwise empty folder with isolated save data and a bounded runtime.
+
+- Full walking journey regression with heavy hint use now checks displayed/charged escalating costs, both later puzzle variants, local echo reset, and saved ending/Continue consequences.
+
 - Save recovery rejects malformed numeric progress fields before conversion, preserves healthy backups, bounds large numbers safely, and accepts legacy JSON numeric control bindings. Added isolated corruption and versions 1–3 migration checks.
 
 - Completed-puzzle hints now point to available routes or discoveries rather than removed controls. Resumed village, cistern, and observatory text reflects the new puzzle stages, and world-memory discoveries refresh objectives.

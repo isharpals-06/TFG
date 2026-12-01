@@ -119,3 +119,7 @@ Use the isolated launcher with `-TestScript tests/guidance_regression.gd -Succes
 ## Save recovery regression
 
 Use the isolated launcher with `-TestScript tests/save_recovery_regression.gd -SuccessMarker 'SAVE_RECOVERY_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks malformed top-level numeric fields, unsupported/fractional versions, interrupted JSON, healthy-backup preservation after recovery, large finite number bounds, nested orientation bounds, versions 1–3, legacy bindings, and clean failure when both saves are unsupported. Fixtures use a temporary APPDATA directory and never touch player saves.
+
+## Heavy-hint walking journey regression
+
+Use the isolated launcher with `-TestScript tests/hinted_journey_regression.gd -SuccessMarker 'HINTED_ROUTE_AUDIT: PASS' -MaxFrames 60000`, optionally adding the Windows `-Pack` argument. It walks the required route, requests two level-three hints through the real panel in each available main room, checks displayed versus charged escalation, solves the five-note Bell Court and altered High Steps, reaches the ending, and restores Continue. It verifies persistent hint trace and variant flags plus cleared local echo. Source validation used 22 requests and 176 trace points. This establishes completable variants, not player-perceived balance.

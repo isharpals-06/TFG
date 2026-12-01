@@ -8,9 +8,9 @@ The full-game goal remains open. Current checks prove an executable route and lo
 | Approximately 2–3 hours | Existing known-answer traversal baseline is only minutes | Substantial authored exploration and distinct puzzle development, then timed first-player review |
 | Physical exploration | All twelve main rooms traversed using movement actions in the Windows route check; optional-room movement has separate checks | Review obstacle/art alignment across rooms, camera turns, saved positions, and physical input on the complete route |
 | Consistent pixel-art presentation | Generated backgrounds cover current locations | Review every room at actual viewport size, align gameplay overlays to art, and complete character/foreground production |
-| Beth and hints | Three levels, rising echo cost, local reset, later variants, companion reactions | End-to-end variant balance and physical controller review |
+| Beth and hints | Heavy-hint walking route reaches ending/Continue with both later variants; displayed costs, persistent trace, and local reset checked | End-to-end variant balance and physical controller review |
 | Local saves | Full ending save and several partial puzzle saves tested in isolation | Repeat recovery/migration review against current build and transition interruption cases |
 | Accessible controls and text | Remapping, controller labels, reduced motion, larger text exist | Full keyboard/controller navigation and clipping review across every panel |
-| Windows distribution | Repeatable standalone export and checksum | Final rights, release notes, clean-system launch and release review |
+| Windows distribution | Repeatable standalone export/checksum; copied executable launches with fresh APPDATA and no project files alongside it | Final rights, release notes, another-system launch and visible release review |
 
 Do not close the goal using automated known-answer route completion as a substitute for the content, physical exploration, or first-play requirements.
