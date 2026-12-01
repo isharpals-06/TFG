@@ -1,4 +1,4 @@
-param([string]$Pack = '', [string]$TestScript = 'tests\garden_regression.gd', [string]$SuccessMarker = 'GARDEN_REGRESSION: PASS')
+param([string]$Pack = '', [string]$TestScript = 'tests\garden_regression.gd', [string]$SuccessMarker = 'GARDEN_REGRESSION: PASS', [int]$MaxFrames = 6000)
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $testData = Join-Path ([IO.Path]::GetTempPath()) ('tfw-garden-test-' + [guid]::NewGuid().ToString('N'))
@@ -9,7 +9,7 @@ try {
     $env:APPDATA = $testData
     $env:TFW_TEST_ISOLATED = '1'
     $godot = Join-Path $projectRoot 'Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
-    $arguments = @('--headless', '--path', $projectRoot, '--fixed-fps', '60', '--script', (Join-Path $projectRoot $TestScript), '--quit-after', '6000')
+    $arguments = @('--headless', '--path', $projectRoot, '--fixed-fps', '60', '--script', (Join-Path $projectRoot $TestScript), '--quit-after', [string]$MaxFrames)
     if ($Pack) { $arguments += @('--main-pack', (Resolve-Path -LiteralPath $Pack).Path) }
     $ErrorActionPreference = 'Continue'
     $output = & $godot @arguments 2>&1

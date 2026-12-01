@@ -99,3 +99,7 @@ Use the isolated launcher with `-TestScript tests/panels_regression.gd -SuccessM
 ## Panel layout regression
 
 Use the isolated launcher with `-TestScript tests/layout_regression.gd -SuccessMarker 'LAYOUT_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks viewport bounds and button text/containment for full inventories, swap mode, all keepsake descriptions, journal, hints, and pause in both text sizes. A source rendered review of the large-text four-item swap panel showed its close button fully visible. This does not substitute for a complete art/readability review.
+
+## Walking full-journey regression
+
+Run the isolated launcher with `-TestScript tests/walking_journey_regression.gd -SuccessMarker 'JOURNEY_REGRESSION: PASS' -MaxFrames 60000`, optionally adding the Windows `-Pack` argument. It uses a conservative navigation grid derived from room obstacle outlines, walks via movement actions to every required interaction, verifies the nearest target, and inherits the required puzzle/ending/Continue checks. The navigation grid exists only in the test; players retain direct movement. This check uses known puzzle answers and does not establish natural discovery, camera-turn usability, physical controller behavior, or first-play duration.

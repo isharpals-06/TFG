@@ -1,5 +1,8 @@
 extends "res://tests/garden_regression.gd"
 
+func approach(point: Vector2) -> void:
+	room.traveler.global_position = point
+
 func steps(sequence: String) -> void:
 	for token in sequence.split(" ", false):
 		var parts := token.split("*")
@@ -21,7 +24,7 @@ func run() -> void:
 	room = current_scene
 	for target in room._get_targets():
 		if target.id == "medallion":
-			room.traveler.global_position = target.position
+			await approach(target.position)
 			room._pick_up_target()
 	await steps("arch ?beth ?inscription ?mosaic resonator_moon resonator_water resonator_seed gate")
 	check(room.phase == "orchard", "Opening must reach orchard")
@@ -49,7 +52,7 @@ func run() -> void:
 	state.select_item("medallion")
 	for target in room._get_targets():
 		if target.id == "final_inscription":
-			room.traveler.global_position = target.position
+			await approach(target.position)
 			room._activate_target()
 	await scene_changed
 	check(current_scene.scene_file_path.ends_with("ending.tscn"), "Journey must reach ending scene")

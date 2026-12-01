@@ -43,3 +43,7 @@ The Archive map asks players to deliver spring water during a flood. They can in
 The lower cistern now includes a second optional challenge after its ledger: a three-, five-, and eight-measure vessel puzzle. Players pour between vessels to divide eight measures equally; a refill spout supports experimentation and the third hint responds to the current distribution. It rewards a record of two households sharing the last water. Added playtime remains unmeasured.
 
 The observatory now requires the keeper's five-lantern signal after astrolabe alignment. Players observe the ring linkage and target constellation, then toggle shutters to match it. Wrong configurations are reversible, all 32 states can reach the target, and the third hint responds to the current pattern. The inscription remains the sole clear reveal of the traveler's connection to the past. Added first-play time remains unmeasured.
+
+## Current walking baseline
+
+The Windows embedded-resource walking regression traversed all twelve main areas, used every required interaction, reached the ending, and restored Continue. The journey clock read 224.6 seconds before the inscription reveal. This uses generated walking routes and known solutions, so it measures traversal/execution only. The previous 194.5-second figure above is historical. Neither result establishes first-play duration; the 2–3 hour content target remains unverified.

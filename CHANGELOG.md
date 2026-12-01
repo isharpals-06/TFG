@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Full-journey traversal regression now routes around authored obstacles using movement actions, checks the reached interaction before acting, and completes the ending/Continue flow. The earlier direct-position route check remains available.
+
 - Large-text full-inventory swap panel now opens high enough to keep its close button on screen. Added viewport/button-fit checks across keepsake descriptions and journey panels, plus a rendered layout review.
 
 - Explicit controller menu navigation, South/A accept, and East/B cancel bindings. Journal, inventory, hints, and pause support consistent cancellation and updated close labels. Added synthetic keyboard/controller panel and title-Continue checks in both text sizes.
