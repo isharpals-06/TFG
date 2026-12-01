@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- High Steps vane pedestals and observatory facade now block movement, with trail-level interaction anchors and map placement. Regression covers both normal and hint-altered vane solutions and walking to the observatory door.
+
 - Crossing altar/trees and ruin clue walls/resonators now block walking. Opening interactions use ground anchors, with old-checkpoint recovery and movement coverage through the medallion approach and arch.
 
 - Waterworks basin now blocks walking while both side routes and the rear wheel path remain traversable. Bowl record sits on dry paving; old basin checkpoints recover outside the water.

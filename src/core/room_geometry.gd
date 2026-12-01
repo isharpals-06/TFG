@@ -3,6 +3,12 @@ extends RefCounted
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"high_steps": {"safe_y": 280.0, "outlines": [
+		[Vector2(98,174), Vector2(130,174), Vector2(132,218), Vector2(98,218)],
+		[Vector2(250,165), Vector2(280,165), Vector2(282,208), Vector2(250,208)],
+		[Vector2(402,150), Vector2(435,150), Vector2(437,190), Vector2(402,190)],
+		[Vector2(500,0), Vector2(640,0), Vector2(640,141), Vector2(500,141)]
+	]},
 	"crossing": {"safe_y": 300.0, "outlines": [
 		[Vector2(255,166), Vector2(322,166), Vector2(334,192), Vector2(260,200)],
 		[Vector2(22,140), Vector2(85,140), Vector2(110,185), Vector2(55,198), Vector2(22,185)],

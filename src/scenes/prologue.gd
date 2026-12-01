@@ -679,13 +679,13 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "high_steps":
 		var steps_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("high_steps_map_seen", false) or not RunState.story_flags.get("high_steps_aligned", false):
-			steps_targets.append({"id": "high_steps_map", "name": "the wind-worn map", "position": Vector2(310, 111)})
+			steps_targets.append({"id": "high_steps_map", "name": "the wind-worn map", "position": Vector2(310, 247)})
 		if not RunState.story_flags.get("high_steps_aligned", false):
-			steps_targets.append({"id": "steps_vane_west", "name": "the western wind vane", "position": Vector2(118, 175)})
-			steps_targets.append({"id": "steps_vane_center", "name": "the middle wind vane", "position": Vector2(268, 146)})
-			steps_targets.append({"id": "steps_vane_east", "name": "the eastern wind vane", "position": Vector2(423, 126)})
+			steps_targets.append({"id": "steps_vane_west", "name": "the western wind vane", "position": Vector2(118, 238)})
+			steps_targets.append({"id": "steps_vane_center", "name": "the middle wind vane", "position": Vector2(268, 228)})
+			steps_targets.append({"id": "steps_vane_east", "name": "the eastern wind vane", "position": Vector2(423, 210)})
 		else:
-			steps_targets.append({"id": "steps_door", "name": "the observatory door", "position": Vector2(560, 110)})
+			steps_targets.append({"id": "steps_door", "name": "the observatory door", "position": Vector2(560, 184)})
 		if not RunState.story_flags.get("high_steps_lantern_seen", false):
 			steps_targets.append({"id": "high_steps_lantern", "name": "the last trail lantern", "position": Vector2(205, 262)})
 		if not RunState.story_flags.get("high_steps_cairn_seen", false):
@@ -3552,6 +3552,7 @@ func _draw_high_steps() -> void:
 	for cairn_stone in [Vector2(480, 255), Vector2(484, 251), Vector2(488, 254)]:
 		draw_rect(Rect2(cairn_stone, Vector2(9, 3)), Color("#8c8d7d"))
 	draw_rect(Rect2(483, 247, 7, 3), Color("#b3ad91"))
+	draw_set_transform(Vector2(0, 136))
 	draw_rect(Rect2(294, 96, 32, 18), Color("#606d63"))
 	draw_rect(Rect2(298, 99, 24, 12), Color("#3d4a47"))
 	draw_polyline(PackedVector2Array([Vector2(299, 106), Vector2(302, 102), Vector2(305, 106)]), Color("#c2c09c"))
@@ -3562,6 +3563,7 @@ func _draw_high_steps() -> void:
 		draw_rect(Rect2(307, 104, 7, 3), Color("#c693bd"))
 	draw_rect(Rect2(317, 105, 2, 4), Color("#b0bd99"))
 	draw_circle(Vector2(318, 103), 2, Color("#eadbb1"))
+	draw_set_transform(Vector2.ZERO)
 	var vane_positions := [Vector2(118, 137), Vector2(268, 119), Vector2(423, 109)]
 	for index in range(vane_positions.size()):
 		var name: String = ["west", "center", "east"][index]

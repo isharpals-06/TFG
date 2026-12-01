@@ -71,3 +71,7 @@ Use the isolated launcher with `-TestScript tests/waterworks_regression.gd -Succ
 ## Opening obstacle coverage
 
 The opening regression also starts from an older checkpoint inside the altar, tests altar and resonator collision with movement input, walks to collect the medallion and approach the arch, and checks initial interaction anchors against obstacle outlines. It continues through the first puzzle to the orchard. Other opening interactions still use direct positioning in this automated check.
+
+## High Steps geometry and variant regression
+
+Use the isolated launcher with `-TestScript tests/steps_regression.gd -SuccessMarker 'STEPS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It enters with zero and twelve prior hint uses, verifies variant selection, recovers a pedestal checkpoint, tests collision and floor anchors, reads the bearings, reloads partial alignment, solves both variants, walks to the observatory door, and enters.
