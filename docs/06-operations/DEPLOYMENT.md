@@ -6,7 +6,9 @@ The development build is a standalone Windows x86_64 executable with embedded ga
 
 Build `5f67feb` started from an empty working directory on Windows with an isolated save folder. Its SHA-256 matched the export manifest. This was a headless startup check. An automated journey against the embedded game data also reached the cliffhanger and resumed through Continue. First-time puzzle comprehension, physical controller use and the 2–3 hour duration still need player testing.
 
-The current local package (`fb31447d9debee7ca55309500b215e68b1239b0ed443db291670c61dead01b6c`) also passed the repeatable standalone startup check below. Its heavy-hint walking journey reached the ending and Continue with 22 requests, 176 trace points, and both later puzzle variants. These checks do not establish visual quality or first-play duration.
+The package before the HUD contrast pass (`fb31447d9debee7ca55309500b215e68b1239b0ed443db291670c61dead01b6c`) passed the repeatable standalone startup check below. Its heavy-hint walking journey reached the ending and Continue with 22 requests, 176 trace points, and both later puzzle variants. These checks do not establish visual quality or first-play duration.
+
+The HUD/cistern visual pass was exported as `b6b1664b711980ef9009b0bd1b430b04ae57039c04238e6e6392f68986cc0262` and passed the standalone startup check. Gameplay rules and puzzle solutions were unchanged by that pass.
 
 ## Check the standalone package
 

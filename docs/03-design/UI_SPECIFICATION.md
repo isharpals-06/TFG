@@ -8,6 +8,7 @@ The game uses a 320×180 logical viewport with integer viewport scaling. Keep in
 
 - Title: Begin/Continue, traveler palette choice, Controls, Settings, Quit.
 - Play HUD: current objective, journal/hints prompts, selected-keepsake status, interaction icon and action prompt, short status line, keyboard reminder.
+- Dark translucent plates support the header, nearby action prompt, status, and footer over bright or dark scenery. Empty nearby prompts hide their plate. The footer uses a six-pixel base font (eight with larger text); long remapped reminders trim at the edge. Objectives use concise wording and stay within their allocated width beside Notes/Hints.
 - Journal: scrollable clue list with place headings, open with the current Journal binding; newest discoveries appear first and stay grouped by their source area. Entries are observations, not automatic puzzle solutions.
 - Beth hints: H opens three choices, from gentle nudge to near-answer. 1/2/3 are available while open.
 - Keepsakes: the current Keepsakes binding opens four slots with descriptions, selection, dropping, and item exchange when full. The current Use binding uses the selected item on authored targets.
@@ -22,4 +23,4 @@ Use a restrained blue-green night palette, muted stone and brass, pale blue-whit
 
 ## Current limitations
 
-UI is hand-built in scripts and has not been reviewed at window sizes or with a controller. Larger text is available, but a full scaling and focus review and a cohesive production UI theme remain.
+UI is built in scripts. Rendered 320×180 room captures have been reviewed at the central approach in all sixteen locations, including larger text. This pass corrected bright-ground HUD contrast and a larger-text refuge objective overlap. It does not cover every camera position, puzzle state, custom binding, or display scale. Separate panel checks cover viewport fit and synthetic controller focus/cancellation; physical controller and full display-scale review remain.

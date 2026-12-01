@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Room HUD now uses dark backing for readable objectives, action prompts, and controls over bright scenery. Increased footer text, shortened long objectives, contained objective overflow, corrected the causeway's stone-count wording, and textured the cistern maintenance walks.
+
 - Repeatable Windows package startup check verifies the checksum and launches a copied executable from an otherwise empty folder with isolated save data and a bounded runtime.
 
 - Full walking journey regression with heavy hint use now checks displayed/charged escalating costs, both later puzzle variants, local echo reset, and saved ending/Continue consequences.

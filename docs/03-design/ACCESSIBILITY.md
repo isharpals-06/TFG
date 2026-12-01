@@ -11,6 +11,7 @@
 - Camera snap option.
 - Context prompts, short text feedback, and puzzle symbols/shapes so essential cues are not audio-only.
 - A compact journey control strip keeps primary actions legible at the bottom edge; nearby prompts show the current remapped interaction in detail.
+- Header, prompt, and footer backing keeps text readable over bright paving and grass. The six-pixel footer grows to eight pixels with larger text. Central approach screenshots in all sixteen locations were reviewed at 320×180 in both text sizes; broader camera/state/display-scale review remains.
 - No combat, timers, or resource cost for incorrect puzzle attempts.
 
 ## Still required

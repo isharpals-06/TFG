@@ -179,6 +179,8 @@ func _process(delta: float) -> void:
 		camera.zoom = camera.zoom.lerp(Vector2.ONE * camera_zoom, 1.0 - exp(-delta * 5.0))
 		_frame_traveler(delta)
 	_update_prompt()
+	if is_instance_valid(prompt_label):
+		prompt_label.get_parent().visible = not prompt_label.text.is_empty()
 
 func _unhandled_input(_event: InputEvent) -> void:
 	if transitioning:
@@ -388,7 +390,17 @@ func _create_hud() -> void:
 	var frame := Control.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(frame)
+	# Keep reminders legible over both pale paving and dark water.
+	for bounds in [Rect2(5, 3, 310, 32), Rect2(5, 166, 310, 13)]:
+		var plate := ColorRect.new()
+		plate.position = bounds.position
+		plate.size = bounds.size
+		plate.color = Color("#111b20", 0.90)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(plate)
 	objective_label = _new_label("", 8, Color("#e5e1cf"), Vector2(8, 5), Vector2(214, 16))
+	objective_label.clip_text = true
+	objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	frame.add_child(objective_label)
 	journal_hint_label = _new_label("", 6, Color("#b7c4bc"), Vector2(224, 7), Vector2(88, 12))
 	journal_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -404,9 +416,18 @@ func _create_hud() -> void:
 	messages.offset_bottom = -16
 	messages.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	messages.add_theme_constant_override("separation", 2)
-	prompt_label = _new_label("", 7, Color("#d5e8dd"), Vector2.ZERO, Vector2.ZERO)
+	var prompt_back := PanelContainer.new()
+	var prompt_backing := StyleBoxFlat.new()
+	prompt_backing.bg_color = Color("#111b20", 0.90)
+	prompt_backing.content_margin_left = 5
+	prompt_backing.content_margin_right = 5
+	prompt_backing.content_margin_top = 2
+	prompt_backing.content_margin_bottom = 2
+	prompt_back.add_theme_stylebox_override("panel", prompt_backing)
+	messages.add_child(prompt_back)
+	prompt_label = _new_label("", 7, Color("#e3efdf"), Vector2.ZERO, Vector2.ZERO)
 	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	messages.add_child(prompt_label)
+	prompt_back.add_child(prompt_label)
 	var status_back := PanelContainer.new()
 	var backing := StyleBoxFlat.new()
 	backing.bg_color = Color("#111b20", 0.88)
@@ -429,7 +450,8 @@ func _create_hud() -> void:
 	icon_center.size = Vector2(3, 3)
 	icon_center.color = Color("#52685e")
 	target_icon.add_child(icon_center)
-	controls_label = _new_label("", 5, Color("#9ca9a4"), Vector2(8, 168), Vector2(304, 9))
+	controls_label = _new_label("", 6, Color("#c3cec4"), Vector2(8, 167), Vector2(304, 12))
+	controls_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	frame.add_child(controls_label)
 	_update_action_prompts()
 	transition_cover = ColorRect.new()
@@ -3079,21 +3101,21 @@ func _update_objective() -> void:
 			else:
 				objective_label.text = "Pass through the opened gate"
 		"orchard":
-			objective_label.text = "Bring water back to the orchard" if not RunState.story_flags.get("orchard_water_restored", false) else "Follow the channel into the old waterworks"
+			objective_label.text = "Bring water back to the orchard" if not RunState.story_flags.get("orchard_water_restored", false) else "Follow the channel to the waterworks"
 		"waterworks":
 			if not RunState.story_flags.get("waterworks_map_seen", false):
 				objective_label.text = "Study the channel map"
 			elif not RunState.story_flags.get("waterworks_solved", false):
 				objective_label.text = "Restore the keeper's water round"
 			else:
-				objective_label.text = "Enter the empty quarter" if RunState.story_flags.get("waterworks_board_solved", false) else "Route water through the maintenance board"
+				objective_label.text = "Enter the empty quarter" if RunState.story_flags.get("waterworks_board_solved", false) else "Connect the maintenance channels"
 		"cistern_vault":
 			if not RunState.story_flags.get("cistern_mural_seen", false):
 				objective_label.text = "Study the lower cistern's water clock"
 			elif not RunState.story_flags.get("cistern_solved", false):
 				objective_label.text = "Balance the three channels"
 			elif not RunState.story_flags.get("cistern_record_seen", false):
-				objective_label.text = "Read the water keeper's ledger or return"
+				objective_label.text = "Read the ledger or return"
 			elif not RunState.story_flags.get("cistern_measure_solved", false):
 				objective_label.text = "Try the measuring lesson or return"
 			else:
@@ -3102,18 +3124,18 @@ func _update_objective() -> void:
 			if not RunState.story_flags.get("causeway_marks_seen", false):
 				objective_label.text = "Study the shoreline marks"
 			elif not RunState.story_flags.get("causeway_solved", false):
-				objective_label.text = "Follow the five-stone rhythm"
+				objective_label.text = "Follow the stepping-stone rhythm"
 			else:
 				objective_label.text = "Follow the covered channel or return"
 		"empty_quarter":
 			if not RunState.story_flags.get("quarter_mural_seen", false):
 				objective_label.text = "Read the well carving"
 			elif not RunState.story_flags.get("quarter_household_restored", false):
-				objective_label.text = "Return each household object to its doorway"
+				objective_label.text = "Restore the four households"
 			elif not RunState.story_flags.get("quarter_bridge_solved", false):
-				objective_label.text = "Reconstruct the keeper's bridge crossing"
+				objective_label.text = "Reconstruct the bridge crossing"
 			elif RunState.story_flags.get("archive_puzzle_solved", false):
-				objective_label.text = "Follow the well's reflection into the archive"
+				objective_label.text = "Follow the well's reflection"
 			else:
 				objective_label.text = "Descend into the archive"
 		"reading_room":
@@ -3133,26 +3155,26 @@ func _update_objective() -> void:
 			elif not RunState.story_flags.get("map_route_solved", false):
 				objective_label.text = "Find a dry crossing for the water cart"
 			elif not RunState.story_flags.get("map_chamber_record_seen", false):
-				objective_label.text = "Read the route ledger or enter the open arch"
+				objective_label.text = "Read the ledger or enter the arch"
 			else:
 				objective_label.text = "Enter the reflection gallery"
 		"gallery":
 			objective_label.text = "Read the pool mural" if not RunState.story_flags.get("gallery_mural_seen", false) else ("Align the reflected stones" if not RunState.story_flags.get("gallery_lights_solved", false) else "Follow the stair below")
 		"bell_court":
-			objective_label.text = "Listen to the bell garden" if not RunState.story_flags.get("bell_mural_seen", false) else (("Return the five-note echo" if RunState.story_flags.get("bell_echo_variant", false) else "Return the four-note pattern") if not RunState.story_flags.get("bell_court_solved", false) else "Follow the path beyond the bell garden")
+			objective_label.text = "Listen to the bell garden" if not RunState.story_flags.get("bell_mural_seen", false) else (("Return the five-note echo" if RunState.story_flags.get("bell_echo_variant", false) else "Return the four-note pattern") if not RunState.story_flags.get("bell_court_solved", false) else "Follow the path beyond the bells")
 		"highland_refuge":
-			objective_label.text = "Explore the refuge or continue to the highland steps"
+			objective_label.text = "Explore or follow the high path"
 		"high_steps":
 			objective_label.text = "Study the wind-worn map" if not RunState.story_flags.get("high_steps_map_seen", false) else ("Align the three wind vanes" if not RunState.story_flags.get("high_steps_aligned", false) else "Enter the upper door")
 		"quiet_garden":
-			objective_label.text = "Listen for the garden's three notes" if not RunState.story_flags.get("quiet_garden_song_solved", false) else "Return to the orchard when you are ready"
+			objective_label.text = "Listen for the garden's three notes" if not RunState.story_flags.get("quiet_garden_song_solved", false) else "Return to the orchard when ready"
 		"observatory":
 			if not RunState.story_flags.get("observatory_chart_seen", false):
 				objective_label.text = "Study the keeper's star chart"
 			elif not RunState.story_flags.get("observatory_orrery_solved", false):
 				objective_label.text = "Set the astrolabe to the chart"
 			elif not RunState.story_flags.get("ending_revealed", false):
-				objective_label.text = "Restore the keeper's five signal lanterns" if not RunState.story_flags.get("observatory_signals_solved", false) else "Approach the old inscription"
+				objective_label.text = "Restore the five signal lanterns" if not RunState.story_flags.get("observatory_signals_solved", false) else "Approach the old inscription"
 			else:
 				objective_label.text = "The world remembers"
 
@@ -3436,10 +3458,18 @@ func _draw_cistern_vault() -> void:
 				draw_rect(Rect2(point - Vector2(12, 27), Vector2(24, 32)), Color("#e9dfbe"), false)
 	# Narrow maintenance walks make the wall valves physically reachable.
 	for walk_x in [188, 320, 452]:
+		draw_rect(Rect2(walk_x - 13, 189, 26, 72), Color("#253f3c"))
 		for step in range(10):
 			var point := Vector2(walk_x - 11, 188 + step * 7)
-			draw_rect(Rect2(point, Vector2(22, 7)), Color("#68756b"))
-			draw_line(point, point + Vector2(21, 0), Color("#a4a48b"))
+			var stone := Color("#737b69") if step % 2 == 0 else Color("#667260")
+			draw_rect(Rect2(point, Vector2(22, 7)), stone)
+			draw_line(point + Vector2(1, 1), point + Vector2(20, 1), Color("#9a9c7f"))
+			draw_line(point + Vector2(0, 6), point + Vector2(21, 6), Color("#3c5348"))
+			var joint := 7 if step % 2 == 0 else 15
+			draw_line(point + Vector2(joint, 2), point + Vector2(joint, 5), Color("#455b4e"))
+			draw_rect(Rect2(point + Vector2(3 + step % 3 * 5, 3), Vector2(2, 1)), Color("#849079"))
+		draw_line(Vector2(walk_x - 12, 188), Vector2(walk_x - 12, 257), Color("#8b9275"))
+		draw_line(Vector2(walk_x + 11, 188), Vector2(walk_x + 11, 257), Color("#3b5247"))
 	var progress := clampi(int(RunState.puzzle_progress.get("cistern_sequence", 0)), 0, CISTERN_VALVE_SEQUENCE.size())
 	if not bool(RunState.settings.get("reduced_motion", false)):
 		for ripple_index in range(5):
