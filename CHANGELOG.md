@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Bell Court rear wall and bench now block walking, with bell ropes, carving, bench, and onward door reachable from the paving. Added regression coverage for both normal and hint-altered bell sequences.
+
 - Lower cistern now has solid water boundaries and three visible maintenance walkways to its valves. Old water/machinery checkpoints recover onto the floor, and the clock can be read from its landing.
 
 - Map chamber rear wall and side pools now block walking. Route controls are floor markers on open paving beneath the mural, with safe recovery for old wall/pool checkpoints.

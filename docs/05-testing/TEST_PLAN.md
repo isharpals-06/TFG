@@ -59,3 +59,7 @@ Use the isolated launcher with `-TestScript tests/map_regression.gd -SuccessMark
 ## Lower cistern traversal regression
 
 Use the isolated launcher with `-TestScript tests/cistern_regression.gd -SuccessMarker 'CISTERN_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks old water-checkpoint recovery, blocked movement between walkways, traversal and return on all three walks, wrong valve recovery, partial-save reload, solving, the ledger, return to waterworks, and onward passage to the village.
+
+## Bell Court geometry and variant regression
+
+Use the isolated launcher with `-TestScript tests/bells_regression.gd -SuccessMarker 'BELLS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It enters Bell Court with zero and eight prior hint uses, verifies variant selection, recovers a wall checkpoint, drives movement into the rear wall, checks floor anchors, reads clues, tests wrong input and partial-save reload, solves both sequences, and takes the refuge door.

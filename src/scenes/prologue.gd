@@ -663,16 +663,16 @@ func _get_targets() -> Array[Dictionary]:
 		var bell_targets: Array[Dictionary] = []
 		bell_targets.append({"id": "bell_village_lane", "name": "the steps to the village well", "position": Vector2(59, 293)})
 		if not RunState.story_flags.get("bell_mural_seen", false) or not RunState.story_flags.get("bell_court_solved", false):
-			bell_targets.append({"id": "bell_mural", "name": "the bell-garden carving", "position": Vector2(320, 157)})
+			bell_targets.append({"id": "bell_mural", "name": "the bell-garden carving", "position": Vector2(320, 228)})
 		if not RunState.story_flags.get("bell_bench_seen", false):
-			bell_targets.append({"id": "bell_bench", "name": "the little stone bench", "position": Vector2(88, 270)})
+			bell_targets.append({"id": "bell_bench", "name": "the little stone bench", "position": Vector2(120, 285)})
 		if not RunState.story_flags.get("bell_court_solved", false):
-			bell_targets.append({"id": "court_bell_0", "name": "the first hanging bell", "position": Vector2(148, 166)})
-			bell_targets.append({"id": "court_bell_1", "name": "the second hanging bell", "position": Vector2(267, 166)})
-			bell_targets.append({"id": "court_bell_2", "name": "the third hanging bell", "position": Vector2(395, 166)})
-			bell_targets.append({"id": "court_bell_3", "name": "the last hanging bell", "position": Vector2(520, 166)})
+			bell_targets.append({"id": "court_bell_0", "name": "the first hanging bell", "position": Vector2(148, 213)})
+			bell_targets.append({"id": "court_bell_1", "name": "the second hanging bell", "position": Vector2(267, 213)})
+			bell_targets.append({"id": "court_bell_2", "name": "the third hanging bell", "position": Vector2(395, 213)})
+			bell_targets.append({"id": "court_bell_3", "name": "the last hanging bell", "position": Vector2(520, 213)})
 		else:
-			bell_targets.append({"id": "bell_door", "name": "the path beyond the bell garden", "position": Vector2(582, 173)})
+			bell_targets.append({"id": "bell_door", "name": "the path beyond the bell garden", "position": Vector2(582, 222)})
 		if not RunState.story_flags.get("bell_keeper_names_seen", false):
 			bell_targets.append({"id": "bell_keeper_names", "name": "the bell keeper's list", "position": Vector2(548, 264)})
 		return bell_targets
