@@ -3,6 +3,13 @@ extends RefCounted
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"cistern_vault": {"safe_y": 282.0, "outlines": [
+		[Vector2(110,40), Vector2(530,40), Vector2(530,148), Vector2(110,148)],
+		[Vector2(110,192), Vector2(176,192), Vector2(176,252), Vector2(110,252)],
+		[Vector2(200,192), Vector2(308,192), Vector2(308,252), Vector2(200,252)],
+		[Vector2(332,192), Vector2(440,192), Vector2(440,252), Vector2(332,252)],
+		[Vector2(464,192), Vector2(530,192), Vector2(530,252), Vector2(464,252)]
+	]},
 	"map_chamber": {"safe_y": 285.0, "outlines": [
 		[Vector2(0,0), Vector2(640,0), Vector2(640,244), Vector2(0,244)],
 		[Vector2(60,244), Vector2(245,244), Vector2(238,270), Vector2(60,270)],

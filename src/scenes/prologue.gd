@@ -543,7 +543,7 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "cistern_vault":
 		var cistern_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("cistern_mural_seen", false) or not RunState.story_flags.get("cistern_solved", false) or (RunState.inventory.has("river_glass") and not RunState.journal_entries.has("cistern_glass_memory")):
-			cistern_targets.append({"id": "cistern_mural", "name": "the old water clock", "position": Vector2(320, 88)})
+			cistern_targets.append({"id": "cistern_mural", "name": "the old water clock", "position": Vector2(320, 155)})
 		if not RunState.story_flags.get("cistern_solved", false):
 			for valve_name in ["west", "center", "east"]:
 				cistern_targets.append({"id": "cistern_valve_%s" % valve_name, "name": "the %s cistern valve" % valve_name, "position": CISTERN_VALVE_POSITIONS[valve_name]})
@@ -3187,6 +3187,12 @@ func _draw_waterworks() -> void:
 				draw_line(ripple_start, ripple_start + Vector2(8, 0), Color("#b8d8ca", 0.58), 1.0)
 
 func _draw_cistern_vault() -> void:
+	# Narrow maintenance walks make the wall valves physically reachable.
+	for walk_x in [188, 320, 452]:
+		for step in range(10):
+			var point := Vector2(walk_x - 11, 188 + step * 7)
+			draw_rect(Rect2(point, Vector2(22, 7)), Color("#68756b"))
+			draw_line(point, point + Vector2(21, 0), Color("#a4a48b"))
 	var progress := clampi(int(RunState.puzzle_progress.get("cistern_sequence", 0)), 0, CISTERN_VALVE_SEQUENCE.size())
 	if not bool(RunState.settings.get("reduced_motion", false)):
 		for ripple_index in range(5):

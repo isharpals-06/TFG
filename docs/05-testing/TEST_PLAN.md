@@ -55,3 +55,7 @@ Run `powershell -ExecutionPolicy Bypass -File scripts/test_garden.ps1 -TestScrip
 ## Map chamber geometry regression
 
 Use the isolated launcher with `-TestScript tests/map_regression.gd -SuccessMarker 'MAP_REGRESSION: PASS'`, optionally adding the usual Windows `-Pack` argument. It checks old-checkpoint recovery, movement into a side pool, reachable floor anchors, wrong crossing choices, partial-save recovery, solving, the ledger reward, Archive return and re-entry, and the gallery exit.
+
+## Lower cistern traversal regression
+
+Use the isolated launcher with `-TestScript tests/cistern_regression.gd -SuccessMarker 'CISTERN_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks old water-checkpoint recovery, blocked movement between walkways, traversal and return on all three walks, wrong valve recovery, partial-save reload, solving, the ledger, return to waterworks, and onward passage to the village.
