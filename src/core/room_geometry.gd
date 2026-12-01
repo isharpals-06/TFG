@@ -3,6 +3,12 @@ extends RefCounted
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"empty_quarter": {"safe_y": 240.0, "outlines": [[Vector2(280,165), Vector2(320,155), Vector2(362,170), Vector2(366,200), Vector2(344,215), Vector2(300,215), Vector2(277,198)]]},
+	"quiet_garden": {"safe_y": 245.0, "outlines": [
+		[Vector2(157,169), Vector2(180,155), Vector2(229,155), Vector2(251,172), Vector2(246,200), Vector2(174,209), Vector2(156,193)],
+		[Vector2(255,151), Vector2(285,137), Vector2(363,137), Vector2(395,155), Vector2(394,189), Vector2(363,209), Vector2(285,209), Vector2(255,190)],
+		[Vector2(484,158), Vector2(590,173), Vector2(590,221), Vector2(484,203)]
+	]},
 	"reading_room": {"safe_y": 206.0, "outlines": [[Vector2(0,0), Vector2(640,0), Vector2(640,198), Vector2(0,198)]]},
 	"gallery": {"safe_y": 235.0, "outlines": [[Vector2(100,150), Vector2(150,112), Vector2(240,100), Vector2(400,100), Vector2(500,123), Vector2(548,160), Vector2(495,195), Vector2(365,217), Vector2(250,217), Vector2(150,190)]]},
 	"highland_refuge": {"safe_y": 280.0, "outlines": [[Vector2(240,215), Vector2(357,201), Vector2(393,226), Vector2(275,258)]]},

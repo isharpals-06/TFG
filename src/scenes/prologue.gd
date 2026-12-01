@@ -571,25 +571,25 @@ func _get_targets() -> Array[Dictionary]:
 		if RunState.story_flags.get("reached_bell_court", false):
 			quarter_targets.append({"id": "quarter_bell_lane", "name": "the steps to the bell garden", "position": Vector2(533, 286)})
 		if not RunState.story_flags.get("quarter_mural_seen", false) or not RunState.story_flags.get("quarter_household_restored", false):
-			quarter_targets.append({"id": "quarter_mural", "name": "the well's worn carving", "position": Vector2(320, 200)})
+			quarter_targets.append({"id": "quarter_mural", "name": "the well's worn carving", "position": Vector2(320, 239)})
 		if not RunState.story_flags.get("quarter_household_restored", false):
 			quarter_targets.append({"id": "quarter_slot_west", "name": "the west-house niche", "position": Vector2(137, 222)})
 			quarter_targets.append({"id": "quarter_slot_north", "name": "the north-house niche", "position": Vector2(224, 152)})
 			quarter_targets.append({"id": "quarter_slot_east", "name": "the east-house niche", "position": Vector2(438, 152)})
 			quarter_targets.append({"id": "quarter_slot_south", "name": "the south-house niche", "position": Vector2(566, 210)})
 		else:
-			quarter_targets.append({"id": "quarter_well_stair", "name": "the opened well stair", "position": Vector2(320, 184)})
+			quarter_targets.append({"id": "quarter_well_stair", "name": "the opened well stair", "position": Vector2(380, 225)})
 			quarter_targets.append({"id": "quarter_reading_door", "name": "the open west-house reading room", "position": Vector2(111, 174)})
 		if not RunState.story_flags.get("quarter_register_seen", false):
 			quarter_targets.append({"id": "quarter_register", "name": "the stone register", "position": Vector2(572, 232)})
 		if _village_gathering_clues_complete() and not RunState.story_flags.get("village_gathering_solved", false):
 			if not RunState.story_flags.get("village_gathering_marks_seen", false) or not RunState.story_flags.get("village_gathering_solved", false):
 				quarter_targets.append({"id": "village_gathering_marks", "name": "the three worn marks around the well", "position": Vector2(320, 139)})
-			quarter_targets.append({"id": "village_gathering_bowl", "name": "the bowl mark beside the well", "position": Vector2(292, 166)})
-			quarter_targets.append({"id": "village_gathering_lamp", "name": "the lamp mark beside the well", "position": Vector2(320, 166)})
-			quarter_targets.append({"id": "village_gathering_bell", "name": "the bell mark beside the well", "position": Vector2(348, 166)})
+			quarter_targets.append({"id": "village_gathering_bowl", "name": "the bowl mark beside the well", "position": Vector2(292, 239)})
+			quarter_targets.append({"id": "village_gathering_lamp", "name": "the lamp mark beside the well", "position": Vector2(320, 239)})
+			quarter_targets.append({"id": "village_gathering_bell", "name": "the bell mark beside the well", "position": Vector2(348, 239)})
 		elif RunState.story_flags.get("village_gathering_solved", false) and not RunState.story_flags.get("village_gathering_record_seen", false):
-			quarter_targets.append({"id": "village_gathering_record", "name": "the newly visible well inscription", "position": Vector2(320, 166)})
+			quarter_targets.append({"id": "village_gathering_record", "name": "the newly visible well inscription", "position": Vector2(320, 239)})
 		return quarter_targets
 	if phase == "reading_room":
 		var reading_targets: Array[Dictionary] = []
@@ -712,13 +712,13 @@ func _get_targets() -> Array[Dictionary]:
 		if not RunState.story_flags.get("garden_carving_seen", false) or not RunState.story_flags.get("quiet_garden_song_solved", false):
 			garden_targets.append({"id": "garden_carving", "name": "the small wall carving", "position": Vector2(218, 104)})
 		if not RunState.story_flags.get("garden_bench_seen", false) or not RunState.story_flags.get("quiet_garden_song_solved", false):
-			garden_targets.append({"id": "garden_bench", "name": "the old garden bench", "position": Vector2(548, 174)})
+			garden_targets.append({"id": "garden_bench", "name": "the old garden bench", "position": Vector2(548, 240)})
 		if not RunState.story_flags.get("garden_cup_seen", false) or not RunState.story_flags.get("quiet_garden_song_solved", false):
 			garden_targets.append({"id": "garden_cup", "name": "the covered clay cup", "position": Vector2(80, 246)})
 		if not RunState.story_flags.get("quiet_garden_song_solved", false):
-			garden_targets.append({"id": "garden_chime_0", "name": "the first glass chime", "position": Vector2(342, 124)})
-			garden_targets.append({"id": "garden_chime_1", "name": "the second glass chime", "position": Vector2(400, 132)})
-			garden_targets.append({"id": "garden_chime_2", "name": "the last glass chime", "position": Vector2(448, 148)})
+			garden_targets.append({"id": "garden_chime_0", "name": "the first glass chime", "position": Vector2(342, 232)})
+			garden_targets.append({"id": "garden_chime_1", "name": "the second glass chime", "position": Vector2(410, 222)})
+			garden_targets.append({"id": "garden_chime_2", "name": "the last glass chime", "position": Vector2(448, 218)})
 		garden_targets.append({"id": "garden_return", "name": "the arch back to the orchard", "position": Vector2(58, 190)})
 		return garden_targets
 	if phase == "observatory":

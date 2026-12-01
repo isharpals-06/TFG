@@ -12,7 +12,11 @@ The launcher gives the test a fresh temporary APPDATA directory and restores the
 
 It also checks that read clue targets remain available for unsolved puzzles in thirteen route areas and that repeated garden clue readings do not duplicate journal entries.
 
-## Gallery geometry regression
+## Village geometry regression
+
+Use `-TestScript tests/village_regression.gd -SuccessMarker 'VILLAGE_REGRESSION: PASS'` with the isolated launcher. It recovers a checkpoint inside the well, drives movement into the well base, solves the household puzzle and optional gathering, then takes the Archive stair. Gathering prerequisites are seeded directly; acquisition of the three cross-area records is outside this check. Garden regression now also checks raised-bed collision, old-checkpoint recovery, and floor anchors around all three garden obstacles.
+
+## Gallery pool regression
 
 Use the isolated launcher with `-TestScript tests/gallery_regression.gd -SuccessMarker 'GALLERY_REGRESSION: PASS'`. It recovers a saved position inside the pool, drives movement into the rim, checks that controls are on shore, solves the mirrors, and takes the stair to Bell Court. Add the usual `-Pack` argument for Windows embedded-resource validation.
 

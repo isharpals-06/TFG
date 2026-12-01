@@ -35,10 +35,22 @@ func run() -> void:
 	state = root.get_node("RunState")
 	state.start_new_journey()
 	state.story_flags = {"crossed_into_world": true, "reached_orchard": true, "orchard_water_restored": true, "quiet_garden_restored": true, "in_quiet_garden": true}
-	state.update_checkpoint("quiet_garden", Vector2(320, 250))
+	state.update_checkpoint("quiet_garden", Vector2(320, 175))
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
 	room = current_scene
+	check(room.traveler.position.y >= 245.0, "Old raised-bed checkpoint must recover to floor")
+	Input.action_press("move_left")
+	Input.action_press("move_up")
+	for frame in range(100):
+		await physics_frame
+	Input.action_release("move_left")
+	Input.action_release("move_up")
+	await physics_frame
+	check(room.traveler.position.y >= 212.0 and room.traveler.position.y < 225.0, "Raised bed must stop walking at its edge")
+	for target in room._get_targets():
+		for outline in room.ROOM_GEOMETRY.get_polygons("quiet_garden"):
+			check(not Geometry2D.is_point_in_polygon(target.position, outline), "Garden target must stay on floor: " + target.id)
 	var garden_flags: Dictionary = state.story_flags.duplicate(true)
 	var clue_checks := [
 		["ruins", "mosaic", "resonance_clue_seen"],

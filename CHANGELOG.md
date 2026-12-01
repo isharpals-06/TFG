@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Village well and hidden garden bowl, raised bed, and bench now have solid footprints. Affected puzzle interactions use floor anchors; old checkpoints recover onto paving.
+
 - Archive pool now blocks walking and keeps lens, clue, and stair interactions on shore. Room obstacle outlines and old-checkpoint recovery now share a dedicated geometry catalog across the four authored locations.
 
 - Refuge table now blocks movement, with a reachable guest-book anchor, a floor-level blanket pickup, and recovery for older checkpoints inside the table. Movement checks cover approaching and walking around it.
