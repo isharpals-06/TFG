@@ -1,6 +1,8 @@
 extends Node
 
 const SAMPLE_RATE := 22050
+const LOOP_SECONDS := 10.0
+const AMBIENCE_LEVEL_DB := -22.0
 const AREA_CHORDS := {
 	"crossing": [110.0, 165.0, 220.0],
 	"ruins": [82.4, 164.8, 246.9],
@@ -80,7 +82,7 @@ func set_ambience_enabled(enabled: bool) -> void:
 	var active_player := _ambience_players[_active_ambience_index]
 	if active_player.stream == null:
 		return
-	active_player.volume_db = -22.0
+	active_player.volume_db = AMBIENCE_LEVEL_DB
 	if not active_player.playing:
 		active_player.play()
 
@@ -99,11 +101,11 @@ func set_area(area_name: String) -> void:
 	if not RunState.settings.get("ambient_audio", true):
 		active_player.stop()
 		active_player.stream = _get_area_stream(_area_name)
-		active_player.volume_db = -22.0
+		active_player.volume_db = AMBIENCE_LEVEL_DB
 		return
 	if previous_area.is_empty() or not active_player.playing or active_player.stream == null:
 		active_player.stream = _get_area_stream(_area_name)
-		active_player.volume_db = -22.0
+		active_player.volume_db = AMBIENCE_LEVEL_DB
 		active_player.play()
 		return
 	if is_instance_valid(_ambience_tween) and _ambience_tween.is_running():
@@ -112,14 +114,19 @@ func set_area(area_name: String) -> void:
 		if ambience_player != active_player:
 			ambience_player.stop()
 	next_player.stream = _get_area_stream(_area_name)
-	next_player.volume_db = -60.0
+	next_player.volume_db = -100.0
 	next_player.play()
 	_ambience_tween = create_tween()
-	_ambience_tween.set_parallel(true)
-	_ambience_tween.tween_property(active_player, "volume_db", -60.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_ambience_tween.tween_property(next_player, "volume_db", -22.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_ambience_tween.chain().tween_callback(func() -> void: active_player.stop())
+	var from_gain := db_to_linear(active_player.volume_db)
+	var to_gain := db_to_linear(AMBIENCE_LEVEL_DB)
+	_ambience_tween.tween_method(_crossfade_gains.bind(active_player, next_player, from_gain, to_gain), 0.0, 1.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_ambience_tween.tween_callback(func() -> void: active_player.stop())
 	_active_ambience_index = next_index
+
+func _crossfade_gains(weight: float, outgoing: AudioStreamPlayer, incoming: AudioStreamPlayer, from_gain: float, to_gain: float) -> void:
+	# Equal-power gains avoid the deep midpoint dip from interpolating decibels.
+	outgoing.volume_db = linear_to_db(maxf(0.00001, from_gain * cos(weight * PI * 0.5)))
+	incoming.volume_db = linear_to_db(maxf(0.00001, to_gain * sin(weight * PI * 0.5)))
 
 func _get_area_stream(area_name: String) -> AudioStreamWAV:
 	if not _area_streams.has(area_name):
@@ -148,22 +155,27 @@ func _make_tone(frequencies: Array[float], duration: float, amplitude: float) ->
 	return stream
 
 func _make_ambience(frequencies: Array) -> AudioStreamWAV:
-	var frame_count := SAMPLE_RATE * 10
+	var frame_count := int(SAMPLE_RATE * LOOP_SECONDS)
+	var loop_frequencies: Array[float] = []
+	for frequency in frequencies:
+		# Whole cycles in the buffer keep the loop join continuous. The adjustment
+		# is at most 0.05 Hz for this ten-second ambience, not the event/bell tones.
+		loop_frequencies.append(roundf(float(frequency) * LOOP_SECONDS) / LOOP_SECONDS)
 	var samples := PackedByteArray()
 	samples.resize(frame_count * 2)
 	for index in range(frame_count):
 		var time := float(index) / SAMPLE_RATE
 		var slow_breath := 0.84 + 0.16 * sin(TAU * 0.2 * time)
 		var wave := 0.0
-		for note_index in range(frequencies.size()):
+		for note_index in range(loop_frequencies.size()):
 			var strength := 0.48 / float(note_index + 1)
-			wave += sin(TAU * frequencies[note_index] * time) * strength
-		wave /= 1.0 + float(frequencies.size()) * 0.18
+			wave += sin(TAU * loop_frequencies[note_index] * time) * strength
+		wave /= 1.0 + float(loop_frequencies.size()) * 0.18
 		# A slow, quiet chord-tone motif gives each area a little musical shape.
-		var motif_step := int(time / 2.5) % frequencies.size()
+		var motif_step := int(time / 2.5) % loop_frequencies.size()
 		var motif_age := fposmod(time, 2.5)
-		var motif_envelope := minf(motif_age * 1.8, 1.0) * exp(-motif_age * 2.0)
-		wave += sin(TAU * float(frequencies[motif_step]) * time) * motif_envelope * 0.08
+		var motif_envelope := minf(motif_age * 1.8, 1.0) * exp(-motif_age * 2.0) * clampf((2.5 - motif_age) / 0.15, 0.0, 1.0)
+		wave += sin(TAU * loop_frequencies[motif_step] * time) * motif_envelope * 0.08
 		var air := sin(TAU * 0.3 * time) * sin(TAU * 2.7 * time) * 0.045
 		wave = (wave + air) * slow_breath * 0.075
 		var sample := int(roundf(clampf(wave, -1.0, 1.0) * 32767.0))

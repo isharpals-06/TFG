@@ -133,3 +133,7 @@ A rendered review at the village departure lever reproduced a larger-text overla
 ## Offline credits regression
 
 Use the isolated launcher with `-TestScript tests/credits_regression.gd -SuccessMarker 'CREDITS_REGRESSION: PASS'`, adding the Windows `-Pack` argument to verify the packaged Markdown resource. It opens asset and engine notice pages, checks the current provenance entries, complete engine license texts and component copyright owners, scrolls each page with joypad events, and cancels back through About to the title. Normal and large-text menu buttons must fit and not overlap, including a title with Continue. This checks content availability and synthetic controls, not a final rights review or physical controller.
+
+## Audio signal and lifecycle regression
+
+Use the isolated launcher with `-TestScript tests/audio_regression.gd -SuccessMarker 'AUDIO_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It decodes all generated area loops and event effects, checks non-silent/unclipped PCM, compares each loop join with nearby sample changes, and bounds the current two-ambience/one-effect mix at default gains. It steps a crossfade to its midpoint to check gain-power balance, interrupts another fade, checks that the newest area settles with one player, and exercises ambience off/on plus journey-exit cleanup. Ambience muting intentionally leaves event sounds available. These are signal/control checks, not listening, speaker/headphone, or artistic approval.

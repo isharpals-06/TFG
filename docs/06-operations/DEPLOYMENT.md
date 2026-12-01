@@ -16,6 +16,8 @@ The offline-credits package (`a2b50f94d96fdfa325bdec4ad1207fdb9e928006baa5614c7d
 
 The maintenance-board art package (`1a8bb3cf2a61c90787fac4cb67120aee3d3b8ee4f4cefe144a48bc437b401931`) passed the channel regression and complete large-text camera-turn journey through ending/Continue against its embedded resources. The channel check includes Beth's board clearance, unobstructed focus and release of her observation position on completion. The art changes preserve the existing tile anchors and puzzle rules.
 
+The audio-continuity package (`89e1e4ed8f3ab62523d3d42697df8b9403aff32dc6b0e7cc279dad31e7e67026`) passed audio signal/lifecycle checks across all sixteen area loops and thirteen event sounds, plus the direct-position beginning-to-ending/Continue journey. Loop joins no longer introduce a sample jump larger than neighboring changes under the check's tolerance, and normal crossfades retain midpoint gain power. Human listening remains open.
+
 ## Check the standalone package
 
 ```powershell
