@@ -21,6 +21,7 @@ const QUIET_GARDEN_BACKGROUND: Texture2D = preload("res://design/assets/quiet_ga
 const HIGHLAND_STEPS_BACKGROUND: Texture2D = preload("res://design/assets/highland_steps.png")
 const OBSERVATORY_BACKGROUND: Texture2D = preload("res://design/assets/roofless_observatory.png")
 const WORLD_SIZE := Vector2(640, 360)
+var GALLERY_POOL_EDGE := PackedVector2Array([Vector2(100,150), Vector2(150,112), Vector2(240,100), Vector2(400,100), Vector2(500,123), Vector2(548,160), Vector2(495,195), Vector2(365,217), Vector2(250,217), Vector2(150,190)])
 const PUZZLE_ORDER := ["moon", "water", "seed"]
 const RESONATOR_POSITIONS := {"moon": Vector2(420, 215), "water": Vector2(320, 204), "seed": Vector2(230, 215)}
 const ARCHIVE_RECORDS := {"morning": Vector2(591, 151), "water": Vector2(320, 302), "evening": Vector2(58, 151)}
@@ -255,6 +256,11 @@ func _create_traveler() -> void:
 	traveler.movement_bounds = Rect2(22, 40, 596, 300)
 	if phase == "reading_room":
 		traveler.position.y = maxf(traveler.position.y, 206.0)
+	if phase == "gallery":
+		for offset in [Vector2.ZERO, Vector2(0, -6), Vector2(0, 6), Vector2(-6, 0), Vector2(6, 0)]:
+			if Geometry2D.is_point_in_polygon(traveler.position + offset, GALLERY_POOL_EDGE):
+				traveler.position.y = 235.0
+				break
 	traveler.z_index = 10
 	add_child(traveler)
 	RunState.update_checkpoint(phase, traveler.global_position)
@@ -279,6 +285,10 @@ func _update_room_collision() -> void:
 		collider.shape = shape
 		collider.position = Vector2(320, 99)
 		_room_obstacles.add_child(collider)
+	elif phase == "gallery":
+		var pool := CollisionPolygon2D.new()
+		pool.polygon = GALLERY_POOL_EDGE
+		_room_obstacles.add_child(pool)
 
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
 	match checkpoint_name:
@@ -636,15 +646,15 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "gallery":
 		var gallery_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("gallery_mural_seen", false) or not RunState.story_flags.get("gallery_lights_solved", false):
-			gallery_targets.append({"id": "gallery_mural", "name": "the pool-side mural", "position": Vector2(246, 154)})
+			gallery_targets.append({"id": "gallery_mural", "name": "the pool-side mural", "position": Vector2(246, 236)})
 		if not RunState.story_flags.get("gallery_memory_seen", false) or (RunState.inventory.has("mirror_shard") and not RunState.journal_entries.has("gallery_second_sky")):
-			gallery_targets.append({"id": "gallery_pool", "name": "the starless pool", "position": Vector2(320, 223)})
+			gallery_targets.append({"id": "gallery_pool", "name": "the starless pool", "position": Vector2(285, 232)})
 		if not RunState.story_flags.get("gallery_lights_solved", false):
-			gallery_targets.append({"id": "gallery_mirror_west", "name": "the western mirror stone", "position": Vector2(160, 190)})
-			gallery_targets.append({"id": "gallery_mirror_center", "name": "the central mirror stone", "position": Vector2(320, 190)})
-			gallery_targets.append({"id": "gallery_mirror_east", "name": "the eastern mirror stone", "position": Vector2(464, 190)})
+			gallery_targets.append({"id": "gallery_mirror_west", "name": "the western mirror stone", "position": Vector2(160, 216)})
+			gallery_targets.append({"id": "gallery_mirror_center", "name": "the central mirror stone", "position": Vector2(320, 239)})
+			gallery_targets.append({"id": "gallery_mirror_east", "name": "the eastern mirror stone", "position": Vector2(464, 221)})
 		else:
-			gallery_targets.append({"id": "gallery_stair", "name": "the stair beneath the pool", "position": Vector2(320, 140)})
+			gallery_targets.append({"id": "gallery_stair", "name": "the stair beneath the pool", "position": Vector2(320, 239)})
 		if not RunState.story_flags.get("gallery_figures_seen", false):
 			gallery_targets.append({"id": "gallery_figures", "name": "the worn procession", "position": Vector2(88, 252)})
 		return gallery_targets
@@ -3488,9 +3498,9 @@ func _draw_gallery() -> void:
 		draw_rect(Rect2(x, 153, 2, 2), Color("#98b9af"))
 	draw_rect(Rect2(307, 219, 26, 5), Color("#69766c"))
 	draw_line(Vector2(310, 220), Vector2(330, 220), Color("#b6cebd"))
-	_draw_gallery_mirror(Vector2(160, 158), "west")
-	_draw_gallery_mirror(Vector2(320, 158), "center")
-	_draw_gallery_mirror(Vector2(464, 158), "east")
+	_draw_gallery_mirror(Vector2(173, 182), "west")
+	_draw_gallery_mirror(Vector2(315, 190), "center")
+	_draw_gallery_mirror(Vector2(465, 182), "east")
 	if RunState.story_flags.get("gallery_lights_solved", false):
 		draw_line(Vector2(160, 169), Vector2(320, 177), Color("#9ecbc4"), 1.0)
 		draw_line(Vector2(320, 177), Vector2(464, 169), Color("#9ecbc4"), 1.0)
