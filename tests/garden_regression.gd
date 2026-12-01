@@ -37,6 +37,14 @@ func solve_channel_board() -> void:
 			await interact("waterworks_board_" + str(tile))
 	check(state.story_flags.get("waterworks_board_solved", false), "Channel board must restore village outlet")
 
+func solve_bridge_model() -> void:
+	await interact("quarter_bridge_note", true)
+	for party in [[0,1], [0], [2,3], [1], [0,1]]:
+		for person in party:
+			await interact("quarter_figure_" + str(person))
+		await interact("quarter_bridge_cross")
+	check(state.story_flags.get("quarter_bridge_solved", false), "Departure model must open well stair")
+
 func interact(id: String, examine := false) -> void:
 	for target in room._get_targets():
 		if target.id == id:

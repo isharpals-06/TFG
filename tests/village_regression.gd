@@ -34,6 +34,7 @@ func run() -> void:
 	await interact("village_gathering_record", true)
 	for target in room._get_targets():
 		check(not Geometry2D.is_point_in_polygon(target.position, room.ROOM_GEOMETRY.get_polygons("empty_quarter")[0]), "Village target must remain outside well: " + target.id)
+	await solve_bridge_model()
 	await interact("quarter_well_stair")
 	check(room.phase == "archive", "Well stair must remain accessible from paving")
 	root.get_node("Soundscape").leave_journey()

@@ -4,6 +4,7 @@ const TRAVELER_SCENE := preload("res://src/scenes/traveler.tscn")
 const BETH_SCENE := preload("res://src/scenes/beth.tscn")
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const ROOM_GEOMETRY := preload("res://src/core/room_geometry.gd")
+const BRIDGE_MODEL := preload("res://src/core/bridge_model.gd")
 const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
@@ -95,6 +96,7 @@ var camera_snap := false
 var camera_zoom := 1.0
 var transitioning := false
 var _water_motion_time := 0.0
+var bridge_party := 0
 var cistern_pour_source := -1
 var _collision_phase := ""
 var _room_obstacles: StaticBody2D
@@ -285,6 +287,7 @@ func _update_room_collision() -> void:
 		return
 	_collision_phase = geometry_key
 	cistern_pour_source = -1
+	bridge_party = 0
 	if is_instance_valid(_room_obstacles):
 		_room_obstacles.free()
 	_room_obstacles = StaticBody2D.new()
@@ -617,7 +620,15 @@ func _get_targets() -> Array[Dictionary]:
 			quarter_targets.append({"id": "quarter_slot_east", "name": "the east-house niche", "position": Vector2(438, 152)})
 			quarter_targets.append({"id": "quarter_slot_south", "name": "the south-house niche", "position": Vector2(566, 210)})
 		else:
-			quarter_targets.append({"id": "quarter_well_stair", "name": "the opened well stair", "position": Vector2(380, 225)})
+			if RunState.story_flags.get("quarter_bridge_solved", false):
+				quarter_targets.append({"id": "quarter_well_stair", "name": "the opened well stair", "position": Vector2(380, 225)})
+			else:
+				quarter_targets.append({"id": "quarter_bridge_note", "name": "the keeper's departure model", "position": Vector2(500,278)})
+				if RunState.story_flags.get("quarter_bridge_seen", false):
+					for person in range(4):
+						quarter_targets.append({"id": "quarter_figure_%d" % person, "name": "the wooden " + BRIDGE_MODEL.NAMES[person], "position": Vector2(230 + person * 50, 300)})
+					quarter_targets.append({"id": "quarter_bridge_cross", "name": "the model's crossing lever", "position": Vector2(315,318)})
+					quarter_targets.append({"id": "quarter_bridge_reset", "name": "the model's reset handle", "position": Vector2(540,310)})
 			quarter_targets.append({"id": "quarter_reading_door", "name": "the open west-house reading room", "position": Vector2(111, 174)})
 		if not RunState.story_flags.get("quarter_register_seen", false):
 			quarter_targets.append({"id": "quarter_register", "name": "the stone register", "position": Vector2(572, 232)})
@@ -1020,6 +1031,11 @@ func _examine_target() -> void:
 		_record_clue_animated(note)
 		_set_status(_clue_text(note))
 		return
+	if str(target.id).begins_with("quarter_figure_"):
+		var person := int(str(target.id).trim_prefix("quarter_figure_"))
+		var code := int(RunState.puzzle_progress.get("quarter_bridge", 0))
+		_set_status("The wooden %s waits on the %s bank and needs %d oil measures. The lantern is on the %s bank." % [BRIDGE_MODEL.NAMES[person], "far" if code & (1 << person) else "near", BRIDGE_MODEL.COSTS[person], "far" if code & 16 else "near"])
+		return
 	if str(target.id).begins_with("waterworks_board_") and target.id != "waterworks_board_note":
 		var tile := int(str(target.id).trim_prefix("waterworks_board_"))
 		var channels := int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL))
@@ -1036,6 +1052,11 @@ func _examine_target() -> void:
 		_set_status("Lantern %d is %s. Brass rods link its shutter to both neighboring lamps, including the two ends." % [lamp + 1, "lit" if signals & (1 << lamp) else "dark"])
 		return
 	match target.id:
+		"quarter_bridge_note":
+			_reveal_world_memory("quarter_bridge_seen", "quarter_bridge_rules", _clue_text("quarter_bridge_rules"))
+			_update_objective()
+		"quarter_bridge_cross", "quarter_bridge_reset":
+			_set_status("Select one or two figures beside the lantern, then cross. Resetting returns every figure and all seventeen oil measures.")
 		"waterworks_board_note":
 			_reveal_world_memory("waterworks_board_seen", "waterworks_board_route", _clue_text("waterworks_board_route"))
 			_update_objective()
@@ -1422,7 +1443,19 @@ func _activate_target() -> void:
 		_rotate_quarter_slot(target.id.trim_prefix("quarter_slot_"))
 	elif target.id.begins_with("village_gathering_") and ["bowl", "lamp", "bell"].has(target.id.trim_prefix("village_gathering_")):
 		_activate_village_gathering(target.id.trim_prefix("village_gathering_"))
-	elif target.id == "quarter_well_stair" and RunState.story_flags.get("quarter_household_restored", false):
+	elif target.id.begins_with("quarter_figure_"):
+		bridge_party ^= 1 << int(target.id.trim_prefix("quarter_figure_"))
+		_set_status("Selected figures: %s. Use the crossing lever, or select a figure again to put it down." % _bridge_party_names())
+		queue_redraw()
+	elif target.id == "quarter_bridge_cross":
+		_cross_bridge_model()
+	elif target.id == "quarter_bridge_reset":
+		bridge_party = 0
+		RunState.puzzle_progress["quarter_bridge"] = 0
+		RunState.save_game()
+		_set_status("The wooden travelers and lantern return to the near bank. Seventeen oil measures remain.")
+		queue_redraw()
+	elif target.id == "quarter_well_stair" and RunState.story_flags.get("quarter_bridge_solved", false):
 		_enter_archive()
 	elif target.id == "quarter_reading_door" and RunState.story_flags.get("quarter_household_restored", false):
 		_enter_reading_room()
@@ -1677,6 +1710,34 @@ func _get_quarter_slots() -> Dictionary:
 			slots[side] = QUARTER_START[side]
 	return slots
 
+func _bridge_party_names() -> String:
+	var names: Array[String] = []
+	for person in range(4):
+		if bridge_party & (1 << person):
+			names.append(BRIDGE_MODEL.NAMES[person])
+	return " and ".join(names) if not names.is_empty() else "none"
+
+func _cross_bridge_model() -> void:
+	var code := int(RunState.puzzle_progress.get("quarter_bridge", 0))
+	var next := BRIDGE_MODEL.cross(code, bridge_party)
+	if next < 0:
+		_set_status("Choose one or two figures on the lantern's bank. A crossing must fit the remaining oil; the reset handle lets you try freely.")
+		return
+	bridge_party = 0
+	RunState.puzzle_progress["quarter_bridge"] = next
+	if next % 32 == 31:
+		RunState.set_story_flag("quarter_bridge_solved")
+		RunState.reset_local_hint_echo()
+		_record_clue_animated("quarter_departure_rebuilt")
+		Soundscape.play_event("complete")
+		_set_status("All four figures stand together beneath the lantern. A catch releases beside the well stair.")
+	else:
+		RunState.save_game()
+		Soundscape.play_event("resonance")
+		_set_status("The lantern reaches the %s bank. %d of seventeen oil measures remain." % ["far" if next & 16 else "near", 17 - next / 32])
+	_update_objective()
+	queue_redraw()
+
 func _rotate_quarter_slot(side: String) -> void:
 	if not RunState.story_flags.get("quarter_mural_seen", false):
 		_set_status("The worn carving around the well may explain these empty niches.")
@@ -1696,7 +1757,7 @@ func _rotate_quarter_slot(side: String) -> void:
 		RunState.record_clue("quarter_household_restored")
 		Soundscape.play_event("complete")
 		beth.react_to_discovery()
-		_set_status("The four small rooms seem to remember their shape. A stair appears beneath the well's reflection.")
+		_set_status("The four small rooms seem to remember their shape. A keeper's wooden departure model waits beside the well.")
 		_update_objective()
 	else:
 		Soundscape.play_event("resonance")
@@ -3040,6 +3101,8 @@ func _update_objective() -> void:
 				objective_label.text = "Read the well carving"
 			elif not RunState.story_flags.get("quarter_household_restored", false):
 				objective_label.text = "Return each household object to its doorway"
+			elif not RunState.story_flags.get("quarter_bridge_solved", false):
+				objective_label.text = "Reconstruct the keeper's bridge crossing"
 			elif RunState.story_flags.get("archive_puzzle_solved", false):
 				objective_label.text = "Follow the well's reflection into the archive"
 			else:
@@ -3478,6 +3541,24 @@ func _draw_reading_mark(point: Vector2, mark: int, color: Color) -> void:
 			draw_line(point + Vector2(2, -4), point + Vector2(-2, -7), color, 1.0)
 
 func _draw_empty_quarter() -> void:
+	if RunState.story_flags.get("quarter_household_restored", false):
+		var code := int(RunState.puzzle_progress.get("quarter_bridge", 0))
+		draw_rect(Rect2(214,243,185,73), Color("#5b5748"))
+		draw_rect(Rect2(214,269,185,12), Color("#385b60"))
+		draw_rect(Rect2(303,267,20,16), Color("#b09b72"))
+		for person in range(4):
+			var point := Vector2(230 + person * 50, 255 if code & (1 << person) else 293)
+			draw_circle(point - Vector2(0,4), 3, Color("#d9c395"))
+			draw_rect(Rect2(point - Vector2(3,1), Vector2(6,7)), Color("#a88e64"))
+			draw_string(ThemeDB.fallback_font, Vector2(point.x - 5,307), str(BRIDGE_MODEL.COSTS[person]), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ead7ae"))
+			if bridge_party & (1 << person):
+				draw_arc(point, 8, 0, TAU, 12, Color("#d4dfbc"))
+		draw_circle(Vector2(420,252 if code & 16 else 293), 4, Color("#ead49c"))
+		draw_string(ThemeDB.fallback_font, Vector2(438,261), "Oil %d/17" % (17 - code / 32), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ead7ae"))
+		draw_rect(Rect2(489,264,22,10), Color("#a79b79"))
+		draw_rect(Rect2(311,310,9,8), Color("#9f8960"))
+		draw_line(Vector2(315,314), Vector2(319,305), Color("#d9c395"), 2)
+		draw_arc(Vector2(540,306), 7, 0, TAU, 12, Color("#b1c6ae"))
 	_draw_lane_steps(Vector2(65, 280))
 	if RunState.story_flags.get("reached_bell_court", false):
 		_draw_lane_steps(Vector2(533, 286))
@@ -3489,7 +3570,7 @@ func _draw_empty_quarter() -> void:
 		var correct := int(slots[side]) == int(QUARTER_SOLUTION[side])
 		var tint := Color("#cfcea3") if correct or RunState.story_flags.get("quarter_household_restored", false) else Color("#6b7468")
 		_draw_quarter_object(point, object_name, tint)
-	if RunState.story_flags.get("quarter_household_restored", false):
+	if RunState.story_flags.get("quarter_bridge_solved", false):
 		draw_circle(Vector2(320, 166), 12.0, Color("#d8e6d0", 0.28))
 		draw_circle(Vector2(320, 166), 5.0, Color("#d6e2c7", 0.72))
 	if _village_gathering_clues_complete() and not RunState.story_flags.get("village_gathering_solved", false):

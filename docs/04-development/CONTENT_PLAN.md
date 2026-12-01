@@ -18,7 +18,7 @@ The main chapter targets total approximately 135 minutes. Optional paths should 
 
 ## Current content status
 
-- Twelve main spaces, twelve main puzzle mechanisms, and seven optional puzzles are implemented in the local source. The observatory's chart-led astrolabe is now required before the inscription; its weather ledger remains optional. The High Steps also has an optional ridge-fork cairn and a short record of the trail custom.
+- Twelve main spaces, thirteen main puzzle mechanisms, and seven optional puzzles are implemented in the local source. The observatory's chart-led astrolabe is now required before the inscription; its weather ledger remains optional. The High Steps also has an optional ridge-fork cairn and a short record of the trail custom.
 - The village well's saved bowl → lamp → bell sequence connects three records from separate locations and reveals ordinary valley history.
 - The highland refuge adds a saveable rest area and three records between Bell Court and High Steps.
 - Optional records, wrong-input recovery, local saves, three hint levels, reduced motion, and a Windows export exist.
@@ -49,3 +49,5 @@ The observatory now requires the keeper's five-lantern signal after astrolabe al
 The Windows embedded-resource walking regression traversed all twelve main areas, used every required interaction, reached the ending, and restored Continue. The journey clock read 224.6 seconds before the inscription reveal. This uses generated walking routes and known solutions, so it measures traversal/execution only. The previous 194.5-second figure above is historical. Neither result establishes first-play duration; the 2–3 hour content target remains unverified.
 
 The main waterworks route now includes a nine-piece channel-routing board after the wheels. Every piece must carry water with no open end before the village gate opens. The cistern branch remains available after wheel restoration. The updated source walking baseline is 254.2 seconds with known answers; this is execution time, not first-play pacing.
+
+The village now requires a keeper's departure model after household restoration. Four wooden travelers need different oil measures to cross with one lantern; at most two cross together and all must arrive within seventeen measures. There is no timer, and resetting the model has no inventory cost. The reward concerns the valley's departure, preserving the inscription as the only clear clue about the traveler. First-play duration remains unmeasured.

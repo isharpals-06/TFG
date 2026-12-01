@@ -42,6 +42,10 @@ static func get_place_name(clue_id: String) -> String:
 
 static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 	match clue_id:
+		"quarter_bridge_rules":
+			return "Four wooden travelers need 1, 2, 5, and 10 oil measures to cross. The bridge carries one or two at a time; a pair uses the slower pace. Every crossing needs the lantern, carried back by a traveler when needed. Get all four and the lantern across using at most 17 measures. The reset handle restores the model freely."
+		"quarter_departure_rebuilt":
+			return "The keeper's model leaves no traveler behind. Two quick walkers carried the lantern back so the slower pair could cross together. The last line of the departure register reads: count the people, not the distance."
 		"waterworks_board_route":
 			return "The maintenance board feeds the village gate. Water enters from the west of the upper-left piece and leaves east of the lower-right. Every one of the nine pieces must carry water, with no open end. Turn pieces clockwise; watch the wet channels to trace the flow."
 		"waterworks_board_restored":
@@ -113,7 +117,7 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"quarter_register":
 			return "The village register remembers readers, potters, growers, and lamplighters. Its last column is worn blank."
 		"quarter_household_restored":
-			return "Four household objects sit once more in the doorways around the well. A stair appears in its reflection."
+			return "Four household objects sit once more in the doorways around the well. The keeper's departure model waits on the paving."
 		"quarter_well_reflection":
 			return "After the Archive opens, the village well reflects its starless sky. Four warm lights gather around a quiet gap."
 		"village_gathering_order":
