@@ -115,3 +115,7 @@ Use the isolated launcher with `-TestScript tests/bridge_regression.gd -SuccessM
 ## Progress guidance regression
 
 Use the isolated launcher with `-TestScript tests/guidance_regression.gd -SuccessMarker 'GUIDANCE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks eighteen late-stage hint cases, including collected rewards and refuge carry/place states, against the next available interaction and checks resumed messages for the departure model, measuring lesson, and signal lanterns. This validates representative stage transitions rather than all possible flag combinations.
+
+## Save recovery regression
+
+Use the isolated launcher with `-TestScript tests/save_recovery_regression.gd -SuccessMarker 'SAVE_RECOVERY_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks malformed top-level numeric fields, unsupported/fractional versions, interrupted JSON, healthy-backup preservation after recovery, large finite number bounds, nested orientation bounds, versions 1–3, legacy bindings, and clean failure when both saves are unsupported. Fixtures use a temporary APPDATA directory and never touch player saves.

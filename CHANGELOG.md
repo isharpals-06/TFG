@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Save recovery rejects malformed numeric progress fields before conversion, preserves healthy backups, bounds large numbers safely, and accepts legacy JSON numeric control bindings. Added isolated corruption and versions 1–3 migration checks.
+
 - Completed-puzzle hints now point to available routes or discoveries rather than removed controls. Resumed village, cistern, and observatory text reflects the new puzzle stages, and world-memory discoveries refresh objectives.
 
 - Required village departure model after household restoration: carry four wooden travelers and a lantern across within seventeen oil measures. Includes free reset, saved banks/oil, contextual hints, visible state, and ordinary departure history before the Archive stair opens.

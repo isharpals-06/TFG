@@ -333,7 +333,17 @@ func _read_supported_save(path: String) -> Dictionary:
 		return {}
 	if not data.get("journey_started") is bool:
 		return {}
+	for field in ["presentation", "hint_echo", "total_hint_points", "local_hint_points", "hint_uses", "seconds_played"]:
+		if data.has(field):
+			var number: Variant = data[field]
+			if not (number is int or number is float) or not is_finite(float(number)):
+				return {}
 	return data
+
+func _bounded_saved_int(value: Variant, minimum: int, maximum: int) -> int:
+	if not (value is int or value is float) or not is_finite(float(value)):
+		return minimum
+	return int(clampf(float(value), float(minimum), float(maximum)))
 
 func _read_save_data(require_journey: bool = true) -> Dictionary:
 	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
@@ -498,7 +508,7 @@ func load_game() -> bool:
 	if parsed.is_empty():
 		return false
 	var version := int(parsed.get("version", 0))
-	presentation = clampi(int(parsed.get("presentation", 0)), 0, 1)
+	presentation = _bounded_saved_int(parsed.get("presentation", 0), 0, 1)
 	inventory.clear()
 	var loaded_inventory: Variant = parsed.get("inventory", [])
 	if loaded_inventory is Array:
@@ -521,10 +531,10 @@ func load_game() -> bool:
 	for item_id in ITEM_IDS:
 		var consumed_seed: bool = item_id == "seed_pod" and story_flags.get("quiet_garden_restored", false)
 		story_flags[item_id + "_found"] = inventory.has(item_id) or consumed_seed
-	hint_echo = clampi(int(parsed.get("hint_echo", 0)), 0, SAVE_COUNTER_LIMIT)
-	total_hint_points = clampi(int(parsed.get("total_hint_points", hint_echo)), 0, SAVE_COUNTER_LIMIT)
-	local_hint_points = clampi(int(parsed.get("local_hint_points", 0)), 0, SAVE_COUNTER_LIMIT)
-	hint_uses = clampi(int(parsed.get("hint_uses", 0)), 0, HINT_USE_LIMIT)
+	hint_echo = _bounded_saved_int(parsed.get("hint_echo", 0), 0, SAVE_COUNTER_LIMIT)
+	total_hint_points = _bounded_saved_int(parsed.get("total_hint_points", hint_echo), 0, SAVE_COUNTER_LIMIT)
+	local_hint_points = _bounded_saved_int(parsed.get("local_hint_points", 0), 0, SAVE_COUNTER_LIMIT)
+	hint_uses = _bounded_saved_int(parsed.get("hint_uses", 0), 0, HINT_USE_LIMIT)
 	journey_started = bool(parsed.get("journey_started", false))
 	journey_active = false
 	seconds_played = clampf(float(parsed.get("seconds_played", 0.0)), 0.0, PLAYTIME_LIMIT_SECONDS)
@@ -583,13 +593,13 @@ func _sanitize_puzzle_progress(value: Variant) -> Dictionary:
 		for slot_name in PUZZLE_SLOT_KEYS[puzzle_name]:
 			var orientation: Variant = saved_slots.get(slot_name)
 			if orientation is int or orientation is float:
-				slots[slot_name] = clampi(int(orientation), 0, int(PUZZLE_ORIENTATION_LIMITS.get(puzzle_name, 3)))
+				slots[slot_name] = _bounded_saved_int(orientation, 0, int(PUZZLE_ORIENTATION_LIMITS.get(puzzle_name, 3)))
 		if not slots.is_empty():
 			result[puzzle_name] = slots
 	for puzzle_name in PUZZLE_COUNTER_LIMITS:
 		var counter: Variant = value.get(puzzle_name, 0)
 		if counter is int or counter is float:
-			result[puzzle_name] = clampi(int(counter), 0, int(PUZZLE_COUNTER_LIMITS[puzzle_name]))
+			result[puzzle_name] = _bounded_saved_int(counter, 0, int(PUZZLE_COUNTER_LIMITS[puzzle_name]))
 	return result
 
 func _sanitize_bindings(value: Dictionary) -> Dictionary:
@@ -599,9 +609,9 @@ func _sanitize_bindings(value: Dictionary) -> Dictionary:
 		if not binding is Dictionary:
 			continue
 		var sanitized: Dictionary = {}
-		if binding.has("kind") and binding.get("code", null) is int:
+		if binding.has("kind") and (binding.get("code", null) is int or binding.get("code", null) is float):
 			var legacy_kind := str(binding.get("kind", ""))
-			var legacy_code := int(binding["code"])
+			var legacy_code := _bounded_saved_int(binding["code"], -1, KEY_CODE_MASK + 1)
 			if legacy_kind == "key" and legacy_code > 0 and legacy_code <= KEY_CODE_MASK:
 				sanitized["key"] = legacy_code
 			elif legacy_kind == "joy_button" and legacy_code >= 0 and legacy_code < JOY_BUTTON_MAX:
@@ -609,7 +619,7 @@ func _sanitize_bindings(value: Dictionary) -> Dictionary:
 		for kind in ["key", "joy_button"]:
 			var code: Variant = binding.get(kind, null)
 			if code is int or code is float:
-				var numeric_code := int(code)
+				var numeric_code := _bounded_saved_int(code, -1, KEY_CODE_MASK + 1)
 				if kind == "key" and numeric_code > 0 and numeric_code <= KEY_CODE_MASK:
 					sanitized[kind] = numeric_code
 				elif kind == "joy_button" and numeric_code >= 0 and numeric_code < JOY_BUTTON_MAX:
