@@ -46,7 +46,7 @@ const BELL_SEQUENCE := ["moon", "water", "seed", "moon"]
 const GARDEN_CHIME_MARKS := ["moon", "water", "seed"]
 const QUIET_GARDEN_SEQUENCE := ["water", "seed", "moon"]
 const CAUSEWAY_STEP_PATTERN := [0, 1, 2, 3, 2, 1, 0]
-const CAUSEWAY_STONE_POSITIONS := [Vector2(320, 258), Vector2(320, 218), Vector2(320, 178), Vector2(320, 140)]
+const CAUSEWAY_STONE_POSITIONS := ROOM_GEOMETRY.CAUSEWAY_LANDINGS
 const WATERWORKS_WHEEL_SEQUENCE := ["west", "center", "east", "center"]
 const CISTERN_VALVE_SEQUENCE := ["east", "west", "center", "west"]
 const CISTERN_VALVE_POSITIONS := {"west": Vector2(188, 168), "center": Vector2(320, 168), "east": Vector2(452, 168)}
@@ -254,16 +254,17 @@ func _create_traveler() -> void:
 			_:
 				traveler.position = Vector2(320, 248)
 	traveler.movement_bounds = Rect2(22, 40, 596, 300)
-	traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position)
+	traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position, RunState.story_flags)
 	traveler.z_index = 10
 	add_child(traveler)
 	RunState.update_checkpoint(phase, traveler.global_position)
 	_update_room_collision()
 
 func _update_room_collision() -> void:
-	if phase == _collision_phase:
+	var geometry_key := phase + str(RunState.story_flags.get("causeway_solved", false)) if phase == "reed_causeway" else phase
+	if geometry_key == _collision_phase:
 		return
-	_collision_phase = phase
+	_collision_phase = geometry_key
 	if is_instance_valid(_room_obstacles):
 		_room_obstacles.free()
 	_room_obstacles = StaticBody2D.new()
@@ -275,7 +276,8 @@ func _update_room_collision() -> void:
 		collider.polygon = outline
 		_room_obstacles.add_child(collider)
 	if is_instance_valid(traveler):
-		traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position)
+		traveler.walkable_regions = ROOM_GEOMETRY.get_walkable_regions(phase, RunState.story_flags)
+		traveler.position = ROOM_GEOMETRY.recover_position(phase, traveler.position, RunState.story_flags)
 		RunState.update_checkpoint(phase, traveler.position)
 
 func _checkpoint_matches_progress(checkpoint_name: String) -> bool:
@@ -554,12 +556,14 @@ func _get_targets() -> Array[Dictionary]:
 	if phase == "reed_causeway":
 		var causeway_targets: Array[Dictionary] = []
 		if not RunState.story_flags.get("causeway_marks_seen", false) or not RunState.story_flags.get("causeway_solved", false):
-			causeway_targets.append({"id": "causeway_marks", "name": "the shoreline marks", "position": Vector2(84, 220)})
+			causeway_targets.append({"id": "causeway_marks", "name": "the shoreline marks", "position": Vector2(84, 310)})
 		if not RunState.story_flags.get("causeway_record_seen", false):
-			causeway_targets.append({"id": "causeway_record", "name": "a reed basket beside the water", "position": Vector2(554, 264)})
+			causeway_targets.append({"id": "causeway_record", "name": "a reed basket beside the water", "position": Vector2(554, 310)})
 		if not RunState.story_flags.get("causeway_solved", false):
 			var step_names := ["near", "second", "third", "far"]
 			for index in range(CAUSEWAY_STONE_POSITIONS.size()):
+				if traveler.global_position.distance_to(CAUSEWAY_STONE_POSITIONS[index]) < 12.0:
+					continue
 				causeway_targets.append({"id": "causeway_step_%d" % index, "name": "the %s stepping stone" % step_names[index], "position": CAUSEWAY_STONE_POSITIONS[index]})
 		else:
 			causeway_targets.append({"id": "causeway_village_gate", "name": "the covered channel beyond the water", "position": Vector2(320, 111)})
@@ -760,9 +764,11 @@ func _get_targets() -> Array[Dictionary]:
 
 func _nearest_target() -> Dictionary:
 	var closest: Dictionary = {}
-	var best_distance := 23.0
+	var best_distance := 55.0 if phase == "reed_causeway" else 23.0
 	for target in _get_targets():
 		var distance := traveler.global_position.distance_to(target.position)
+		if phase == "reed_causeway" and not str(target.id).begins_with("causeway_step_") and distance >= 23.0:
+			continue
 		if distance < best_distance:
 			best_distance = distance
 			closest = target
@@ -1771,9 +1777,8 @@ func _step_causeway(step_index: int) -> void:
 	if correct:
 		progress += 1
 	else:
-		progress = 1 if step_index == int(CAUSEWAY_STEP_PATTERN[0]) else 0
-	var next_index := mini(progress, CAUSEWAY_STEP_PATTERN.size() - 1)
-	var landing: Vector2 = CAUSEWAY_STONE_POSITIONS[int(CAUSEWAY_STEP_PATTERN[next_index])]
+		progress = 0
+	var landing: Vector2 = CAUSEWAY_STONE_POSITIONS[step_index] if correct else Vector2(320, 310)
 	transitioning = true
 	Soundscape.play_event("resonance" if correct else "soft_fade")
 	await traveler.hop_to(landing, _motion_duration(0.28))
@@ -3219,6 +3224,10 @@ func _draw_cistern_vault() -> void:
 		draw_rect(Rect2(550, 223, 8, 1), Color("#c1b28b"))
 
 func _draw_reed_causeway() -> void:
+	if RunState.story_flags.get("causeway_solved", false):
+		draw_rect(Rect2(308, 116, 24, 184), Color("#92afa0"))
+		for line_y in range(120, 300, 8):
+			draw_line(Vector2(308, line_y), Vector2(332, line_y), Color("#c7d7b8"))
 	var progress := int(RunState.puzzle_progress.get("causeway_sequence", 0))
 	var stone_positions := [Vector2(320, 258), Vector2(320, 218), Vector2(320, 178), Vector2(320, 140)]
 	draw_rect(Rect2(36, 205, 100, 28), Color("#35443e"))

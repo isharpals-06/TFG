@@ -6,6 +6,10 @@ No versioned release has been published.
 
 ### Added
 
+- Causeway walking stays on shore and stones; correct hops land on the selected stone, mistakes return to shore, and completing the pattern reveals a narrow walking path to the gate. Added normal/reduced-motion traversal and save checks.
+
+- Orchard trunks and flanking basin walls now block movement while the central basin opening stays walkable. Added source regression for the sluices, planting, both optional branch returns, and onward waterworks passage.
+
 - High Steps vane pedestals and observatory facade now block movement, with trail-level interaction anchors and map placement. Regression covers both normal and hint-altered vane solutions and walking to the observatory door.
 
 - Crossing altar/trees and ruin clue walls/resonators now block walking. Opening interactions use ground anchors, with old-checkpoint recovery and movement coverage through the medallion approach and arch.

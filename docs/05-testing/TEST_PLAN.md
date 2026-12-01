@@ -75,3 +75,11 @@ The opening regression also starts from an older checkpoint inside the altar, te
 ## High Steps geometry and variant regression
 
 Use the isolated launcher with `-TestScript tests/steps_regression.gd -SuccessMarker 'STEPS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It enters with zero and twelve prior hint uses, verifies variant selection, recovers a pedestal checkpoint, tests collision and floor anchors, reads the bearings, reloads partial alignment, solves both variants, walks to the observatory door, and enters.
+
+## Orchard geometry and branch regression
+
+Use the isolated launcher with `-TestScript tests/orchard_regression.gd -SuccessMarker 'ORCHARD_REGRESSION: PASS'`. It checks old trunk-checkpoint recovery, basin-wall collision, walking through the central opening, initial floor anchors, a closed drawgate, saved sluice alignment, water restoration, seed pickup and planting, garden entry/return, causeway entry/return, and onward waterworks passage. Source and Windows embedded-resource validation passed.
+
+## Causeway traversal regression
+
+Use the isolated launcher with `-TestScript tests/causeway_regression.gd -SuccessMarker 'CAUSEWAY_REGRESSION: PASS'`. It checks water-checkpoint recovery, walking blocked at shore, selecting adjacent stones, landing on the selected stone, partial-save checkpoint accuracy, wrong-choice return, all seven hops, walking the restored path, and entry to the waterworks. Both normal and reduced-motion settings run. Intermediate stone selection positions the traveler near the chosen edge of the current stone; it does not test physical controller input.

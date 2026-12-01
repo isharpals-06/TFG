@@ -1,8 +1,29 @@
 extends RefCounted
 
+const CAUSEWAY_LANDINGS := [Vector2(320,258), Vector2(320,218), Vector2(320,178), Vector2(320,140)]
+
+static func get_walkable_regions(phase: String, flags: Dictionary) -> Array[Rect2]:
+	var regions: Array[Rect2] = []
+	if phase != "reed_causeway":
+		return regions
+	regions.append(Rect2(22, 290, 596, 50))
+	regions.append(Rect2(22, 40, 596, 88))
+	for point in CAUSEWAY_LANDINGS:
+		regions.append(Rect2(point - Vector2(12, 10), Vector2(24, 20)))
+	if flags.get("causeway_solved", false):
+		regions.append(Rect2(308, 110, 24, 200))
+	return regions
+
 # Coordinates use the 640 by 360 room canvas. Each outline describes solid
 # ground-plane space, with a safe floor Y for checkpoints from older builds.
 const ROOMS := {
+	"orchard": {"safe_y": 280.0, "outlines": [
+		[Vector2(22,70), Vector2(65,70), Vector2(78,112), Vector2(40,125), Vector2(22,112)],
+		[Vector2(215,40), Vector2(250,40), Vector2(252,92), Vector2(215,92)],
+		[Vector2(410,40), Vector2(450,40), Vector2(452,106), Vector2(410,106)],
+		[Vector2(208,205), Vector2(285,221), Vector2(285,237), Vector2(208,220)],
+		[Vector2(355,220), Vector2(455,200), Vector2(455,216), Vector2(355,237)]
+	]},
 	"high_steps": {"safe_y": 280.0, "outlines": [
 		[Vector2(98,174), Vector2(130,174), Vector2(132,218), Vector2(98,218)],
 		[Vector2(250,165), Vector2(280,165), Vector2(282,208), Vector2(250,208)],
@@ -60,7 +81,12 @@ static func get_polygons(phase: String) -> Array[PackedVector2Array]:
 		polygons.append(PackedVector2Array(outline))
 	return polygons
 
-static func recover_position(phase: String, point: Vector2) -> Vector2:
+static func recover_position(phase: String, point: Vector2, flags: Dictionary = {}) -> Vector2:
+	if phase == "reed_causeway":
+		for region in get_walkable_regions(phase, flags):
+			if region.has_point(point):
+				return point
+		return Vector2(320, 310)
 	for polygon in get_polygons(phase):
 		for offset in [Vector2.ZERO, Vector2(0,-6), Vector2(0,6), Vector2(-6,0), Vector2(6,0)]:
 			if Geometry2D.is_point_in_polygon(point + offset, polygon):

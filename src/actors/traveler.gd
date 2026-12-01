@@ -18,6 +18,7 @@ signal moved(direction: Vector2)
 
 var facing := Vector2.DOWN
 var movement_enabled := true
+var walkable_regions: Array[Rect2] = []
 var camera_reference: Camera2D
 var _anim_time := 0.0
 var _traversal_active := false
@@ -48,9 +49,18 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = Vector2.ZERO
 		_inspect_time = maxf(0.0, _inspect_time - delta)
+	var previous_position := global_position
 	move_and_slide()
 	global_position.x = clampf(global_position.x, movement_bounds.position.x, movement_bounds.end.x)
 	global_position.y = clampf(global_position.y, movement_bounds.position.y, movement_bounds.end.y)
+	if not walkable_regions.is_empty():
+		var on_ground := false
+		for region in walkable_regions:
+			if region.has_point(global_position):
+				on_ground = true
+				break
+		if not on_ground:
+			global_position = previous_position
 	queue_redraw()
 
 func inspect_at(point: Vector2) -> void:
