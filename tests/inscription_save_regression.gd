@@ -87,7 +87,7 @@ func check_ending_layout() -> void:
 	var labels := 0
 	var previous_bottom := 0.0
 	for child in current_scene.get_children():
-		if child is Label:
+		if child is Label and child.is_visible_in_tree():
 			var bounds: Rect2 = child.get_global_rect()
 			check(Rect2(0, 0, 320, 148).encloses(bounds), "Ending text must fit above its return button")
 			check(absf(bounds.get_center().x - 160.0) < 0.5, "Ending text must stay centered")

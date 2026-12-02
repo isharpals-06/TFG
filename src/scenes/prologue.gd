@@ -89,6 +89,8 @@ var journal_scroll: ScrollContainer
 var journal_scroll_remainder := 0.0
 var hint_panel: PanelContainer
 var pause_panel: PanelContainer
+var pause_save_warning: Label
+var pause_tween: Tween
 var inventory_panel: PanelContainer
 var inventory_description_label: Label
 var pending_pickup_id := ""
@@ -153,8 +155,10 @@ func _ready() -> void:
 	RunState.inventory_changed.connect(_update_hud)
 	RunState.hint_echo_changed.connect(_on_hint_echo_changed)
 	RunState.input_device_changed.connect(_on_input_device_changed)
+	RunState.save_status_changed.connect(_on_save_status_changed)
 	_update_hud()
 	_update_objective()
+	_set_status(status_text)
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -3072,10 +3076,18 @@ func _open_pause_menu() -> void:
 	save_and_leave.pressed.connect(_save_and_return_to_title)
 	column.add_child(save_and_leave)
 	column.add_child(_new_label("%s  close" % _action_mark("ui_cancel"), 6, Color("#94a39e"), Vector2.ZERO, Vector2.ZERO))
+	pause_save_warning = Label.new()
+	pause_save_warning.add_theme_font_size_override("font_size", 9 if RunState.settings.get("large_text", false) else 7)
+	pause_save_warning.add_theme_color_override("font_color", Color("#eed0a1"))
+	pause_save_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_save_warning.size.x = 190
+	pause_save_warning.text = "Save failed. Your progress is still here. Resume, or try saving again."
+	pause_save_warning.visible = not RunState.last_save_error.is_empty()
+	column.add_child(pause_save_warning)
 	hud.add_child(pause_panel)
 	resume.grab_focus()
-	var tween := create_tween()
-	tween.tween_property(pause_panel, "position:y", 49.0, _motion_duration(0.22)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	pause_tween = create_tween()
+	pause_tween.tween_property(pause_panel, "position:y", 16.0 if pause_save_warning.visible else 49.0, _motion_duration(0.22)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _close_pause_menu() -> void:
 	var panel := pause_panel
@@ -3090,8 +3102,10 @@ func _close_pause_menu() -> void:
 	)
 
 func _save_and_return_to_title() -> void:
-	RunState.set_journey_active(false)
 	RunState.save_game()
+	if not RunState.last_save_error.is_empty():
+		return
+	RunState.set_journey_active(false)
 	get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn")
 
 func _animate_journal_signal() -> void:
@@ -3120,6 +3134,17 @@ func _set_status(message: String) -> void:
 	status_text = message
 	if status_label != null:
 		status_label.text = message
+		if not RunState.last_save_error.is_empty():
+			status_label.text += "\nProgress not saved. Pause and try saving again."
+
+func _on_save_status_changed(_succeeded: bool) -> void:
+	_set_status(status_text)
+	if is_instance_valid(pause_panel) and is_instance_valid(pause_save_warning):
+		pause_save_warning.visible = not RunState.last_save_error.is_empty()
+		if pause_save_warning.visible:
+			if is_instance_valid(pause_tween) and pause_tween.is_running():
+				pause_tween.kill()
+			pause_panel.position.y = 16
 
 func _update_objective() -> void:
 	if objective_label == null:

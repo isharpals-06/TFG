@@ -20,7 +20,13 @@ Take item → add if a slot is free → otherwise open the exchange panel → pr
 
 ## Save
 
+The ending displays any unresolved save failure carried from the reveal. Its Return to title retries the save and remains on the ending on failure, preserving the live reveal until a successful retry.
+
 Persistent state → JSON version 3 in Godot's per-user data directory. Writes use a temporary file and a `.bak` fallback. Autosave runs every 30 seconds during active play and state-changing interactions save immediately. Continue restores the current area and bounded player position, falling back to story progress for invalid checkpoints.
+
+The writer stores/flushes the temporary JSON, checks the write error and reads back identical contents before rotating the previous healthy primary and promoting the temporary file. These filesystem phases are separate methods; failure records `last_save_error` and emits `save_status_changed(false)`. Success clears the error and emits true. This runtime status is not part of the save schema. The journey keeps a failure reminder alongside authored feedback; the pause panel offers Resume and another Save and return attempt. Failed Save and return stays in the live journey.
+
+The interrupted-save harness pauses a test subclass immediately after each real filesystem phase, terminates that specific process, then starts an unmodified fresh autoload to load and Continue. Verified temporary and rotated states restore the complete previous snapshot; promoted states restore the complete new snapshot. This exercises three replacement boundaries, not power loss or every possible interruption inside a filesystem operation.
 
 Room arrival → update destination collision/recover a safe floor position → `RunState.commit_room_checkpoint` applies the checkpoint and related branch/reached/variant flags → save one complete arrival record. All nineteen doorway/return methods use this grouped commit. A close around the transition can restore its previous committed source or its complete destination; it must not observe a reached room without the hint variant selected for that entry.
 

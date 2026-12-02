@@ -1,6 +1,7 @@
 extends Control
 
 const MEDALLION: Texture2D = preload("res://design/assets/app_icon.png")
+var save_warning: Label
 
 func _ready() -> void:
 	var large: bool = RunState.settings.get("large_text", false)
@@ -27,12 +28,31 @@ func _ready() -> void:
 		if kind == "focus":
 			style.draw_center = false
 		button.add_theme_stylebox_override(kind, style)
-	button.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn"))
+	button.pressed.connect(_return_to_title)
 	add_child(button)
 	button.update_minimum_size()
 	button.size = Vector2(140, 20)
 	button.grab_focus()
+	save_warning = Label.new()
+	save_warning.add_theme_font_size_override("font_size", 8 if large else 7)
+	save_warning.add_theme_color_override("font_color", Color("#eed0a1"))
+	save_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_warning.text = "Progress not saved. Keep this window open and retry."
+	add_child(save_warning)
+	save_warning.update_minimum_size()
+	save_warning.position = Vector2(18, 168)
+	save_warning.size = Vector2(284, 12)
+	RunState.save_status_changed.connect(_on_save_status_changed)
+	_on_save_status_changed(RunState.last_save_error.is_empty())
 	queue_redraw()
+
+func _on_save_status_changed(_succeeded: bool) -> void:
+	save_warning.visible = not RunState.last_save_error.is_empty()
+
+func _return_to_title() -> void:
+	RunState.save_game()
+	if RunState.last_save_error.is_empty():
+		get_tree().change_scene_to_file("res://src/scenes/main_menu.tscn")
 
 func _add_centered_text(text: String, bounds: Rect2, font_size: int, color: Color) -> void:
 	var label := Label.new()

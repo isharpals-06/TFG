@@ -1,5 +1,13 @@
 # Test Plan
 
+## Save failure and forced termination
+
+Failure coverage also carries an unsuccessful reveal-save into the ending, checks its warning and Return retry in both text sizes, and verifies that retry preserves the ending flag and journal message before leaving.
+
+Use the isolated launcher with `-TestScript tests/save_failure_regression.gd -SuccessMarker 'SAVE_FAILURE_REGRESSION: PASS' -MaxFrames 6000`, optionally adding Windows `-Pack`. A real directory obstruction prevents opening the temporary save path. In both text sizes, Save and return must retain the live journey, show an unclipped warning, preserve healthy primary/backup bytes, allow Resume and persist previously unwritten progress after removing the obstruction. Expected `Could not open the temporary save file` warnings are part of this check.
+
+Run `powershell -ExecutionPolicy Bypass -File scripts/test_interrupted_save.ps1`, optionally with `-Pack 'build/The Forgotten World.exe'`. Its test subclass pauses after real temporary-file verification, backup rotation and primary promotion. The harness observes the specific live child's marker, terminates that process and starts a fresh verifier. Inventory, selection, puzzle state, hint counters, checkpoint, paired ending/journal data and title Continue must recover as a coherent old/new snapshot. All APPDATA and process markers are isolated; failure retains logs and success cleans a verified temporary directory. Three forced boundary terminations do not simulate power loss, an interruption inside a filesystem call, a full disk or another computer.
+
 ## Multiple events in one frame
 
 Run the isolated launcher with `-TestScript tests/input_dispatch_regression.gd -SuccessMarker 'INPUT_DISPATCH_REGRESSION: PASS' -MaxFrames 6000`, adding the Windows `-Pack` argument when validating an export. A deliberate press, keyboard echo, unrelated key, controller-stick updates and releases arrive before the next frame. Puzzle turns, camera turns/zoom/snap, panel opening/closing and all three hint shortcuts must respond once; each hint charges the expected cost once. Controller and remapped-key activation also receive burst checks. This reproduced multiple turns and immediate panel closures before event-specific dispatch was implemented; it is synthetic event evidence, not a physical hardware review.

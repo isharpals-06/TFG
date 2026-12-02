@@ -5,6 +5,7 @@ signal clue_recorded(clue_id: String)
 signal hint_echo_changed(value: int)
 signal setting_changed(setting_name: String, value: Variant)
 signal input_device_changed(device: String)
+signal save_status_changed(succeeded: bool)
 
 const SAVE_PATH := "user://forgotten_world_save.json"
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
@@ -52,6 +53,7 @@ var seconds_played: float = 0.0
 var seconds_since_autosave: float = 0.0
 var _save_action_depth := 0
 var _save_action_pending := false
+var last_save_error := ""
 var settings: Dictionary = {
 	"ambient_audio": true,
 	"reduced_motion": false,
@@ -538,17 +540,34 @@ func _write_save_game() -> void:
 		"settings": settings,
 		"input_bindings": input_bindings
 	}
+	last_save_error = ""
+	if not _store_temporary_save(JSON.stringify(data)) or not _rotate_previous_save() or not _promote_temporary_save():
+		save_status_changed.emit(false)
+		return
+	save_status_changed.emit(true)
+
+func _save_failure(message: String) -> bool:
+	last_save_error = message
+	push_warning(message)
+	return false
+
+func _store_temporary_save(text: String) -> bool:
 	var temporary_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if file == null:
-		push_warning("Could not open the temporary save file.")
-		return
-	file.store_string(JSON.stringify(data))
+		return _save_failure("Could not open the temporary save file.")
+	file.store_string(text)
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
+	if write_error != OK or FileAccess.get_file_as_string(temporary_path) != text:
+		return _save_failure("Could not verify the temporary save file.")
+	return true
+
+func _rotate_previous_save() -> bool:
 	var absolute_save := ProjectSettings.globalize_path(SAVE_PATH)
 	var absolute_backup := ProjectSettings.globalize_path(SAVE_PATH + ".bak")
-	var absolute_temporary := ProjectSettings.globalize_path(temporary_path)
+	var absolute_temporary := ProjectSettings.globalize_path(SAVE_PATH + ".tmp")
 	if FileAccess.file_exists(SAVE_PATH):
 		var existing_data := _read_supported_save(SAVE_PATH)
 		if not existing_data.is_empty():
@@ -557,15 +576,21 @@ func _write_save_game() -> void:
 			var backup_error := DirAccess.rename_absolute(absolute_save, absolute_backup)
 			if backup_error != OK:
 				DirAccess.remove_absolute(absolute_temporary)
-				push_warning("Could not rotate the previous save to its backup.")
-				return
+				return _save_failure("Could not rotate the previous save to its backup.")
 		else:
 			DirAccess.remove_absolute(absolute_save)
+	return true
+
+func _promote_temporary_save() -> bool:
+	var absolute_save := ProjectSettings.globalize_path(SAVE_PATH)
+	var absolute_backup := ProjectSettings.globalize_path(SAVE_PATH + ".bak")
+	var absolute_temporary := ProjectSettings.globalize_path(SAVE_PATH + ".tmp")
 	var save_error := DirAccess.rename_absolute(absolute_temporary, absolute_save)
 	if save_error != OK:
 		if not FileAccess.file_exists(SAVE_PATH) and FileAccess.file_exists(SAVE_PATH + ".bak"):
 			DirAccess.rename_absolute(absolute_backup, absolute_save)
-		push_warning("Could not replace the local save file.")
+		return _save_failure("Could not replace the local save file.")
+	return true
 
 func load_game() -> bool:
 	var parsed := _read_save_data(true)
