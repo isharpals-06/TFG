@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Added a local creator playtest ZIP builder with a guide without story spoilers, a blank feedback form, executable build identification, rights/provenance files and inner/outer checksums. It verifies extraction and standalone startup with isolated saves before replacing an existing ZIP. Player-facing guide/form copies use Windows text filenames; source templates stay in the documentation tree.
+
 - Corrected objectives that sent players back to unread clues after their puzzle was already solved. Completed stages now lead to the next mechanism, reward or open route; the cistern's unread measuring drawer stays discoverable. High Steps guidance distinguishes its optional cairn from the open door, and post-ending hints refer to Notes/Pause instead of an unavailable inscription action. No observations are awarded or puzzle state changed by this guidance.
 
 - Archive lenses now have glass/brass stands, north/index marks, alignment slits and focus corners. A shore rubbing repeats the ceiling's morning/window, washing-cup and evening/book duties; optional older grooves appear on separate plates. The selected lens's current bearing stays upright in the header, and prompts expose inspect/turn. Reading the rubbing refreshes the objective; a completed alignment points to the open route even if its clue was not read.

@@ -60,6 +60,14 @@ powershell -ExecutionPolicy Bypass -File scripts/test_windows_package.ps1
 
 The check verifies the manifest, copies only the executable into a fresh temporary folder, starts that copied executable headlessly with isolated APPDATA, and requires a clean exit within 30 seconds. It retains logs on failure and removes its temporary files on success. It does not open a visible window, simulate playing, or prove compatibility with another Windows computer.
 
+## Local creator playtest package
+
+The checked local ZIP currently has SHA-256 `fb9784e371e48be66a5ecfbc7dab7ad8880fba67ac43d51044965c8007deaf0e`, containing executable `e3117ed3fa8e70e94f5d04fec4b242cd48bac74df08ba98f76403293a589883c` (build ID `e3117ed3fa8e70e9`). Initial creation and subsequent replacement passed extraction, file verification and isolated standalone startup. The ZIP is an ignored local artifact, not a hosted release.
+
+Run `powershell -ExecutionPolicy Bypass -File scripts/package_playtest.ps1` after a successful export. The default output is `build/creator-playtest/The Forgotten World - Creator Playtest.zip`, with an adjacent `.zip.sha256` checksum. The executable is identified by its SHA-256 rather than an assumed Git revision. The script checks the export manifest and copied executable, includes only seven named files in one folder, extracts the candidate ZIP, verifies every payload hash, and launches a copy of the extracted executable with isolated APPDATA through the existing startup check. Only then does it replace an earlier ZIP. Staging files are retained on failure; successful cleanup is restricted to the script's own temporary directory.
+
+The ZIP includes the executable, `START_HERE.txt`, a blank `FEEDBACK.txt`, `BUILD_INFO.txt`, asset provenance, the existing reserved-rights notice and an inner checksum manifest. The guide and feedback form use text filenames so they open with standard Windows text apps; their source templates remain Markdown in `docs/`. It includes no project checkout, editor installation, player save or story walkthrough. The guide has verified default bindings and the configured Windows save-folder convention. Feedback is a local file; nothing is submitted automatically. Packaging is preparation for creator review, not release approval or first-play evidence.
+
 ## Release preparation
 
 1. Finish the 2–3 hour route and final art/audio.

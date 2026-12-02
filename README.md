@@ -6,7 +6,7 @@ An isometric exploration and puzzle adventure about a silent traveler, a sleepin
 
 The project is in active development. The current main route connects the crossing, first ruins, orchard, old waterworks, empty quarter, archive, map chamber, reflection gallery, bell garden, highland refuge, highland steps, and observatory, where a chart-led astrolabe and five linked signal lanterns open the way to the inscription cliffhanger. The weather ledger in the opened drawer is optional. The waterworks gate also requires a saved nine-piece channel-routing board. The map chamber adds a saved spring-bridge-village tracing puzzle and an optional ledger about valley flood seasons. Solving the Archive also opens a return to the village well, where a new optional reflection clue appears. Restoring the village households reveals a required departure-model planning puzzle and opens an optional west-house reading room with a three-marker puzzle, three drawing clues, and local history records. Restoring water in the waterworks opens a lower cistern with a saved four-turn valve pattern and a water-sharing ledger; the village gate stays available. Restoring orchard water opens an optional reed causeway; planting the pale seed opens an optional hidden garden. The title menu includes an About & Credits page that links players to detailed asset provenance. Core movement, interaction, journal, hints, local saving, settings, a small keepsake inventory, and procedural ambience are implemented.
 
-The current route is shorter than the intended 2–3 hour experience. Character animation and audio still need production passes. An automated route check reaches the ending and restores it through Continue; a complete manual playthrough and release review remain open. The local Windows export under `build/` is not a finished release.
+The 2–3 hour first-play target remains unverified. Artwork, character animation and audio still need broader production review. Automated routes reach the ending and restore it through Continue; a complete manual playthrough and release review remain open. The local Windows export under `build/` is not a finished release.
 
 ## Creative direction
 
@@ -32,10 +32,16 @@ The current route is shorter than the intended 2–3 hour experience. Character 
 - Three records from separate locations unlock a saved village-well sequence about the valley's final gathering.
 - Main-route highland refuge between the bell garden and High Steps, with its own atmosphere, guest book, keeper's notes, and safe route back or onward.
 - Beth's three hint levels; repeated use adds an escalating visual echo that changes her color and the ending image.
-- A four-frame traveler walk animation that turns left/right with movement, plus Beth's four expressive faces, subtle floating, nearby-object investigations, and discovery reactions with reduced-motion support.
+- Front/rear traveler idle poses and four-frame walking cycles follow view-relative movement, with distinct Moss/Mist cloth palettes; Beth has four expressive faces, subtle floating, nearby-object investigations and discovery reactions with reduced-motion support.
 - Scrollable clue journal, save/resume at the current room and position, playtime tracking that pauses in menus, and autosave.
 - Reduced camera motion, larger text, ambient-audio toggle, and remappable movement, interaction, journal, inventory, pause, and camera controls. Context prompts follow the last-used device and name controller buttons and stick directions.
 - Procedural ambient layers with crossfaded area changes, quiet area-specific chord motifs, and event chimes; original generated backgrounds for the title, twelve main locations, optional garden, causeway, reading room, and lower cistern, plus Beth's four-pose expression sheet.
+
+## Creator playtest package
+
+After exporting the local Windows executable, run `powershell -ExecutionPolicy Bypass -File scripts/package_playtest.ps1`. It creates `build/creator-playtest/The Forgotten World - Creator Playtest.zip` with the game, a guide without story spoilers, a blank feedback form, build identification, asset credits, rights notice and checksums. It extracts the candidate archive, verifies its inventory and file hashes, and checks standalone startup with isolated save data before replacing an existing package. This is a local creator-review artifact; no release is published by the script.
+
+The [player guide](docs/06-operations/PLAYTEST_GUIDE.md) explains controls and saves. The [feedback form](docs/05-testing/PLAYTEST_FEEDBACK.md) records first-play timing, comprehension, presentation and input issues without supplying puzzle answers.
 
 ## Run the project
 
