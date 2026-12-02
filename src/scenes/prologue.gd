@@ -10,6 +10,7 @@ const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
 const CHANNEL_BOARD_ART := preload("res://src/art/channel_board_art.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const SIGNAL_LANTERN_ART := preload("res://src/art/signal_lantern_art.gd")
+const BELL_COURT_ART := preload("res://src/art/bell_court_art.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
@@ -105,6 +106,8 @@ var _water_motion_time := 0.0
 var bridge_party := 0
 var focused_channel_tile := -1
 var focused_signal_lantern := -1
+var _ringing_court_bell := -1
+var _bell_pull_time := 0.0
 var cistern_pour_source := -1
 var _collision_phase := ""
 var _room_obstacles: StaticBody2D
@@ -163,6 +166,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_room_collision()
+	if _bell_pull_time > 0.0:
+		_bell_pull_time = 0.0 if RunState.settings.get("reduced_motion", false) else maxf(0.0, _bell_pull_time - delta)
+		queue_redraw()
 	if journal_panel != null and not journal_place_picker.get_popup().visible:
 		var axis := Input.get_axis("move_up", "move_down")
 		if axis == 0.0:
@@ -771,10 +777,8 @@ func _get_targets() -> Array[Dictionary]:
 		if not RunState.story_flags.get("bell_bench_seen", false):
 			bell_targets.append({"id": "bell_bench", "name": "the little stone bench", "position": Vector2(120, 285)})
 		if not RunState.story_flags.get("bell_court_solved", false):
-			bell_targets.append({"id": "court_bell_0", "name": "the first hanging bell", "position": Vector2(148, 213)})
-			bell_targets.append({"id": "court_bell_1", "name": "the second hanging bell", "position": Vector2(267, 213)})
-			bell_targets.append({"id": "court_bell_2", "name": "the third hanging bell", "position": Vector2(395, 213)})
-			bell_targets.append({"id": "court_bell_3", "name": "the last hanging bell", "position": Vector2(520, 213)})
+			for index in range(4):
+				bell_targets.append({"id": "court_bell_%d" % index, "name": ["the first hanging bell", "the second hanging bell", "the third hanging bell", "the last hanging bell"][index], "position": BELL_COURT_ART.pull_anchor(index)})
 		else:
 			bell_targets.append({"id": "bell_door", "name": "the path beyond the bell garden", "position": Vector2(582, 222)})
 		if not RunState.story_flags.get("bell_keeper_names_seen", false):
@@ -2041,6 +2045,9 @@ func _rotate_gallery_mirror(which: String) -> void:
 	queue_redraw()
 
 func _ring_court_bell(index: int) -> void:
+	_ringing_court_bell = index
+	_bell_pull_time = 0.0 if RunState.settings.get("reduced_motion", false) else 0.45
+	queue_redraw()
 	var note: String = BELL_SEQUENCE[index]
 	if not RunState.story_flags.get("bell_mural_seen", false):
 		Soundscape.play_event("bell_" + note)
@@ -3847,19 +3854,11 @@ func _draw_gallery_mirror(pos: Vector2, name: String) -> void:
 
 func _draw_bell_court() -> void:
 	_draw_lane_steps(Vector2(59, 293))
-	var bell_positions := [Vector2(148, 112), Vector2(267, 112), Vector2(395, 112), Vector2(520, 112)]
-	for index in range(bell_positions.size()):
-		_draw_court_bell(bell_positions[index], index)
-	draw_rect(Rect2(300, 145, 40, 18), Color("#5d695f"))
-	draw_rect(Rect2(304, 148, 32, 12), Color("#3e4c49"))
 	var progress := int(RunState.puzzle_progress.get("bell_sequence", 0))
 	var sequence := _current_bell_sequence()
-	for beat in range(sequence.size()):
-		var mark := Vector2(305 + 7 * beat, 154)
-		if beat < progress:
-			_draw_symbol(mark, sequence[beat], Color("#dce8cf"))
-		else:
-			draw_rect(Rect2(mark + Vector2(-2, 3), Vector2(5, 1)), Color("#aaa78b"))
+	BELL_COURT_ART.draw_court(self, sequence, progress, _ringing_court_bell, sin(PI * _bell_pull_time / 0.45))
+	for index in range(4):
+		_draw_court_bell(BELL_COURT_ART.mark_position(index), index)
 	if RunState.story_flags.get("bell_court_solved", false):
 		_draw_arch(Vector2(582, 174), true)
 		draw_line(Vector2(535, 174), Vector2(550, 174), Color("#aed4c8"), 1.0)

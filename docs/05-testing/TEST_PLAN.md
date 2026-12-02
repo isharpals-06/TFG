@@ -1,5 +1,9 @@
 # Test Plan
 
+## Bell Court presentation response
+
+The existing `tests/bells_regression.gd` check (`BELLS_REGRESSION: PASS`) also verifies that a normal-motion ring starts a short pull response and that it settles, while Reduced motion leaves the pull still. Both normal/fifth-echo variants retain wrong-input recovery, saved partial progress, completion and the refuge exit. These checks do not establish the relief's visual readability; use rendered review at the carving and pull approaches for that evidence.
+
 ## Save failure and forced termination
 
 Failure coverage also carries an unsuccessful reveal-save into the ending, checks its warning and Return retry in both text sizes, and verifies that retry preserves the ending flag and journal message before leaving.

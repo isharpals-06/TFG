@@ -37,6 +37,14 @@ func run() -> void:
 		await interact("bell_bench", true)
 		await interact("bell_keeper_names", true)
 		await interact("court_bell_2")
+		check(room._bell_pull_time > 0.0, "Normal motion must give a brief visible rope-pull response")
+		for frame in range(40):
+			await process_frame
+		check(room._bell_pull_time == 0.0, "Bell pull response must settle without a continuing animation")
+		state.settings["reduced_motion"] = true
+		await interact("court_bell_2")
+		check(room._bell_pull_time == 0.0, "Reduced motion must keep bell pulls still")
+		state.settings["reduced_motion"] = false
 		check(state.puzzle_progress.get("bell_sequence", 0) == 0, "Wrong first bell must reset safely")
 		await interact("court_bell_0")
 		await interact("court_bell_1")

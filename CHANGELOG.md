@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Bell Court now has a readable caller relief at the carving approach, with every caller visible before playing, progress notches and a distinct fifth-call inset for the hint-altered route. Marked pull ropes connect the reachable controls to their hanging bells. A brief rope response settles after ringing and remains still with Reduced motion.
+
 - Save writes now verify temporary-file contents before rotating healthy saves and report failure to the journey UI. A failed Save and return keeps the live journey open with a readable warning and retry path. Added real filesystem-obstruction checks and a harness that terminates a writer after temporary verification, backup rotation or primary promotion, then restores Continue in a fresh process.
 
 - Observatory signals now use brass fixtures, numbered stone bases, visibly open/lit versus slatted/closed shutters, a return linkage and a larger pattern plate. Focus corners replace the overlapping target marker; Beth waits on the clear side of the selected shutter as the camera turns and returns to following afterward.
