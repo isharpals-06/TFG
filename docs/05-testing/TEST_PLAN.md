@@ -1,5 +1,11 @@
 # Test Plan
 
+## Controller devices and complete controller journey
+
+Use `-TestScript tests/controller_device_regression.gd -SuccessMarker 'CONTROLLER_DEVICE_REGRESSION: PASS' -MaxFrames 12000` with the isolated launcher and optional Windows `-Pack`. It checks mapping acceptance on devices 0/1/3, real injected movement/menu events on 1/3 in both text sizes, footer width, and a device-three remap reloaded and used to examine a clue from all three IDs. The replaced button must stop examining; resetting controls must restore slot-independent defaults. These events are synthetic and do not simulate physical reconnection or hardware.
+
+Use `-TestScript tests/controller_journey_regression.gd -SuccessMarker 'CONTROLLER_JOURNEY_AUDIT: PASS' -MaxFrames 60000` for device-three stick/button events across the twelve-room/four-angle main route. All eighteen journey actions, panel opening/cancellation, journal scrolling, ending Return and title Continue are exercised without keyboard input. The inherited route uses known solutions and generated paths. It does not establish physical controller drivers, dead-zone comfort, hardware disconnection behavior or human first-play duration.
+
 ## Full custom-keyboard journey and prompt coverage
 
 Use `scripts/test_garden.ps1 -TestScript tests/custom_controls_journey_regression.gd -SuccessMarker 'CUSTOM_CONTROLS_JOURNEY_AUDIT: PASS' -MaxFrames 60000`, optionally with Windows `-Pack`. Every remappable action receives a unique F1–F18 binding, which reloads before play. Movement, run, interactions and camera commands use injected `InputEventKey` events across twelve main areas and four orientations; inventory/journal/pause open and close in each area, hints are checked in the ten later areas after Beth wakes, and custom movement scrolls accumulated journal text. Ending Return and title Continue use default menu keys. All eighteen bindings must survive Continue. The route uses known solutions and generated walking paths; this proves event integration, not physical devices, OS shortcut handling, human usability or first-play duration.

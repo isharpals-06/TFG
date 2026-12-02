@@ -540,7 +540,13 @@ func _update_action_prompts() -> void:
 		if RunState.story_flags.get("beth_awake", false):
 			journal_hint_label.text += "  %s  HINTS" % _action_mark("hints")
 	if is_instance_valid(controls_label):
-		controls_label.text = "MOVE %s/%s/%s/%s   RUN %s   LOOK %s   PAUSE %s" % [_action_mark("move_left"), _action_mark("move_right"), _action_mark("move_up"), _action_mark("move_down"), _action_mark("run"), _action_mark("examine"), _action_mark("pause")]
+		var marks: Array[String] = []
+		for action in ["move_left","move_right","move_up","move_down"]:
+			marks.append(_action_mark(action))
+		var movement := "/".join(marks)
+		if marks == ["Left Stick Left","Left Stick Right","Left Stick Up","Left Stick Down"]:
+			movement = "Left stick"
+		controls_label.text = "MOVE %s   RUN %s   LOOK %s   PAUSE %s" % [movement,_action_mark("run"),_action_mark("examine"),_action_mark("pause")]
 
 func _motion_duration(seconds: float) -> float:
 	return 0.0 if bool(RunState.settings.get("reduced_motion", false)) else seconds

@@ -3,6 +3,7 @@
 ## Implemented in the prototype
 
 - Keyboard and controller defaults for movement and core actions.
+- Controller bindings accept any device slot, including loaded remaps. The default controller footer groups movement as Left stick so Run/Look/Pause stay visible in larger text; custom movement button labels remain explicit.
 - Journey actions respond to their triggering event. Concurrent stick/key events, releases and keyboard echo do not replay a puzzle turn, camera command or panel toggle; hint shortcuts charge once per deliberate press.
 - Remapping for movement, run, examine, take, activate, keepsakes, journal, hints, pause, camera turns, zoom, and camera snap.
 - Controls shows keyboard and controller bindings together, scrolls focused rows into view, and offers Reset controls for both devices. Reset preserves journey progress. Escape/controller East cancels menu subpages and save-replacement confirmation; cancelling a key capture retains the existing binding.

@@ -178,6 +178,8 @@ func _event_from_binding(binding: Dictionary) -> InputEvent:
 			return key_event if key_event.physical_keycode != 0 else null
 		"joy_button":
 			var button_event := InputEventJoypadButton.new()
+			# Bindings follow the player's controller, not a fixed connection slot.
+			button_event.device = -1
 			button_event.button_index = int(binding.get("code", -1))
 			return button_event if button_event.button_index >= 0 else null
 		_:
@@ -293,11 +295,13 @@ func _add_action(action_name: String, key_codes: Array, axes: Array = [], button
 		InputMap.action_add_event(action_name, key_event)
 	for axis_setting in axes:
 		var motion := InputEventJoypadMotion.new()
+		motion.device = -1
 		motion.axis = axis_setting[0]
 		motion.axis_value = axis_setting[1]
 		InputMap.action_add_event(action_name, motion)
 	for button_index in buttons:
 		var button := InputEventJoypadButton.new()
+		button.device = -1
 		button.button_index = button_index
 		InputMap.action_add_event(action_name, button)
 

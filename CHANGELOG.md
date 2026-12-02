@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Controller bindings now accept any device slot for defaults, menu actions and loaded remaps, fixing input ignored outside device zero. The default controller footer uses one Left stick movement label so Run/Look/Pause remain visible with larger text. Added nonzero-device movement/menu/remap checks and a full device-three controller journey through ending/Continue.
+
 - Filled missing/stale prompts for the channel board, departure model, signal lanterns, measuring vessels, reading-room drawings and Archive entries; the first open gate now shows Enter at its current approach. Puzzle reminders stay concise while Notes retains full rules. Channel framing fits the board/troughs above messages when space permits, with Beth beside the view. Added a complete custom-keyboard event journey and sampled prompt coverage across sixteen areas.
 
 - Bell Court now has a readable caller relief at the carving approach, with every caller visible before playing, progress notches and a distinct fifth-call inset for the hint-altered route. Marked pull ropes connect the reachable controls to their hanging bells. A brief rope response settles after ringing and remains still with Reduced motion.
