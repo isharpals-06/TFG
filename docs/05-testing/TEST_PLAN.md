@@ -170,6 +170,10 @@ Use the isolated launcher with `-TestScript tests/camera_journey_regression.gd -
 
 A rendered review at the village departure lever reproduced a larger-text overlap: feet at viewport Y=138 with messages starting at Y=129. HUD-aware camera framing moved the feet above the panel. Captures at all four angles confirmed upright actors at this location. The scenery rotates as a flat painted room; these controls do not provide new rendered sides of buildings.
 
+## Cistern measuring-station presentation
+
+Use the isolated launcher with `-TestScript tests/measure_regression.gd -SuccessMarker 'MEASURE_REGRESSION: PASS' -MaxFrames 12000`, optionally adding the Windows `-Pack` argument. Besides water conservation, capacity, state-aware recovery, reset/save, reward discovery and return, it checks vessel focus and live numeric readings at all three approaches, four orientations and both motion settings. Beth must settle clear of all three vessels, inside the viewport and between HUD bands; the traveler must stay above messages. Hint panels/completion release the observation point. Both text sizes must fit the readings plus selected-source caption in the header. These checks do not establish every zoom, intermediate camera angle or physical input.
+
 ## Offline credits regression
 
 Use the isolated launcher with `-TestScript tests/credits_regression.gd -SuccessMarker 'CREDITS_REGRESSION: PASS'`, adding the Windows `-Pack` argument to verify the packaged Markdown resource. It opens asset and engine notice pages, checks the current provenance entries, complete engine license texts and component copyright owners, scrolls each page with joypad events, and cancels back through About to the title. Normal and large-text menu buttons must fit and not overlap, including a title with Continue. This checks content availability and synthetic controls, not a final rights review or physical controller.

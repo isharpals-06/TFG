@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Cistern measuring vessels now have glass bodies, brass bands, handles, level notches and readable amount/capacity labels, plus a bench, opening reward drawer and refill spout. Focus corners replace the overhead marker; Beth observes from beside the station. The header repeats live amounts and the selected source while nearby, keeping readings upright through camera turns; the prompt names the destination capacity. Pour rules and interaction positions are unchanged.
+
 - Traveler now uses matching rear idle/walking artwork when facing away, including camera turns and inspection. Reduced motion keeps a correctly facing still pose. Mist selectively recolors the mantle to cool slate while retaining skin/leather colors. Native-size pose reviews and 48 directional cases cover this pass; generated artwork prompts/provenance and Godot-generated UID sidecars are retained in source control.
 
 - Controller bindings now accept any device slot for defaults, menu actions and loaded remaps, fixing input ignored outside device zero. The default controller footer uses one Left stick movement label so Run/Look/Pause remain visible with larger text. Added nonzero-device movement/menu/remap checks and a full device-three controller journey through ending/Continue.

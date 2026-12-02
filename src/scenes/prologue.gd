@@ -12,6 +12,7 @@ const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
 const SIGNAL_LANTERN_ART := preload("res://src/art/signal_lantern_art.gd")
 const BELL_COURT_ART := preload("res://src/art/bell_court_art.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
+const MEASURING_VESSELS_ART := preload("res://src/art/measuring_vessels_art.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
 const RUINS_BACKGROUND: Texture2D = preload("res://design/assets/first_ruins.png")
@@ -106,6 +107,7 @@ var _water_motion_time := 0.0
 var bridge_party := 0
 var focused_channel_tile := -1
 var focused_signal_lantern := -1
+var focused_measure_vessel := -1
 var _ringing_court_bell := -1
 var _bell_pull_time := 0.0
 var cistern_pour_source := -1
@@ -378,13 +380,13 @@ func _frame_traveler(delta: float) -> void:
 	var bottom := viewport_size.y - 36.0
 	if is_instance_valid(hud_messages):
 		bottom = minf(bottom, hud_messages.get_global_rect().position.y - 5.0)
-	# Fit the whole channel board where the chosen view has enough room for it.
-	# Quarter turns can make the board taller than the available reading area.
-	if focused_channel_tile >= 0:
+	# Fit the focused station where the chosen view has enough room for it.
+	# Quarter turns can make a station taller than the available reading area.
+	if focused_channel_tile >= 0 or focused_measure_vessel >= 0:
 		_refresh_beth_observation()
 		var focus_bounds := Rect2()
 		var first := true
-		var board: Rect2 = CHANNEL_BOARD_ART.VIEW_BOUNDS
+		var board: Rect2 = CHANNEL_BOARD_ART.VIEW_BOUNDS if focused_channel_tile >= 0 else MEASURING_VESSELS_ART.VIEW_BOUNDS
 		var focus_points: Array[Vector2] = [board.position,Vector2(board.end.x,board.position.y),board.end,Vector2(board.position.x,board.end.y)]
 		if is_instance_valid(beth):
 			for corner in [Vector2(-12,-12),Vector2(12,-12),Vector2(12,12),Vector2(-12,12)]:
@@ -673,7 +675,7 @@ func _get_targets() -> Array[Dictionary]:
 				cistern_targets.append({"id": "cistern_measure_notice", "name": "the keeper's measuring lesson", "position": Vector2(550, 285)})
 			elif not RunState.story_flags.get("cistern_measure_solved", false):
 				for jug in range(3):
-					cistern_targets.append({"id": "cistern_jug_%d" % jug, "name": "the %s vessel" % WATER_MEASURE.NAMES[jug], "position": Vector2(495 + jug * 55, 285)})
+					cistern_targets.append({"id": "cistern_jug_%d" % jug, "name": "the %s vessel" % WATER_MEASURE.NAMES[jug], "position": MEASURING_VESSELS_ART.anchor(jug)})
 				cistern_targets.append({"id": "cistern_measure_reset", "name": "the refill spout", "position": Vector2(550, 320)})
 			elif not RunState.story_flags.get("cistern_measure_reward_seen", false):
 				cistern_targets.append({"id": "cistern_measure_reward", "name": "the keeper's opened drawer", "position": Vector2(550, 285)})
@@ -918,6 +920,7 @@ func _update_prompt() -> void:
 	if journal_panel != null or hint_panel != null or pause_panel != null or inventory_panel != null or transitioning:
 		_focus_channel_tile(-1)
 		_focus_signal_lantern(-1)
+		_focus_measure_vessel(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -925,6 +928,7 @@ func _update_prompt() -> void:
 	if target.is_empty():
 		_focus_channel_tile(-1)
 		_focus_signal_lantern(-1)
+		_focus_measure_vessel(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -933,9 +937,11 @@ func _update_prompt() -> void:
 	var id: String = target.id
 	var channel_tile := id.begins_with("waterworks_board_") and id != "waterworks_board_note"
 	var signal_lantern := id.begins_with("observatory_signal_") and id != "observatory_signal_plate"
-	target_icon.visible = not (channel_tile or signal_lantern)
+	var measure_vessel := id.begins_with("cistern_jug_")
+	target_icon.visible = not (channel_tile or signal_lantern or measure_vessel)
 	_focus_channel_tile(int(id.trim_prefix("waterworks_board_")) if channel_tile else -1)
 	_focus_signal_lantern(int(id.trim_prefix("observatory_signal_")) if signal_lantern else -1)
+	_focus_measure_vessel(int(id.trim_prefix("cistern_jug_")) if measure_vessel else -1)
 	_refresh_beth_observation()
 	prompt_label.text = ""
 	match id:
@@ -1123,7 +1129,8 @@ func _update_prompt() -> void:
 	elif id.begins_with("quarter_figure_"):
 		prompt_label.text = "%s  examine     %s  choose or put down" % [_action_mark("examine"),_action_mark("activate")]
 	elif id.begins_with("cistern_jug_"):
-		prompt_label.text = "%s  examine     %s  %s" % [_action_mark("examine"),_action_mark("activate"),"choose this vessel" if cistern_pour_source < 0 else "pour here"]
+		var capacity: int = WATER_MEASURE.CAPACITIES[int(id.trim_prefix("cistern_jug_"))]
+		prompt_label.text = "%s  inspect     %s  %s %d" % [_action_mark("examine"),_action_mark("activate"),"select" if cistern_pour_source < 0 else "pour into",capacity]
 	elif id.begins_with("reading_picture_"):
 		prompt_label.text = "%s  study the drawing" % _action_mark("examine")
 	elif id.begins_with("archive_record_"):
@@ -1758,6 +1765,15 @@ func _focus_signal_lantern(lamp: int) -> void:
 		_refresh_beth_observation()
 		queue_redraw()
 
+func _focus_measure_vessel(jug: int) -> void:
+	var changed := focused_measure_vessel != jug
+	if changed:
+		focused_measure_vessel = jug
+		_refresh_beth_observation()
+		queue_redraw()
+	if changed or jug >= 0:
+		_update_objective()
+
 func _refresh_beth_observation() -> void:
 	if not is_instance_valid(beth):
 		return
@@ -1772,6 +1788,17 @@ func _refresh_beth_observation() -> void:
 		var shutter_in_view := Vector2(0, -42).rotated(-camera.rotation)
 		var offset := Vector2(-32 if shutter_in_view.x > 0 else 32, 0)
 		beth.observation_point = SIGNAL_LANTERN_ART.anchor(focused_signal_lantern) + offset.rotated(camera.rotation)
+	elif focused_measure_vessel >= 0:
+		var board: Rect2 = MEASURING_VESSELS_ART.VIEW_BOUNDS
+		var point := MEASURING_VESSELS_ART.anchor(focused_measure_vessel)
+		var center_in_view := (board.get_center()-point).rotated(-camera.rotation)
+		var width := board.size.x*absf(cos(camera.rotation)) + board.size.y*absf(sin(camera.rotation))
+		# Stay beside the projected bank, but never drift below the traveler into HUD text.
+		var offset := Vector2(center_in_view.x-width*0.5-17.0,clampf(center_in_view.y,-15.0,0.0))
+		var left_in_view := (point-camera.global_position).rotated(-camera.rotation)*camera.zoom + get_viewport_rect().size*0.5 + offset*camera.zoom
+		if left_in_view.x < 12.0:
+			offset.x = center_in_view.x+width*0.5+17.0
+		beth.observation_point = point + offset.rotated(camera.rotation)
 	else:
 		beth.observation_point = Vector2.INF
 
@@ -3218,6 +3245,12 @@ func _on_save_status_changed(_succeeded: bool) -> void:
 func _update_objective() -> void:
 	if objective_label == null:
 		return
+	if focused_measure_vessel >= 0:
+		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state",0)))
+		objective_label.text = "Water %d/3  %d/5  %d/8" % water
+		if cistern_pour_source >= 0:
+			objective_label.text += "  from %d" % WATER_MEASURE.CAPACITIES[cistern_pour_source]
+		return
 	match phase:
 		"crossing":
 			objective_label.text = "Find the medallion" if not RunState.story_flags.get("medallion_found", false) else "Approach the buried arch"
@@ -3566,15 +3599,8 @@ func _draw_waterworks() -> void:
 				draw_line(ripple_start, ripple_start + Vector2(8, 0), Color("#b8d8ca", 0.58), 1.0)
 
 func _draw_cistern_vault() -> void:
-	if RunState.story_flags.get("cistern_measure_seen", false):
-		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state", 0)))
-		for jug in range(3):
-			var point := Vector2(495 + jug * 55, 280)
-			draw_rect(Rect2(point - Vector2(10, WATER_MEASURE.CAPACITIES[jug] * 3 + 2), Vector2(20, WATER_MEASURE.CAPACITIES[jug] * 3 + 5)), Color("#967c5a"))
-			draw_rect(Rect2(point - Vector2(8, water[jug] * 3), Vector2(16, water[jug] * 3)), Color("#8fc6c1"))
-			draw_string(ThemeDB.fallback_font, point + Vector2(-11, 12), "%d/%d" % [water[jug], WATER_MEASURE.CAPACITIES[jug]], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#e9dfbe"))
-			if jug == cistern_pour_source:
-				draw_rect(Rect2(point - Vector2(12, 27), Vector2(24, 32)), Color("#e9dfbe"), false)
+	if RunState.story_flags.get("cistern_record_seen", false):
+		MEASURING_VESSELS_ART.draw_station(self,int(RunState.puzzle_progress.get("cistern_measure_state",0)),cistern_pour_source,focused_measure_vessel,RunState.story_flags.get("cistern_measure_solved",false),RunState.story_flags.get("cistern_measure_reward_seen",false),RunState.settings.get("large_text",false))
 	# Narrow maintenance walks make the wall valves physically reachable.
 	for walk_x in [188, 320, 452]:
 		draw_rect(Rect2(walk_x - 13, 189, 26, 72), Color("#253f3c"))
