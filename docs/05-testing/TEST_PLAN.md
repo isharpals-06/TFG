@@ -1,5 +1,13 @@
 # Test Plan
 
+## Full custom-keyboard journey and prompt coverage
+
+Use `scripts/test_garden.ps1 -TestScript tests/custom_controls_journey_regression.gd -SuccessMarker 'CUSTOM_CONTROLS_JOURNEY_AUDIT: PASS' -MaxFrames 60000`, optionally with Windows `-Pack`. Every remappable action receives a unique F1–F18 binding, which reloads before play. Movement, run, interactions and camera commands use injected `InputEventKey` events across twelve main areas and four orientations; inventory/journal/pause open and close in each area, hints are checked in the ten later areas after Beth wakes, and custom movement scrolls accumulated journal text. Ending Return and title Continue use default menu keys. All eighteen bindings must survive Continue. The route uses known solutions and generated walking paths; this proves event integration, not physical devices, OS shortcut handling, human usability or first-play duration.
+
+Use `-TestScript tests/prompt_regression.gd -SuccessMarker 'PROMPT_REGRESSION: PASS' -MaxFrames 6000` to check 166 available target IDs across 576 sampled target states in all sixteen areas. The fixtures combine representative observation/completion flags, special measuring stages and item context. Every selected target must supply its own nonempty prompt; changed puzzle controls show custom Q/R actions. This positions the traveler directly and does not prove every possible flag combination or physical accessibility.
+
+Channel checks additionally cover all nine pieces at 0/180 degrees and zoom 0.9/1.1 with larger text, checking that the frame/troughs fit above the message panel under normal turn feedback. Quarter turns can make the full board taller than the available viewport; full-board fitting is conditional on available space.
+
 ## Bell Court presentation response
 
 The existing `tests/bells_regression.gd` check (`BELLS_REGRESSION: PASS`) also verifies that a normal-motion ring starts a short pull response and that it settles, while Reduced motion leaves the pull still. Both normal/fifth-echo variants retain wrong-input recovery, saved partial progress, completion and the refuge exit. These checks do not establish the relief's visual readability; use rendered review at the carving and pull approaches for that evidence.

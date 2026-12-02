@@ -16,6 +16,7 @@ func run() -> void:
 		check(not BOARD.flow(BOARD.rotate(3168, tile)).solved, "Breaking a route segment must stop completion")
 	state = root.get_node("RunState")
 	state.start_new_journey()
+	state.settings["large_text"] = true
 	state.story_flags = {"beth_awake": true, "reached_waterworks": true, "waterworks_solved": true}
 	state.update_checkpoint("waterworks", Vector2(320, 290))
 	change_scene_to_file("res://src/scenes/prologue.tscn")
@@ -31,6 +32,18 @@ func run() -> void:
 		await process_frame
 	check(not Rect2(237,264,148,64).grow(10).has_point(room.beth.position), "Beth must wait clear of channel tiles during inspection")
 	check(not room.target_icon.visible, "Overhead interaction marker must not obscure another channel tile")
+	for angle in [0.0,PI]:
+		for zoom in [0.9,1.1]:
+			room.camera_snap = true
+			room.camera_target_rotation = angle
+			room.camera_zoom = zoom
+			room.camera.zoom = Vector2.ONE*zoom
+			for tile in range(9):
+				room.traveler.position = room._channel_piece_position(tile)
+				for frame in range(15):
+					await process_frame
+				var bounds: Rect2 = room.get_viewport().get_canvas_transform() * Rect2(225,264,175,64)
+				check(Rect2(10,33,300,room.hud_messages.get_global_rect().position.y-33).encloses(bounds),"Channel view angle=" + str(angle) + " zoom=" + str(zoom) + " tile=" + str(tile) + " bounds=" + str(bounds) + " messages=" + str(room.hud_messages.get_global_rect().position.y))
 	var saved: int = state.puzzle_progress.get("waterworks_board", 0)
 	check(state.load_game(), "Partial channel-board save must load")
 	check(state.puzzle_progress.get("waterworks_board", 0) == saved, "High-bit tile rotations must survive save validation")

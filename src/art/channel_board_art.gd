@@ -1,6 +1,7 @@
 extends RefCounted
 
 const BOARD := preload("res://src/core/channel_board.gd")
+const VIEW_BOUNDS := Rect2(225, 264, 175, 64)
 
 static func piece_position(tile: int) -> Vector2:
 	return Vector2(260 + (tile % 3) * 50, 278 + (tile / 3) * 18)

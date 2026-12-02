@@ -6,6 +6,24 @@ func approach(point: Vector2) -> void:
 func audit_journey() -> void:
 	pass
 
+func prepare_journey() -> void:
+	pass
+
+func take_current_target() -> void:
+	room._pick_up_target()
+
+func activate_current_target() -> void:
+	room._activate_target()
+
+func return_from_ending() -> void:
+	for child in current_scene.get_children():
+		if child is Button and child.text == "Return to title":
+			child.pressed.emit()
+			return
+
+func continue_from_title() -> void:
+	current_scene._continue_journey()
+
 func steps(sequence: String) -> void:
 	for token in sequence.split(" ", false):
 		var parts := token.split("*")
@@ -22,13 +40,17 @@ func run() -> void:
 		return
 	state = root.get_node("RunState")
 	state.start_new_journey(1)
+	prepare_journey()
 	change_scene_to_file("res://src/scenes/prologue.tscn")
 	await scene_changed
 	room = current_scene
 	for target in room._get_targets():
 		if target.id == "medallion":
 			await approach(target.position)
-			room._pick_up_target()
+			take_current_target()
+			await process_frame
+			await process_frame
+			check(state.inventory.has("medallion"), "Initial Take must collect the story item")
 	await steps("arch ?beth ?inscription ?mosaic resonator_moon resonator_water resonator_seed gate")
 	check(room.phase == "orchard", "Opening must reach orchard")
 	await steps("?orchard_mural ?orchard_basin ?sluice_west ?sluice_north ?sluice_east sluice_west sluice_north*2 sluice_east*3 orchard_basin waterworks_gate")
@@ -60,20 +82,17 @@ func run() -> void:
 	for target in room._get_targets():
 		if target.id == "final_inscription":
 			await approach(target.position)
-			room._activate_target()
+			activate_current_target()
 	await scene_changed
 	check(current_scene.scene_file_path.ends_with("ending.tscn"), "Journey must reach ending scene")
 	check(state.load_game(), "Ending save must load")
 	check(state.story_flags.get("ending_revealed", false), "Ending flag must persist")
 	check(state.journal_entries.has("message_from_past"), "Past message must persist")
-	for child in current_scene.get_children():
-		if child is Button and child.text == "Return to title":
-			child.pressed.emit()
-			break
+	return_from_ending()
 	await scene_changed
 	for frame in range(120):
 		await process_frame
-	current_scene._continue_journey()
+	await continue_from_title()
 	await scene_changed
 	check(current_scene.scene_file_path.ends_with("ending.tscn"), "Continue must restore ending")
 	audit_journey()

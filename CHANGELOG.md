@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Filled missing/stale prompts for the channel board, departure model, signal lanterns, measuring vessels, reading-room drawings and Archive entries; the first open gate now shows Enter at its current approach. Puzzle reminders stay concise while Notes retains full rules. Channel framing fits the board/troughs above messages when space permits, with Beth beside the view. Added a complete custom-keyboard event journey and sampled prompt coverage across sixteen areas.
+
 - Bell Court now has a readable caller relief at the carving approach, with every caller visible before playing, progress notches and a distinct fifth-call inset for the hint-altered route. Marked pull ropes connect the reachable controls to their hanging bells. A brief rope response settles after ringing and remains still with Reduced motion.
 
 - Save writes now verify temporary-file contents before rotating healthy saves and report failure to the journey UI. A failed Save and return keeps the live journey open with a readable warning and retry path. Added real filesystem-obstruction checks and a harness that terminates a writer after temporary verification, backup rotation or primary promotion, then restores Continue in a fresh process.

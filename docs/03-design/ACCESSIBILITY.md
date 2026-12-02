@@ -13,6 +13,7 @@
 - Reduced motion also holds the lower-cistern water still; its gentle ripple strokes appear only when that setting is off.
 - Camera snap option.
 - Context prompts, short text feedback, and puzzle symbols/shapes so essential cues are not audio-only.
+- Channel/model/lantern/vessel controls and optional drawing/catalogue records show mapped action prompts. Full mechanism rules remain in Notes, with compact play reminders. Channel framing includes the board and troughs when the view fits; Beth waits beside the visible board rather than above it.
 - A compact journey control strip keeps primary actions legible at the bottom edge; nearby prompts show the current remapped interaction in detail.
 - Header, prompt, and footer backing keeps text readable over bright paving and grass. The six-pixel footer grows to eight pixels with larger text. Central approach screenshots in all sixteen locations were reviewed at 320×180 in both text sizes; broader camera/state/display-scale review remains.
 - No combat, timers, or resource cost for incorrect puzzle attempts.

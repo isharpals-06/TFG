@@ -378,6 +378,29 @@ func _frame_traveler(delta: float) -> void:
 	var bottom := viewport_size.y - 36.0
 	if is_instance_valid(hud_messages):
 		bottom = minf(bottom, hud_messages.get_global_rect().position.y - 5.0)
+	# Fit the whole channel board where the chosen view has enough room for it.
+	# Quarter turns can make the board taller than the available reading area.
+	if focused_channel_tile >= 0:
+		_refresh_beth_observation()
+		var focus_bounds := Rect2()
+		var first := true
+		var board: Rect2 = CHANNEL_BOARD_ART.VIEW_BOUNDS
+		var focus_points: Array[Vector2] = [board.position,Vector2(board.end.x,board.position.y),board.end,Vector2(board.position.x,board.end.y)]
+		if is_instance_valid(beth):
+			for corner in [Vector2(-12,-12),Vector2(12,-12),Vector2(12,12),Vector2(-12,12)]:
+				focus_points.append(beth.observation_point + corner.rotated(camera.rotation))
+		for corner in focus_points:
+			var projected: Vector2 = (corner-center).rotated(-camera.rotation) * camera.zoom + viewport_size * 0.5
+			if first:
+				focus_bounds = Rect2(projected,Vector2.ZERO)
+				first = false
+			else:
+				focus_bounds = focus_bounds.expand(projected)
+		if focus_bounds.size.y <= bottom + 4.0 - 34.0 and focus_bounds.size.x <= viewport_size.x - 24.0:
+			var shift := Vector2.ZERO
+			shift.y = minf(0.0,focus_bounds.position.y-34.0) + maxf(0.0,focus_bounds.end.y-bottom-4.0)
+			shift.x = minf(0.0,focus_bounds.position.x-12.0) + maxf(0.0,focus_bounds.end.x-viewport_size.x+12.0)
+			center += (shift / camera.zoom).rotated(camera.rotation)
 	var screen_point := (traveler.global_position - center).rotated(-camera.rotation) * camera.zoom + viewport_size * 0.5
 	var safe_point := screen_point.clamp(Vector2(12, 69), Vector2(viewport_size.x - 12, maxf(69.0, bottom)))
 	center += ((screen_point - safe_point) / camera.zoom).rotated(camera.rotation)
@@ -908,7 +931,24 @@ func _update_prompt() -> void:
 	_focus_channel_tile(int(id.trim_prefix("waterworks_board_")) if channel_tile else -1)
 	_focus_signal_lantern(int(id.trim_prefix("observatory_signal_")) if signal_lantern else -1)
 	_refresh_beth_observation()
+	prompt_label.text = ""
 	match id:
+		"waterworks_board_note":
+			prompt_label.text = "%s  study the inlet plate" % _action_mark("examine")
+		"quarter_bridge_note":
+			prompt_label.text = "%s  study the departure model" % _action_mark("examine")
+		"quarter_bridge_cross":
+			prompt_label.text = "%s  examine     %s  cross with the selected figures" % [_action_mark("examine"),_action_mark("activate")]
+		"quarter_bridge_reset":
+			prompt_label.text = "%s  examine     %s  reset the model" % [_action_mark("examine"),_action_mark("activate")]
+		"observatory_signal_plate":
+			prompt_label.text = "%s  study the signal plate" % _action_mark("examine")
+		"cistern_measure_notice":
+			prompt_label.text = "%s  study the measuring lesson" % _action_mark("examine")
+		"cistern_measure_reward":
+			prompt_label.text = "%s  read the open drawer" % _action_mark("examine")
+		"cistern_measure_reset":
+			prompt_label.text = "%s  examine     %s  refill the vessels" % [_action_mark("examine"),_action_mark("activate")]
 		"quarter_channel_lane", "quarter_bell_lane", "bell_village_lane":
 			prompt_label.text = "%s  follow %s" % [_action_mark("activate"), target.name]
 		"medallion":
@@ -931,7 +971,7 @@ func _update_prompt() -> void:
 			prompt_label.text = "%s  attune" % _action_mark("activate")
 		"gate":
 			prompt_label.text = "%s  look beyond" % _action_mark("examine")
-			if traveler.position.distance_to(Vector2(320, 155)) < 28:
+			if RunState.story_flags.get("first_gate_open", false):
 				prompt_label.text = "%s  look beyond     %s  enter the orchard" % [_action_mark("examine"), _action_mark("activate")]
 		"orchard_mural":
 			prompt_label.text = "%s  study the water channels" % _action_mark("examine")
@@ -1070,6 +1110,18 @@ func _update_prompt() -> void:
 			prompt_label.text = "%s  listen to the starless pool" % _action_mark("examine")
 		"crossing_stone", "ruins_kiln_tag", "orchard_rope", "archive_last_entry", "gallery_figures", "bell_keeper_names", "high_steps_lantern", "garden_cup":
 			prompt_label.text = "%s  study the old record" % _action_mark("examine")
+	if channel_tile:
+		prompt_label.text = "%s  examine     %s  turn the channel piece" % [_action_mark("examine"),_action_mark("activate")]
+	elif signal_lantern:
+		prompt_label.text = "%s  examine     %s  turn the shutter" % [_action_mark("examine"),_action_mark("activate")]
+	elif id.begins_with("quarter_figure_"):
+		prompt_label.text = "%s  examine     %s  choose or put down" % [_action_mark("examine"),_action_mark("activate")]
+	elif id.begins_with("cistern_jug_"):
+		prompt_label.text = "%s  examine     %s  %s" % [_action_mark("examine"),_action_mark("activate"),"choose this vessel" if cistern_pour_source < 0 else "pour here"]
+	elif id.begins_with("reading_picture_"):
+		prompt_label.text = "%s  study the drawing" % _action_mark("examine")
+	elif id.begins_with("archive_record_"):
+		prompt_label.text = "%s  read the catalogue entry" % _action_mark("examine")
 	var item_hint := ""
 	match [id, RunState.selected_item_id]:
 		["arch", "moss_button"]: item_hint = "fit the brass button"
@@ -1112,7 +1164,7 @@ func _examine_target_now() -> void:
 	if str(target.id).begins_with("waterworks_board_") and target.id != "waterworks_board_note":
 		var tile := int(str(target.id).trim_prefix("waterworks_board_"))
 		var channels := int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL))
-		_set_status("Row %d, column %d connects %s. Each turn is clockwise." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile))])
+		_set_status("Row %d, column %d: %s. Turns clockwise." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile))])
 		return
 	if str(target.id).begins_with("cistern_jug_"):
 		var jug := int(str(target.id).trim_prefix("cistern_jug_"))
@@ -1126,18 +1178,18 @@ func _examine_target_now() -> void:
 		return
 	match target.id:
 		"quarter_bridge_note":
-			_reveal_world_memory("quarter_bridge_seen", "quarter_bridge_rules", _clue_text("quarter_bridge_rules"))
+			_reveal_world_memory("quarter_bridge_seen", "quarter_bridge_rules", "Carry one or two with the lantern. Pairs use the higher oil cost. Bring everyone across within 17 oil. Full rules: Notes.")
 			_update_objective()
 		"quarter_bridge_cross", "quarter_bridge_reset":
 			_set_status("Select one or two figures beside the lantern, then cross. Resetting returns every figure and all seventeen oil measures.")
 		"waterworks_board_note":
-			_reveal_world_memory("waterworks_board_seen", "waterworks_board_route", _clue_text("waterworks_board_route"))
+			_reveal_world_memory("waterworks_board_seen", "waterworks_board_route", "Fill all nine channels without leaks. Full rules are in Notes.")
 			_update_objective()
 		"observatory_signal_plate":
-			_reveal_world_memory("observatory_signals_seen", "observatory_signal_pattern", _clue_text("observatory_signal_pattern"))
+			_reveal_world_memory("observatory_signals_seen", "observatory_signal_pattern", "Each shutter changes its lamp and both neighbors; the ends link too. Match the plate. Full rules are in Notes.")
 			_update_objective()
 		"cistern_measure_notice":
-			_reveal_world_memory("cistern_measure_seen", "cistern_measuring_lesson", _clue_text("cistern_measuring_lesson"))
+			_reveal_world_memory("cistern_measure_seen", "cistern_measuring_lesson", "Split eight measures equally between the five- and eight-measure vessels. Pour until one empties or the other fills. Full rules are in Notes.")
 		"cistern_measure_reward":
 			_reveal_world_memory("cistern_measure_reward_seen", "cistern_last_water", _clue_text("cistern_last_water"))
 		"cistern_measure_reset":
@@ -1704,7 +1756,11 @@ func _refresh_beth_observation() -> void:
 	if not is_instance_valid(beth):
 		return
 	if focused_channel_tile >= 0:
-		beth.observation_point = Vector2(310, 248)
+		var point := _channel_piece_position(focused_channel_tile)
+		var board: Rect2 = CHANNEL_BOARD_ART.VIEW_BOUNDS
+		var center_in_view := (board.get_center()-point).rotated(-camera.rotation)
+		var width := board.size.x*absf(cos(camera.rotation)) + board.size.y*absf(sin(camera.rotation))
+		beth.observation_point = point + Vector2(center_in_view.x-width*0.5-17.0,0).rotated(camera.rotation)
 	elif focused_signal_lantern >= 0:
 		# Wait opposite the shutter's projected side as the flat room turns.
 		var shutter_in_view := Vector2(0, -42).rotated(-camera.rotation)
@@ -1726,7 +1782,7 @@ func _turn_channel_piece(tile: int) -> void:
 	else:
 		RunState.save_game()
 		Soundscape.play_event("resonance")
-		_set_status("Row %d, column %d now connects %s. Water reaches %d of nine pieces." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile)), result.wet.size()])
+		_set_status("Row %d, column %d: %s. Wet pieces: %d/9." % [tile / 3 + 1, tile % 3 + 1, CHANNEL_BOARD.connections(CHANNEL_BOARD.mask(channels, tile)), result.wet.size()])
 	_update_objective()
 	queue_redraw()
 

@@ -47,7 +47,7 @@ func approach(point: Vector2) -> void:
 	var screen_point: Vector2 = room.get_viewport().get_canvas_transform() * room.traveler.position
 	check(screen_point.x >= 11.0 and screen_point.x <= 309.0, "Traveler must remain inside horizontal view after turning")
 	check(screen_point.y >= 68.0, "Traveler and following Beth must have room beneath the header")
-	check(screen_point.y <= room.hud_messages.get_global_rect().position.y - 4.0, "Traveler's feet must stay above messages at required targets")
+	check(screen_point.y <= room.hud_messages.get_global_rect().position.y - 4.0, "Traveler's feet must stay above messages at " + str(point) + " in " + room.phase + "; feet=" + str(screen_point.y) + " messages=" + str(room.hud_messages.get_global_rect().position.y) + "; prompt=" + room.prompt_label.text + "; status=" + room.status_label.text)
 	for actor in [room.traveler, room.beth]:
 		var up: Vector2 = actor.get_global_transform_with_canvas().basis_xform(Vector2.UP).normalized()
 		check(up.dot(Vector2.UP) > 0.999, "Traveler and Beth must remain upright in the rotated view")
