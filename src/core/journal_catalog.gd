@@ -225,7 +225,7 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"archive_bearing_evening":
 			return "Evening record. The last reader sat at the western desk to mend torn leaves in the setting light. A needle still lies beside a folded scrap."
 		"archive_reflection_map":
-			return "The keeper assigned the western lens to morning light, the middle lens to water at the entrance, and the eastern lens to the evening desk. Small records remain at each place."
+			return "The ceiling mural and its shore rubbing assign the western lens to morning light, the middle lens to water at the entrance, and the eastern lens to the evening desk. Small records remain at each place. N on each lens marks north."
 		"archive_memory":
 			return "The reflecting pool holds a sky that is absent above the ruins."
 		"archive_hidden_stair":
@@ -293,7 +293,7 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"quiet_garden_memory":
 			return "A small green shoot returned where the orchard channels meet."
 		"archive_second_image":
-			return "The shard shows an older groove beside each ceiling arrow. Each groove is one quarter turn counterclockwise from its arrow."
+			return "The shard shows an older groove beside each arrow. Small plates repeat the grooves at the lenses. Each groove is one quarter turn counterclockwise from its arrow."
 		"archive_fourth_path":
 			return "A fourth path of reflected light opens a narrow shelf beneath the archive's western wall."
 		"archive_hidden_register":

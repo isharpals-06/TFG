@@ -52,6 +52,7 @@ func run() -> void:
 		check(provenance.contains("traveler_back_cycle.png") and provenance.contains("traveler_back_idle.png"), "Package provenance must include the rear traveler artwork")
 		check(provenance.contains("measuring_vessels_art.gd"), "Package provenance must include the cistern measuring station")
 		check(provenance.contains("valley_history_art.gd"), "Package provenance must include the connected valley-history objects")
+		check(provenance.contains("archive_lens_art.gd"), "Package provenance must include the Archive instruments and rubbing")
 		check_buttons()
 		await joy(JOY_BUTTON_DPAD_DOWN, 90)
 		check(menu._credits_scroll.scroll_vertical > 20, "Controller must scroll asset credits")

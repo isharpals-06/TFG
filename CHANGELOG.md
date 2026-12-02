@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Archive lenses now have glass/brass stands, north/index marks, alignment slits and focus corners. A shore rubbing repeats the ceiling's morning/window, washing-cup and evening/book duties; optional older grooves appear on separate plates. The selected lens's current bearing stays upright in the header, and prompts expose inspect/turn. Reading the rubbing refreshes the objective; a completed alignment points to the open route even if its clue was not read.
+
 - Three persistent environmental discoveries connect the valley's flood and dry channels with its uphill evacuation: a spillway tally, a wrapped grafting book and a living orchard cutting at the refuge. Original object art remains visible and re-examinable after reading; the Archive bundle opens. Records describe ordinary valley life and preserve the inscription as the sole clear sign of the traveler's past. They add no required gate, inventory cost or hint charge.
 
 - Cistern measuring vessels now have glass bodies, brass bands, handles, level notches and readable amount/capacity labels, plus a bench, opening reward drawer and refill spout. Focus corners replace the overhead marker; Beth observes from beside the station. The header repeats live amounts and the selected source while nearby, keeping readings upright through camera turns; the prompt names the destination capacity. Pour rules and interaction positions are unchanged.

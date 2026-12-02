@@ -14,6 +14,7 @@ const BELL_COURT_ART := preload("res://src/art/bell_court_art.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const MEASURING_VESSELS_ART := preload("res://src/art/measuring_vessels_art.gd")
 const VALLEY_HISTORY_ART := preload("res://src/art/valley_history_art.gd")
+const ARCHIVE_LENS_ART := preload("res://src/art/archive_lens_art.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
 const RUINS_BACKGROUND: Texture2D = preload("res://design/assets/first_ruins.png")
@@ -109,6 +110,7 @@ var bridge_party := 0
 var focused_channel_tile := -1
 var focused_signal_lantern := -1
 var focused_measure_vessel := -1
+var focused_archive_lens := ""
 var _ringing_court_bell := -1
 var _bell_pull_time := 0.0
 var cistern_pour_source := -1
@@ -383,13 +385,15 @@ func _frame_traveler(delta: float) -> void:
 		bottom = minf(bottom, hud_messages.get_global_rect().position.y - 5.0)
 	# Fit the focused station where the chosen view has enough room for it.
 	# Quarter turns can make a station taller than the available reading area.
-	if focused_channel_tile >= 0 or focused_measure_vessel >= 0:
+	if focused_channel_tile >= 0 or focused_measure_vessel >= 0 or not focused_archive_lens.is_empty():
 		_refresh_beth_observation()
 		var focus_bounds := Rect2()
 		var first := true
 		var board: Rect2 = CHANNEL_BOARD_ART.VIEW_BOUNDS if focused_channel_tile >= 0 else MEASURING_VESSELS_ART.VIEW_BOUNDS
+		if not focused_archive_lens.is_empty():
+			board = ARCHIVE_LENS_ART.view_bounds(focused_archive_lens)
 		var focus_points: Array[Vector2] = [board.position,Vector2(board.end.x,board.position.y),board.end,Vector2(board.position.x,board.end.y)]
-		if is_instance_valid(beth):
+		if is_instance_valid(beth) and beth.observation_point.is_finite():
 			for corner in [Vector2(-12,-12),Vector2(12,-12),Vector2(12,12),Vector2(-12,12)]:
 				focus_points.append(beth.observation_point + corner.rotated(camera.rotation))
 		for corner in focus_points:
@@ -754,18 +758,16 @@ func _get_targets() -> Array[Dictionary]:
 		for record in ARCHIVE_RECORDS:
 			archive_targets.append({"id": "archive_record_" + record, "name": "the " + record + " record", "position": ARCHIVE_RECORDS[record]})
 		if not RunState.story_flags.get("archive_mural_seen", false) or not RunState.story_flags.get("archive_puzzle_solved", false) or (RunState.inventory.has("mirror_shard") and not RunState.journal_entries.has("archive_second_image")):
-			archive_targets.append({"id": "archive_mural", "name": "the ceiling mural", "position": Vector2(320, 294)})
+			archive_targets.append({"id": "archive_mural", "name": "the ceiling mural's shore rubbing", "position": Vector2(320, 294)})
 		if not RunState.story_flags.get("archive_memory_seen", false) or (RunState.inventory.has("river_glass") and not RunState.journal_entries.has("river_glass_memory")):
 			archive_targets.append({"id": "archive_memory", "name": "the reflecting pool", "position": Vector2(434, 270)})
 		if not RunState.story_flags.get("archive_puzzle_solved", false):
-			archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 279)})
-			archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 279)})
-			archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 279)})
+			for side in ARCHIVE_LENS_ART.SIDES:
+				archive_targets.append({"id":"lens_"+side,"name":"the "+side+" lens","position":ARCHIVE_LENS_ART.anchor(side)})
 		else:
 			if RunState.journal_entries.has("archive_second_image") and not RunState.story_flags.get("archive_fourth_path_solved", false):
-				archive_targets.append({"id": "lens_west", "name": "the western lens", "position": Vector2(145, 279)})
-				archive_targets.append({"id": "lens_center", "name": "the central lens", "position": Vector2(320, 279)})
-				archive_targets.append({"id": "lens_east", "name": "the eastern lens", "position": Vector2(525, 279)})
+				for side in ARCHIVE_LENS_ART.SIDES:
+					archive_targets.append({"id":"lens_"+side,"name":"the "+side+" lens","position":ARCHIVE_LENS_ART.anchor(side)})
 			archive_targets.append({"id": "archive_stair", "name": "the stair to the map chamber", "position": Vector2(380, 282)})
 			archive_targets.append({"id": "archive_well_stair", "name": "the stair back to the village well", "position": Vector2(320, 264)})
 		if RunState.story_flags.get("archive_fourth_path_solved", false) and not RunState.story_flags.get("archive_hidden_ledger_seen", false):
@@ -925,6 +927,7 @@ func _update_prompt() -> void:
 		_focus_channel_tile(-1)
 		_focus_signal_lantern(-1)
 		_focus_measure_vessel(-1)
+		_focus_archive_lens("")
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -933,6 +936,7 @@ func _update_prompt() -> void:
 		_focus_channel_tile(-1)
 		_focus_signal_lantern(-1)
 		_focus_measure_vessel(-1)
+		_focus_archive_lens("")
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -942,10 +946,12 @@ func _update_prompt() -> void:
 	var channel_tile := id.begins_with("waterworks_board_") and id != "waterworks_board_note"
 	var signal_lantern := id.begins_with("observatory_signal_") and id != "observatory_signal_plate"
 	var measure_vessel := id.begins_with("cistern_jug_")
-	target_icon.visible = not (channel_tile or signal_lantern or measure_vessel)
+	var archive_lens := id.begins_with("lens_")
+	target_icon.visible = not (channel_tile or signal_lantern or measure_vessel or archive_lens)
 	_focus_channel_tile(int(id.trim_prefix("waterworks_board_")) if channel_tile else -1)
 	_focus_signal_lantern(int(id.trim_prefix("observatory_signal_")) if signal_lantern else -1)
 	_focus_measure_vessel(int(id.trim_prefix("cistern_jug_")) if measure_vessel else -1)
+	_focus_archive_lens(id.trim_prefix("lens_") if archive_lens else "")
 	_refresh_beth_observation()
 	prompt_label.text = ""
 	match id:
@@ -1059,13 +1065,13 @@ func _update_prompt() -> void:
 		"reading_return":
 			prompt_label.text = "%s  return to the village square" % _action_mark("activate")
 		"archive_mural":
-			prompt_label.text = "%s  study the reflected shapes" % _action_mark("examine")
+			prompt_label.text = "%s  study the shore rubbing" % _action_mark("examine")
 		"archive_hidden_ledger":
 			prompt_label.text = "%s  read the loose leaf" % _action_mark("examine")
 		"archive_memory":
 			prompt_label.text = "%s  listen to the reflecting pool" % _action_mark("examine")
 		"lens_west", "lens_center", "lens_east":
-			prompt_label.text = "%s  turn the lens" % _action_mark("activate")
+			prompt_label.text = "%s  inspect     %s  turn the lens" % [_action_mark("examine"),_action_mark("activate")]
 		"archive_stair":
 			prompt_label.text = "%s  look into the light     %s  descend to the map room" % [_action_mark("examine"), _action_mark("activate")]
 		"archive_well_stair":
@@ -1371,11 +1377,7 @@ func _examine_target_now() -> void:
 		"reading_return":
 			_set_status("The doorway opens back onto the village square.")
 		"archive_mural":
-			_set_status(_clue_text("archive_reflection_map"))
-			RunState.set_story_flag("archive_mural_seen")
-			if RunState.record_clue("archive_reflection_map"):
-				Soundscape.play_event("journal")
-				_animate_journal_signal()
+			_reveal_world_memory("archive_mural_seen","archive_reflection_map",_clue_text("archive_reflection_map"))
 		"archive_memory":
 			_set_status("The pool reflects a sky that does not exist above the ruins.")
 			if RunState.record_clue("archive_memory"):
@@ -1780,6 +1782,14 @@ func _focus_measure_vessel(jug: int) -> void:
 		_refresh_beth_observation()
 		queue_redraw()
 	if changed or jug >= 0:
+		_update_objective()
+
+func _focus_archive_lens(side: String) -> void:
+	var changed := focused_archive_lens != side
+	if changed:
+		focused_archive_lens = side
+		queue_redraw()
+	if changed or not side.is_empty():
 		_update_objective()
 
 func _refresh_beth_observation() -> void:
@@ -3253,6 +3263,10 @@ func _on_save_status_changed(_succeeded: bool) -> void:
 func _update_objective() -> void:
 	if objective_label == null:
 		return
+	if not focused_archive_lens.is_empty():
+		var lenses: Dictionary = RunState.puzzle_progress.get("archive_lenses",{})
+		objective_label.text = "%s lens: %s" % [focused_archive_lens.capitalize(),_direction_name(int(lenses.get(focused_archive_lens,0)))]
+		return
 	if focused_measure_vessel >= 0:
 		var water := WATER_MEASURE.amounts(int(RunState.puzzle_progress.get("cistern_measure_state",0)))
 		objective_label.text = "Water %d/3  %d/5  %d/8" % water
@@ -3321,7 +3335,7 @@ func _update_objective() -> void:
 			else:
 				objective_label.text = "Return to the village square"
 		"archive":
-			objective_label.text = "Study the ceiling mural" if not RunState.story_flags.get("archive_mural_seen", false) else ("Align the three lenses" if not RunState.story_flags.get("archive_puzzle_solved", false) else "Follow the reflected light")
+			objective_label.text = "Follow the reflected light" if RunState.story_flags.get("archive_puzzle_solved",false) else ("Study the shore rubbing" if not RunState.story_flags.get("archive_mural_seen",false) else "Align the three lenses")
 		"map_chamber":
 			if not RunState.story_flags.get("map_chamber_mural_seen", false):
 				objective_label.text = "Study the keeper's valley map"
@@ -3840,19 +3854,16 @@ func _draw_archive() -> void:
 	if RunState.story_flags.get("archive_puzzle_solved", false):
 		_draw_archive_arrows(Vector2(320, 85))
 	else:
-		for index in range(3):
-			_draw_symbol(Vector2(296 + index * 24, 85), ["seed", "water", "moon"][index], Color("#c5b48b"))
+		ARCHIVE_LENS_ART.draw_duties(self,Vector2(320,85))
+	# A shore rubbing lets the player inspect the ceiling duties at floor level.
+	ARCHIVE_LENS_ART.draw_duties(self,Vector2(320,254))
 	for record in ARCHIVE_RECORDS:
 		var point: Vector2 = ARCHIVE_RECORDS[record]
 		draw_rect(Rect2(point - Vector2(9, 7), Vector2(18, 14)), Color("#a89976"))
 		draw_line(point + Vector2(-5, -2), point + Vector2(5, -2), Color("#565f55"))
 		draw_line(point + Vector2(-5, 2), point + Vector2(3, 2), Color("#565f55"))
-	_draw_archive_lens(Vector2(145, 213), "west")
-	_draw_archive_lens(Vector2(320, 213), "center")
-	_draw_archive_lens(Vector2(525, 213), "east")
-	if RunState.journal_entries.has("archive_second_image") and not RunState.story_flags.get("archive_fourth_path_solved", false):
-		for name in ["west", "center", "east"]:
-			_draw_arrow(_archive_lens_position(name) + Vector2(0, -13), int(ARCHIVE_FOURTH_PATH_SOLUTION[name]), Color("#91b9bf"))
+	for side in ARCHIVE_LENS_ART.SIDES:
+		_draw_archive_lens(side)
 	if RunState.story_flags.get("archive_puzzle_solved", false):
 		draw_line(Vector2(145, 220), Vector2(320, 211), Color("#a9d7cc"), 1.0)
 		draw_line(Vector2(320, 211), Vector2(525, 220), Color("#a9d7cc"), 1.0)
@@ -3906,21 +3917,14 @@ func _draw_archive_arrows(pos: Vector2) -> void:
 	_draw_arrow(pos, 2, Color("#a5c3bc"))
 	_draw_arrow(pos + Vector2(12, 0), 3, Color("#b0bd99"))
 
-func _draw_archive_lens(pos: Vector2, name: String) -> void:
+func _draw_archive_lens(name: String) -> void:
 	var lenses: Dictionary = RunState.puzzle_progress.get("archive_lenses", {})
 	var direction := int(lenses.get(name, 0))
 	var aligned: bool = direction == int(ARCHIVE_SOLUTION[name])
 	if RunState.story_flags.get("archive_puzzle_solved", false):
 		aligned = RunState.story_flags.get("archive_fourth_path_solved", false) or not RunState.journal_entries.has("archive_second_image") or direction == int(ARCHIVE_FOURTH_PATH_SOLUTION[name])
-	_draw_arrow(pos, direction, Color("#e0e0c4") if aligned else Color("#718985"))
-	if aligned:
-		draw_rect(Rect2(pos.x - 8, pos.y + 7, 16, 1), Color("#a9d7cc"))
-
-func _archive_lens_position(name: String) -> Vector2:
-	match name:
-		"west": return Vector2(145, 213)
-		"center": return Vector2(320, 213)
-		_: return Vector2(525, 213)
+	var older: bool = RunState.journal_entries.has("archive_second_image") and not RunState.story_flags.get("archive_fourth_path_solved",false)
+	ARCHIVE_LENS_ART.draw_lens(self,name,direction,aligned,focused_archive_lens == name,older,int(ARCHIVE_FOURTH_PATH_SOLUTION[name]))
 
 func _draw_gallery() -> void:
 	# Small runes sit on the three mirror faces painted into the background.

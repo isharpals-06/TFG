@@ -45,6 +45,7 @@ func run() -> void:
 				check(not text.is_empty() and not text.contains("STALE"),"Every available target must supply a current prompt: " + place + "/" + actual)
 				var dual := actual.begins_with("waterworks_board_") and actual != "waterworks_board_note"
 				dual = dual or actual.begins_with("quarter_figure_") or actual.begins_with("cistern_jug_") or (actual.begins_with("observatory_signal_") and actual != "observatory_signal_plate")
+				dual = dual or actual.begins_with("lens_")
 				dual = dual or ["quarter_bridge_cross","quarter_bridge_reset","cistern_measure_reset","gate"].has(actual)
 				if dual:
 					check(text.contains("Q") and text.contains("R"),"Puzzle control prompt must show both custom actions: " + actual)
