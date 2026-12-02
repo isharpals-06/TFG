@@ -84,14 +84,14 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 			return _pick(hint_level, "Beth follows the faint last line to the boat crews on the keeper's list.", "Follow the four callers on the wall, then give the boat crews one more call.", "Ring crescent, rain-line, seed, crescent, then rain-line.")
 		return _pick(hint_level, "Beth settles on a worn seat, then darts toward the list at the far end of the garden.", "Match the callers on the wall to their marks on the bench and the keeper's list.", "Ring crescent, rain-line, seed, then crescent.")
 	if phase == "high_steps":
-		if not story_flags.get("high_steps_map_seen", false):
+		if not story_flags.get("high_steps_aligned",false) and not story_flags.get("high_steps_map_seen", false):
 			return _pick(hint_level, "Beth pauses by the wind-worn map above the trail.", "Study the map set into the stone beside the upper path.", "Examine the wind-worn map before turning the vanes.")
 		if not story_flags.get("high_steps_aligned", false):
 			if story_flags.get("high_steps_echo_variant", false):
 				return _pick(hint_level, "Beth brushes dust off the newer plate, then circles the trail lantern.", "The middle vane now guides people back to the refuge. Read the lantern shutters and cairn for bearings.", "Point the western vane west, the middle vane south, and the eastern vane east.")
 			return _pick(hint_level, "Beth flits from the little cairn to the shutters on the trail lantern.", "Read the destinations on the map from left to right. Match each to a bearing on the cairn or lantern.", "Point the western vane west, the middle vane north, and the eastern vane east.")
 		if not story_flags.get("high_steps_cairn_seen", false):
-			return _pick(hint_level, "A small stack of stones stands beside the ridge path.", "Look near the fork below the eastern vane.", "Examine the little trail cairn near the eastern side of the path.")
+			return _pick(hint_level, "A small stack of stones stands beside the open ridge path.", "The cairn by the eastern vane keeps a trail custom. The upper door is ready.", "Examine the trail cairn, or enter the open upper door.")
 		return _pick(hint_level, "Beth watches the open ridge path in the wind.", "The upper door is ready whenever you are.", "Follow the marked trail through the open door.")
 	if phase == "highland_refuge":
 		if not story_flags.get("refuge_guest_book_seen", false):
@@ -113,6 +113,8 @@ static func get_hint(phase: String, level: int, story_flags: Dictionary, journal
 			return _pick(hint_level, "Beth rests beside the garden's white flower.", "The song is complete. The orchard arch stays open.", "Activate the arch back to the orchard when you are ready.")
 		return _pick(hint_level, "Beth listens to the glass chimes above the seedling.", "The cup shows the marks for watering and sowing. The bench bears the sign of the night watch.", "Ring rain-line, seed, then crescent.")
 	if phase == "observatory":
+		if story_flags.get("ending_revealed",false):
+			return _pick(hint_level,"Beth rests beneath the quiet inscription.","The readable message is safely recorded in Notes.","Open Notes to read the message again, or Pause to save and return to the title.")
 		if story_flags.get("observatory_orrery_solved", false) and not story_flags.get("observatory_signals_solved", false):
 			if not story_flags.get("observatory_signals_seen", false):
 				return _pick(hint_level, "Beth waits beside five shuttered lamps.", "The keeper left a small signal plate on the eastern terrace.", "Examine the keeper's signal plate beside the five lamps.")

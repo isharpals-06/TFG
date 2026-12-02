@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Corrected objectives that sent players back to unread clues after their puzzle was already solved. Completed stages now lead to the next mechanism, reward or open route; the cistern's unread measuring drawer stays discoverable. High Steps guidance distinguishes its optional cairn from the open door, and post-ending hints refer to Notes/Pause instead of an unavailable inscription action. No observations are awarded or puzzle state changed by this guidance.
+
 - Archive lenses now have glass/brass stands, north/index marks, alignment slits and focus corners. A shore rubbing repeats the ceiling's morning/window, washing-cup and evening/book duties; optional older grooves appear on separate plates. The selected lens's current bearing stays upright in the header, and prompts expose inspect/turn. Reading the rubbing refreshes the objective; a completed alignment points to the open route even if its clue was not read.
 
 - Three persistent environmental discoveries connect the valley's flood and dry channels with its uphill evacuation: a spillway tally, a wrapped grafting book and a living orchard cutting at the refuge. Original object art remains visible and re-examinable after reading; the Archive bundle opens. Records describe ordinary valley life and preserve the inscription as the sole clear sign of the traveler's past. They add no required gate, inventory cost or hint charge.

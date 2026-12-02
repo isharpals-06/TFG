@@ -3277,93 +3277,91 @@ func _update_objective() -> void:
 		"crossing":
 			objective_label.text = "Find the medallion" if not RunState.story_flags.get("medallion_found", false) else "Approach the buried arch"
 		"ruins":
-			if not RunState.story_flags.get("beth_awake", false):
+			if RunState.story_flags.get("first_gate_open",false):
+				objective_label.text = "Pass through the opened gate"
+			elif not RunState.story_flags.get("beth_awake", false):
 				objective_label.text = "Follow the small light"
 			elif not RunState.story_flags.get("inscription_seen", false):
 				objective_label.text = "Study the unreadable inscription"
 			elif not RunState.story_flags.get("resonance_clue_seen", false):
 				objective_label.text = "Find the faded mosaic"
-			elif not RunState.story_flags.get("first_gate_open", false):
-				objective_label.text = "Listen for the old stones"
 			else:
-				objective_label.text = "Pass through the opened gate"
+				objective_label.text = "Listen for the old stones"
 		"orchard":
 			objective_label.text = "Bring water back to the orchard" if not RunState.story_flags.get("orchard_water_restored", false) else "Follow the channel to the waterworks"
 		"waterworks":
-			if not RunState.story_flags.get("waterworks_map_seen", false):
-				objective_label.text = "Study the channel map"
-			elif not RunState.story_flags.get("waterworks_solved", false):
-				objective_label.text = "Restore the keeper's water round"
-			else:
+			if RunState.story_flags.get("waterworks_solved",false):
 				objective_label.text = "Enter the empty quarter" if RunState.story_flags.get("waterworks_board_solved", false) else "Connect the maintenance channels"
+			elif not RunState.story_flags.get("waterworks_map_seen", false):
+				objective_label.text = "Study the channel map"
+			else:
+				objective_label.text = "Restore the keeper's water round"
 		"cistern_vault":
-			if not RunState.story_flags.get("cistern_mural_seen", false):
-				objective_label.text = "Study the lower cistern's water clock"
-			elif not RunState.story_flags.get("cistern_solved", false):
-				objective_label.text = "Balance the three channels"
-			elif not RunState.story_flags.get("cistern_record_seen", false):
-				objective_label.text = "Read the ledger or return"
-			elif not RunState.story_flags.get("cistern_measure_solved", false):
-				objective_label.text = "Try the measuring lesson or return"
-			else:
+			if RunState.story_flags.get("cistern_measure_reward_seen",false):
 				objective_label.text = "Return to the waterworks"
+			elif RunState.story_flags.get("cistern_measure_solved",false):
+				objective_label.text = "Read the opened drawer or return"
+			elif RunState.story_flags.get("cistern_solved",false):
+				objective_label.text = "Try the measuring lesson or return" if RunState.story_flags.get("cistern_record_seen",false) else "Read the ledger or return"
+			elif not RunState.story_flags.get("cistern_mural_seen", false):
+				objective_label.text = "Study the lower cistern's water clock"
+			else:
+				objective_label.text = "Balance the three channels"
 		"reed_causeway":
-			if not RunState.story_flags.get("causeway_marks_seen", false):
-				objective_label.text = "Study the shoreline marks"
-			elif not RunState.story_flags.get("causeway_solved", false):
-				objective_label.text = "Follow the stepping-stone rhythm"
-			else:
+			if RunState.story_flags.get("causeway_solved",false):
 				objective_label.text = "Follow the covered channel or return"
+			elif not RunState.story_flags.get("causeway_marks_seen", false):
+				objective_label.text = "Study the shoreline marks"
+			else:
+				objective_label.text = "Follow the stepping-stone rhythm"
 		"empty_quarter":
-			if not RunState.story_flags.get("quarter_mural_seen", false):
-				objective_label.text = "Read the well carving"
-			elif not RunState.story_flags.get("quarter_household_restored", false):
-				objective_label.text = "Restore the four households"
-			elif not RunState.story_flags.get("quarter_bridge_solved", false):
+			if RunState.story_flags.get("quarter_bridge_solved",false):
+				objective_label.text = "Follow the well's reflection" if RunState.story_flags.get("archive_puzzle_solved",false) else "Descend into the archive"
+			elif RunState.story_flags.get("quarter_household_restored",false):
 				objective_label.text = "Reconstruct the bridge crossing"
-			elif RunState.story_flags.get("archive_puzzle_solved", false):
-				objective_label.text = "Follow the well's reflection"
+			elif not RunState.story_flags.get("quarter_mural_seen", false):
+				objective_label.text = "Read the well carving"
 			else:
-				objective_label.text = "Descend into the archive"
+				objective_label.text = "Restore the four households"
 		"reading_room":
-			if not RunState.story_flags.get("reading_mural_seen", false):
-				objective_label.text = "Study the children's lesson slate"
-			elif not RunState.story_flags.get("reading_puzzle_solved", false):
-				objective_label.text = "Arrange the three study markers"
-			elif not RunState.story_flags.get("reading_lesson_seen", false):
-				objective_label.text = "Read the open lesson book"
-			else:
+			if RunState.story_flags.get("reading_lesson_seen",false):
 				objective_label.text = "Return to the village square"
+			elif RunState.story_flags.get("reading_puzzle_solved",false):
+				objective_label.text = "Read the open lesson book"
+			elif not RunState.story_flags.get("reading_mural_seen", false):
+				objective_label.text = "Study the children's lesson slate"
+			else:
+				objective_label.text = "Arrange the three study markers"
 		"archive":
 			objective_label.text = "Follow the reflected light" if RunState.story_flags.get("archive_puzzle_solved",false) else ("Study the shore rubbing" if not RunState.story_flags.get("archive_mural_seen",false) else "Align the three lenses")
 		"map_chamber":
-			if not RunState.story_flags.get("map_chamber_mural_seen", false):
+			if RunState.story_flags.get("map_route_solved",false):
+				objective_label.text = "Enter the reflection gallery" if RunState.story_flags.get("map_chamber_record_seen",false) else "Read the ledger or enter the arch"
+			elif not RunState.story_flags.get("map_chamber_mural_seen", false):
 				objective_label.text = "Study the keeper's valley map"
-			elif not RunState.story_flags.get("map_route_solved", false):
-				objective_label.text = "Find a dry crossing for the water cart"
-			elif not RunState.story_flags.get("map_chamber_record_seen", false):
-				objective_label.text = "Read the ledger or enter the arch"
 			else:
-				objective_label.text = "Enter the reflection gallery"
+				objective_label.text = "Find a dry crossing for the water cart"
 		"gallery":
-			objective_label.text = "Read the pool mural" if not RunState.story_flags.get("gallery_mural_seen", false) else ("Align the reflected stones" if not RunState.story_flags.get("gallery_lights_solved", false) else "Follow the stair below")
+			objective_label.text = "Follow the stair below" if RunState.story_flags.get("gallery_lights_solved",false) else ("Read the pool mural" if not RunState.story_flags.get("gallery_mural_seen",false) else "Align the reflected stones")
 		"bell_court":
-			objective_label.text = "Listen to the bell garden" if not RunState.story_flags.get("bell_mural_seen", false) else (("Return the five-note echo" if RunState.story_flags.get("bell_echo_variant", false) else "Return the four-note pattern") if not RunState.story_flags.get("bell_court_solved", false) else "Follow the path beyond the bells")
+			objective_label.text = "Follow the path beyond the bells" if RunState.story_flags.get("bell_court_solved",false) else ("Listen to the bell garden" if not RunState.story_flags.get("bell_mural_seen",false) else ("Return the five-note echo" if RunState.story_flags.get("bell_echo_variant",false) else "Return the four-note pattern"))
 		"highland_refuge":
 			objective_label.text = "Explore or follow the high path"
 		"high_steps":
-			objective_label.text = "Study the wind-worn map" if not RunState.story_flags.get("high_steps_map_seen", false) else ("Align the three wind vanes" if not RunState.story_flags.get("high_steps_aligned", false) else "Enter the upper door")
+			objective_label.text = "Enter the upper door" if RunState.story_flags.get("high_steps_aligned",false) else ("Study the wind-worn map" if not RunState.story_flags.get("high_steps_map_seen",false) else "Align the three wind vanes")
 		"quiet_garden":
 			objective_label.text = "Listen for the garden's three notes" if not RunState.story_flags.get("quiet_garden_song_solved", false) else "Return to the orchard when ready"
 		"observatory":
-			if not RunState.story_flags.get("observatory_chart_seen", false):
-				objective_label.text = "Study the keeper's star chart"
-			elif not RunState.story_flags.get("observatory_orrery_solved", false):
-				objective_label.text = "Set the astrolabe to the chart"
-			elif not RunState.story_flags.get("ending_revealed", false):
-				objective_label.text = "Restore the five signal lanterns" if not RunState.story_flags.get("observatory_signals_solved", false) else "Approach the old inscription"
-			else:
+			if RunState.story_flags.get("ending_revealed",false):
 				objective_label.text = "The world remembers"
+			elif RunState.story_flags.get("observatory_signals_solved",false):
+				objective_label.text = "Approach the old inscription"
+			elif RunState.story_flags.get("observatory_orrery_solved",false):
+				objective_label.text = "Restore the five signal lanterns"
+			elif not RunState.story_flags.get("observatory_chart_seen", false):
+				objective_label.text = "Study the keeper's star chart"
+			else:
+				objective_label.text = "Set the astrolabe to the chart"
 
 func _update_hud(_items: Array[String] = []) -> void:
 	if inventory_label == null:

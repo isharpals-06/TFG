@@ -152,7 +152,7 @@ Use the isolated launcher with `-TestScript tests/bridge_regression.gd -SuccessM
 
 ## Progress guidance regression
 
-Use the isolated launcher with `-TestScript tests/guidance_regression.gd -SuccessMarker 'GUIDANCE_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks eighteen late-stage hint cases, including collected rewards and refuge carry/place states, against the next available interaction and checks resumed messages for the departure model, measuring lesson, and signal lanterns. This validates representative stage transitions rather than all possible flag combinations.
+Use the isolated launcher with `-TestScript tests/guidance_regression.gd -SuccessMarker 'GUIDANCE_REGRESSION: PASS' -MaxFrames 12000`, optionally adding the Windows `-Pack` argument. Twenty-two stage fixtures in both text sizes check forward objectives, header fit, near-solution hints and the corresponding available interaction. They include completed stages with unread clue flags, collected rewards and refuge carry/place states. Two additional gallery runs use actual puzzle actions without reading the mural, then load the saved completion into a fresh scene; the objective must point to the stair and the unread record must remain absent. All three post-ending hint levels avoid repeating the unavailable inscription action. Resumed messages cover the departure model, measuring lesson and signal lanterns. This validates these transitions rather than every possible flag combination or human navigation.
 
 ## Save recovery regression
 
