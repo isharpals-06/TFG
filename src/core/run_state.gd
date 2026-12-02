@@ -46,6 +46,8 @@ var local_hint_points: int = 0
 var hint_uses: int = 0
 var journey_started: bool = false
 var journey_active: bool = false
+var _focus_suspended := false
+var _paused_before_focus_loss := false
 var checkpoint_valid: bool = false
 var checkpoint_phase := "crossing"
 var checkpoint_position := Vector2(205, 226)
@@ -64,6 +66,9 @@ var input_bindings: Dictionary = {}
 var last_input_device := "keyboard"
 
 func _ready() -> void:
+	# Keep receiving focus notifications while the rest of the scene tree is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.ignore_joypad_on_unfocused_application = true
 	_install_default_input_actions()
 	_load_saved_preferences()
 	# Keep the current save in memory so changing settings or bindings from the
@@ -87,7 +92,7 @@ func _input(event: InputEvent) -> void:
 		input_device_changed.emit(last_input_device)
 
 func _process(delta: float) -> void:
-	if not journey_started or not journey_active:
+	if not journey_started or not journey_active or _focus_suspended or get_tree().paused:
 		return
 	seconds_played += delta
 	seconds_since_autosave += delta
@@ -98,6 +103,21 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and journey_started:
 		save_game()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		if not _focus_suspended:
+			_focus_suspended = true
+			_paused_before_focus_loss = get_tree().paused
+			_release_input_actions()
+			get_tree().paused = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and _focus_suspended:
+		_release_input_actions()
+		_focus_suspended = false
+		get_tree().paused = _paused_before_focus_loss
+
+func _release_input_actions() -> void:
+	# Clear keyboard and controller action strengths without replaying a command.
+	for action in InputMap.get_actions():
+		Input.action_release(action)
 
 func _install_default_input_actions() -> void:
 	# Menu cancel remains available independently of remapped journey actions.

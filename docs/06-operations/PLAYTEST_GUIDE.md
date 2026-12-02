@@ -45,6 +45,8 @@ Settings offers larger text, reduced motion, ambient audio and camera snap. Cont
 
 Progress saves during play. To leave deliberately, Pause and choose Save and return to title. If a save warning appears, keep the game open and retry after resolving the reported problem; the previous healthy save remains the recovery point.
 
+Switching away from the game pauses movement, presentation, audio and its play counter. Returning to the window resumes the prior state; an open Notes, hints, keepsakes or Pause panel stays open.
+
 The Windows save folder is normally:
 
 `%APPDATA%\Godot\app_userdata\The Forgotten World\`

@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Window focus loss now pauses the scene tree and in-game clock, including movement, audio, panel animations and the inscription reveal. Focus return restores the previous tree/panel state and clears held action strengths. Background controller input is ignored. Added checks for repeated notifications, audio/mute state, four open panels and actual normal/reduced inscription interruption/resumption.
+
 - Added a local creator playtest ZIP builder with a guide without story spoilers, a blank feedback form, executable build identification, rights/provenance files and inner/outer checksums. It verifies extraction and standalone startup with isolated saves before replacing an existing ZIP. Player-facing guide/form copies use Windows text filenames; source templates stay in the documentation tree.
 
 - Corrected objectives that sent players back to unread clues after their puzzle was already solved. Completed stages now lead to the next mechanism, reward or open route; the cistern's unread measuring drawer stays discoverable. High Steps guidance distinguishes its optional cairn from the open door, and post-ending hints refer to Notes/Pause instead of an unavailable inscription action. No observations are awarded or puzzle state changed by this guidance.

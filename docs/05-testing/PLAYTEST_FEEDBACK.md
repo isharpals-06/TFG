@@ -33,6 +33,7 @@ Fill this in after playing or when you stop. Leave anything you cannot recall bl
 - Any awkward movement, camera turn, menu or controller behavior?
 - Any audio that felt too loud, too quiet, repetitive or abrupt?
 - Did Save and return, relaunch and Continue behave as expected?
+- Did switching away from the window and returning pause/resume movement, audio and the current scene correctly?
 
 ## One issue per entry
 
