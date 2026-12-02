@@ -29,6 +29,7 @@
 - Puzzle-state marks, interface shapes, and sound effects are drawn or synthesized by the project scripts.
 - `src/art/departure_model_art.gd` — original procedural pixel artwork for the village departure relief: wood frame, stone banks, plank bridge, four role silhouettes, lantern, oil gauge, book, lever, and reset crank. Authored in project code without external image assets or copied reference art.
 - `src/art/channel_board_art.gd` — original procedural pixel artwork for the waterworks maintenance board: stone frame, engraved channel tiles, connecting troughs, inlet/outlet, focus corners, and inlet plate. Authored in project code; no external source image.
+- `src/art/signal_lantern_art.gd` — original procedural artwork for the observatory's brass signal fixtures, open/closed shutters, numbered stone bases, return linkage, focus corners and pattern plate. Authored in project code; no external source image.
 
 ## Third-party assets
 

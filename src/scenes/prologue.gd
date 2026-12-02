@@ -9,6 +9,7 @@ const DEPARTURE_MODEL_ART := preload("res://src/art/departure_model_art.gd")
 const CHANNEL_BOARD := preload("res://src/core/channel_board.gd")
 const CHANNEL_BOARD_ART := preload("res://src/art/channel_board_art.gd")
 const SIGNAL_LANTERNS := preload("res://src/core/signal_lanterns.gd")
+const SIGNAL_LANTERN_ART := preload("res://src/art/signal_lantern_art.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
@@ -101,6 +102,7 @@ var transitioning := false
 var _water_motion_time := 0.0
 var bridge_party := 0
 var focused_channel_tile := -1
+var focused_signal_lantern := -1
 var cistern_pour_source := -1
 var _collision_phase := ""
 var _room_obstacles: StaticBody2D
@@ -836,7 +838,7 @@ func _get_targets() -> Array[Dictionary]:
 			observatory_targets.append({"id": "observatory_signal_plate", "name": "the keeper's signal plate", "position": Vector2(500, 260)})
 			if RunState.story_flags.get("observatory_signals_seen", false):
 				for lamp in range(5):
-					observatory_targets.append({"id": "observatory_signal_%d" % lamp, "name": "signal lantern %d" % (lamp + 1), "position": Vector2(205 + lamp * 55, 300)})
+					observatory_targets.append({"id": "observatory_signal_%d" % lamp, "name": "signal lantern %d" % (lamp + 1), "position": SIGNAL_LANTERN_ART.anchor(lamp)})
 		if RunState.story_flags.get("observatory_signals_solved", false) and not RunState.story_flags.get("ending_revealed", false):
 			observatory_targets.append({"id": "final_inscription", "name": "the old inscription", "position": Vector2(320, 232)})
 		return observatory_targets
@@ -878,12 +880,14 @@ func _update_prompt() -> void:
 		return
 	if journal_panel != null or hint_panel != null or pause_panel != null or inventory_panel != null or transitioning:
 		_focus_channel_tile(-1)
+		_focus_signal_lantern(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
 	var target := _nearest_target()
 	if target.is_empty():
 		_focus_channel_tile(-1)
+		_focus_signal_lantern(-1)
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -891,8 +895,11 @@ func _update_prompt() -> void:
 	target_icon.position = screen_position + Vector2(-3, -18)
 	var id: String = target.id
 	var channel_tile := id.begins_with("waterworks_board_") and id != "waterworks_board_note"
-	target_icon.visible = not channel_tile
+	var signal_lantern := id.begins_with("observatory_signal_") and id != "observatory_signal_plate"
+	target_icon.visible = not (channel_tile or signal_lantern)
 	_focus_channel_tile(int(id.trim_prefix("waterworks_board_")) if channel_tile else -1)
+	_focus_signal_lantern(int(id.trim_prefix("observatory_signal_")) if signal_lantern else -1)
+	_refresh_beth_observation()
 	match id:
 		"quarter_channel_lane", "quarter_bell_lane", "bell_village_lane":
 			prompt_label.text = "%s  follow %s" % [_action_mark("activate"), target.name]
@@ -1676,9 +1683,27 @@ func _channel_piece_position(tile: int) -> Vector2:
 func _focus_channel_tile(tile: int) -> void:
 	if focused_channel_tile != tile:
 		focused_channel_tile = tile
-		if is_instance_valid(beth):
-			beth.observation_point = Vector2(310,248) if tile >= 0 else Vector2.INF
+		_refresh_beth_observation()
 		queue_redraw()
+
+func _focus_signal_lantern(lamp: int) -> void:
+	if focused_signal_lantern != lamp:
+		focused_signal_lantern = lamp
+		_refresh_beth_observation()
+		queue_redraw()
+
+func _refresh_beth_observation() -> void:
+	if not is_instance_valid(beth):
+		return
+	if focused_channel_tile >= 0:
+		beth.observation_point = Vector2(310, 248)
+	elif focused_signal_lantern >= 0:
+		# Wait opposite the shutter's projected side as the flat room turns.
+		var shutter_in_view := Vector2(0, -42).rotated(-camera.rotation)
+		var offset := Vector2(-32 if shutter_in_view.x > 0 else 32, 0)
+		beth.observation_point = SIGNAL_LANTERN_ART.anchor(focused_signal_lantern) + offset.rotated(camera.rotation)
+	else:
+		beth.observation_point = Vector2.INF
 
 func _turn_channel_piece(tile: int) -> void:
 	var channels := CHANNEL_BOARD.rotate(int(RunState.puzzle_progress.get("waterworks_board", CHANNEL_BOARD.INITIAL)), tile)
@@ -3866,15 +3891,7 @@ func _draw_high_steps() -> void:
 func _draw_observatory() -> void:
 	if RunState.story_flags.get("observatory_orrery_solved", false):
 		var signals := int(RunState.puzzle_progress.get("observatory_signals", 0))
-		draw_line(Vector2(205, 290), Vector2(425, 290), Color("#8e8064"), 1)
-		draw_polyline(PackedVector2Array([Vector2(205,290), Vector2(205,320), Vector2(425,320), Vector2(425,290)]), Color("#8e8064"))
-		for lamp in range(5):
-			var point := Vector2(205 + lamp * 55, 287)
-			draw_rect(Rect2(point - Vector2(5,9), Vector2(10,13)), Color("#736651"))
-			draw_rect(Rect2(point - Vector2(3,7), Vector2(6,8)), Color("#f0d693") if signals & (1 << lamp) else Color("#293a40"))
-		draw_rect(Rect2(483, 243, 36, 12), Color("#687569"))
-		for star in range(5):
-			draw_circle(Vector2(489 + star * 6, 249), 1.5, Color("#eed8a5") if SIGNAL_LANTERNS.GOAL & (1 << star) else Color("#26383d"))
+		SIGNAL_LANTERN_ART.draw_signals(self, signals, focused_signal_lantern, RunState.settings.get("large_text", false))
 	for sight in OBSERVATORY_SIGHTS:
 		var foot: Vector2 = OBSERVATORY_SIGHTS[sight]
 		draw_rect(Rect2(foot - Vector2(8, 6), Vector2(17, 8)), Color("#63736d"))

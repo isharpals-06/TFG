@@ -100,6 +100,8 @@ Use the isolated launcher with `-TestScript tests/measure_regression.gd -Success
 
 ## Observatory signal regression
 
+The signal check also verifies selected-control focus, hidden overhead markers, Beth's clearance from the shutter in all four orientations and both motion modes, and release of her observation point when opening hints or completing the puzzle. Channel regression separately checks that the shared observation-point handling preserves board clearance and subsequent following. These checks cover the chosen middle signal and the documented bounds, not every intermediate camera angle or approach.
+
 Use the isolated launcher with `-TestScript tests/signals_regression.gd -SuccessMarker 'SIGNALS_REGRESSION: PASS'`, optionally adding the Windows `-Pack` argument. It checks hint-guided recovery and reversible toggles from all 32 configurations, inscription gating, a saved non-default light state, completion, and the journal reward. Observatory geometry and full journey checks now solve the required signal stage too. These do not establish first-player difficulty or visual readability.
 
 ## Panel input regression

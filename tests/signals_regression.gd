@@ -29,6 +29,23 @@ func run() -> void:
 		inscription_available = inscription_available or target.id == "final_inscription"
 	check(not inscription_available, "Astrolabe alone must not bypass signal puzzle")
 	await interact("observatory_signal_plate", true)
+	for reduced in [false, true]:
+		state.settings["reduced_motion"] = reduced
+		for angle in range(4):
+			room.camera_snap = true
+			room.camera_target_rotation = angle * PI / 2
+			room.traveler.position = room.SIGNAL_LANTERN_ART.anchor(2)
+			for frame in range(120):
+				await process_frame
+			check(room.focused_signal_lantern == 2 and not room.target_icon.visible, "Selected lantern must use clear focus corners instead of an overlapping marker")
+			check(room.beth.position.distance_to(room.beth.observation_point) < 0.5, "Beth must settle beside the selected signal control")
+			var beth_bounds: Rect2 = room.beth.get_global_transform_with_canvas() * Rect2(-11,-11,22,22)
+			var lamp_bounds: Rect2 = room.get_viewport().get_canvas_transform() * Rect2(room.SIGNAL_LANTERN_ART.anchor(2) + Vector2(-8,-52), Vector2(16,22))
+			check(not beth_bounds.intersects(lamp_bounds), "Beth must leave the signal shutter readable at every camera orientation")
+	room._open_hint_panel()
+	await process_frame
+	check(room.focused_signal_lantern == -1 and not room.beth.observation_point.is_finite(), "Opening a panel must release signal focus and Beth's observation point")
+	room._close_hint_panel()
 	await interact("observatory_signal_0")
 	check(state.load_game(), "Partial signal save must load")
 	check(state.puzzle_progress.get("observatory_signals", 0) == 19, "Linked lantern state must survive save validation")
@@ -39,6 +56,9 @@ func run() -> void:
 		var next := SIGNALS.next_switch(int(state.puzzle_progress.get("observatory_signals", 0)))
 		await interact("observatory_signal_" + str(next))
 	check(state.story_flags.get("observatory_signals_solved", false), "State-aware solution must open inscription")
+	await process_frame
+	await process_frame
+	check(room.focused_signal_lantern == -1 and not room.beth.observation_point.is_finite(), "Beth must resume following after the signals are complete")
 	check(state.journal_entries.has("observatory_signal_restored"), "Signal history must enter journal")
 	check(state.load_game(), "Signal completion save must load")
 	check(state.story_flags.get("observatory_signals_solved", false), "Signal completion must persist")
