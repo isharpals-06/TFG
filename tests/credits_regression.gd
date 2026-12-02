@@ -49,6 +49,7 @@ func run() -> void:
 		check(menu._credits_scroll != null, "Asset provenance must open inside the game")
 		var provenance: String = menu._credits_scroll.get_child(0).text
 		check(provenance.contains("OpenAI") and provenance.contains("traveler_sprite.png") and provenance.contains("departure_model_art.gd"), "Package must contain complete current provenance, including the procedural relief")
+		check(provenance.contains("traveler_back_cycle.png") and provenance.contains("traveler_back_idle.png"), "Package provenance must include the rear traveler artwork")
 		check_buttons()
 		await joy(JOY_BUTTON_DPAD_DOWN, 90)
 		check(menu._credits_scroll.scroll_vertical > 20, "Controller must scroll asset credits")

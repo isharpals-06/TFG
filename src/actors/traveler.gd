@@ -3,6 +3,11 @@ class_name Traveler
 
 const TRAVELER_SPRITE: Texture2D = preload("res://design/assets/traveler_sprite.png")
 const TRAVELER_WALK_SPRITE: Texture2D = preload("res://design/assets/traveler_walk_cycle.png")
+const TRAVELER_BACK_IDLE: Texture2D = preload("res://design/assets/traveler_back_idle.png")
+const TRAVELER_BACK_WALK: Texture2D = preload("res://design/assets/traveler_back_cycle.png")
+const PALETTE_SHADER: Shader = preload("res://src/art/traveler_palette.gdshader")
+const IDLE_SOURCE_RECT := Rect2(235,245,555,1120)
+const BACK_IDLE_SOURCE_RECT := Rect2(235,183,555,1141)
 const WALK_FRAME_SOURCE_RECTS := [
 	Rect2(107, 67, 330, 590),
 	Rect2(650, 67, 330, 590),
@@ -24,6 +29,13 @@ var _anim_time := 0.0
 var _traversal_active := false
 var _inspect_time := 0.0
 const INSPECT_DURATION := 0.55
+var _palette_material: ShaderMaterial
+var _palette_choice := -1
+
+func _ready() -> void:
+	_palette_material = ShaderMaterial.new()
+	_palette_material.shader = PALETTE_SHADER
+	material = _palette_material
 
 func _physics_process(delta: float) -> void:
 	if not movement_enabled:
@@ -92,17 +104,26 @@ func hop_to(destination: Vector2, duration: float) -> void:
 	_traversal_active = false
 	set_movement_enabled(true)
 
+func _is_back_facing() -> bool:
+	# Direction is relative to the viewing angle, independent of stick strength.
+	return facing.rotated(-rotation).normalized().y < -0.2
+
 func _draw() -> void:
 	var reduced_motion := bool(RunState.settings.get("reduced_motion", false))
 	var walking := velocity.length() > 2.0 or _traversal_active
-	var tint := Color.WHITE if RunState.presentation == 0 else Color("#c7d4ed")
+	if _palette_choice != RunState.presentation:
+		_palette_choice = RunState.presentation
+		_palette_material.set_shader_parameter("mist_mantle", _palette_choice == 1)
+	var tint := Color.WHITE
 	draw_rect(Rect2(-8, -2, 16, 4), Color(0.04, 0.07, 0.075, 0.42))
-	var side := -1.0 if facing.rotated(-rotation).x < -0.05 else 1.0
+	var side := -1.0 if facing.rotated(-rotation).normalized().x < -0.05 else 1.0
+	var rear := _is_back_facing()
 	var lean := sin(PI * _inspect_time / INSPECT_DURATION)
 	draw_set_transform(Vector2.ZERO, side * 0.12 * lean, Vector2(side, 1.0 - 0.1 * lean))
 	if walking and not reduced_motion:
 		var frame := int(_anim_time) % WALK_FRAME_SOURCE_RECTS.size()
-		draw_texture_rect_region(TRAVELER_WALK_SPRITE, Rect2(-9, -29, 18, 32), WALK_FRAME_SOURCE_RECTS[frame], tint)
+		draw_texture_rect_region(TRAVELER_BACK_WALK if rear else TRAVELER_WALK_SPRITE, Rect2(-9, -29, 18, 32), WALK_FRAME_SOURCE_RECTS[frame], tint)
 	else:
-		draw_texture_rect_region(TRAVELER_SPRITE, Rect2(-9, -29, 18, 32), Rect2(235, 245, 555, 1120), tint)
+		# The rear idle crop keeps its opaque head/boots aligned to the front pose.
+		draw_texture_rect_region(TRAVELER_BACK_IDLE if rear else TRAVELER_SPRITE, Rect2(-9, -29, 18, 32), BACK_IDLE_SOURCE_RECT if rear else IDLE_SOURCE_RECT, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

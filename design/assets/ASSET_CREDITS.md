@@ -15,6 +15,9 @@
 - `reed_causeway.png` — original generated pixel-art background for the optional causeway, generated on 2026-11-10 from a text prompt; no supplied reference image was used.
 - `beth_expressions.png` — original four-pose expression sheet generated on 2026-11-11 from the existing Beth orb sprite as a visual reference; transparent background, no other source art.
 - `traveler_walk_cycle.png` — original four-frame walking cycle generated on 2026-11-11 from the existing traveler sprite as a visual reference; transparent background, no other source art.
+- `traveler_back_cycle.png` — four-frame rear walking sibling generated with built-in OpenAI image generation on 2026-12-02 from the project's traveler idle and front walk sheet. Transparent background; no external artwork supplied.
+- `traveler_back_idle.png` — rear idle sibling generated with built-in OpenAI image generation on 2026-12-02 from the project's original idle and new rear cycle. Exact prompts and framing notes are recorded in `TRAVELER_DIRECTION_PROMPTS.md` beside these assets.
+- `src/art/traveler_palette.gdshader` — original project shader that recolors moss cloth to cool slate for the Mist presentation while retaining leather, skin and alpha.
 - `empty_quarter.png` — original generated abandoned village square, restyled as crisp pixel art from the original generated image on 2026-11-10; no supplied reference image was used.
 - `under_archive.png` — original generated archive background, restyled as crisp pixel art from the original generated image on 2026-11-10; no supplied reference image was used.
 - `gallery_reflection_hall.png` — original generated reflection gallery background, restyled as crisp pixel art from the original generated image on 2026-11-10; no supplied reference image was used.

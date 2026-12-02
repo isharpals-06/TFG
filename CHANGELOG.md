@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Traveler now uses matching rear idle/walking artwork when facing away, including camera turns and inspection. Reduced motion keeps a correctly facing still pose. Mist selectively recolors the mantle to cool slate while retaining skin/leather colors. Native-size pose reviews and 48 directional cases cover this pass; generated artwork prompts/provenance and Godot-generated UID sidecars are retained in source control.
+
 - Controller bindings now accept any device slot for defaults, menu actions and loaded remaps, fixing input ignored outside device zero. The default controller footer uses one Left stick movement label so Run/Look/Pause remain visible with larger text. Added nonzero-device movement/menu/remap checks and a full device-three controller journey through ending/Continue.
 
 - Filled missing/stale prompts for the channel board, departure model, signal lanterns, measuring vessels, reading-room drawings and Archive entries; the first open gate now shows Enter at its current approach. Puzzle reminders stay concise while Notes retains full rules. Channel framing fits the board/troughs above messages when space permits, with Beth beside the view. Added a complete custom-keyboard event journey and sampled prompt coverage across sixteen areas.
