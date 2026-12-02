@@ -35,6 +35,7 @@
 - `src/art/signal_lantern_art.gd` — original procedural artwork for the observatory's brass signal fixtures, open/closed shutters, numbered stone bases, return linkage, focus corners and pattern plate. Authored in project code; no external source image.
 - `src/art/bell_court_art.gd` — original procedural artwork for Bell Court pull ropes, guild-mark plaques, the caller relief, progress notches and the distinct fifth-call inset. Authored in project code; no external source image.
 - `src/art/measuring_vessels_art.gd` — original procedural artwork for the lower cistern's glass-and-brass measuring vessels, level notches, teaching bench, reward drawer and hand-operated refill spout. Authored in project code; no external source image.
+- `src/art/valley_history_art.gd` — original procedural artwork and approach positions for a spillway tally, wrapped grafting book and living refuge cutting. Authored in project code; no external source image.
 
 ## Third-party assets
 

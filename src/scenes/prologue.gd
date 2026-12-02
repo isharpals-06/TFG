@@ -13,6 +13,7 @@ const SIGNAL_LANTERN_ART := preload("res://src/art/signal_lantern_art.gd")
 const BELL_COURT_ART := preload("res://src/art/bell_court_art.gd")
 const WATER_MEASURE := preload("res://src/core/water_measure.gd")
 const MEASURING_VESSELS_ART := preload("res://src/art/measuring_vessels_art.gd")
+const VALLEY_HISTORY_ART := preload("res://src/art/valley_history_art.gd")
 const HINT_CATALOG := preload("res://src/core/hint_catalog.gd")
 const CROSSING_BACKGROUND: Texture2D = preload("res://design/assets/crossing_clearing_pixel.png")
 const RUINS_BACKGROUND: Texture2D = preload("res://design/assets/first_ruins.png")
@@ -643,6 +644,7 @@ func _get_targets() -> Array[Dictionary]:
 		return orchard_targets
 	if phase == "waterworks":
 		var waterworks_targets: Array[Dictionary] = []
+		waterworks_targets.append_array(VALLEY_HISTORY_ART.targets_for(phase))
 		if not RunState.story_flags.get("waterworks_map_seen", false) or not RunState.story_flags.get("waterworks_solved", false):
 			waterworks_targets.append({"id": "waterworks_map", "name": "the channel map", "position": Vector2(320, 76)})
 		if not RunState.story_flags.get("waterworks_bowl_record_seen", false):
@@ -748,6 +750,7 @@ func _get_targets() -> Array[Dictionary]:
 		return reading_targets
 	if phase == "archive":
 		var archive_targets: Array[Dictionary] = []
+		archive_targets.append_array(VALLEY_HISTORY_ART.targets_for(phase))
 		for record in ARCHIVE_RECORDS:
 			archive_targets.append({"id": "archive_record_" + record, "name": "the " + record + " record", "position": ARCHIVE_RECORDS[record]})
 		if not RunState.story_flags.get("archive_mural_seen", false) or not RunState.story_flags.get("archive_puzzle_solved", false) or (RunState.inventory.has("mirror_shard") and not RunState.journal_entries.has("archive_second_image")):
@@ -832,6 +835,7 @@ func _get_targets() -> Array[Dictionary]:
 		return steps_targets
 	if phase == "highland_refuge":
 		var refuge_targets: Array[Dictionary] = []
+		refuge_targets.append_array(VALLEY_HISTORY_ART.targets_for(phase))
 		if not RunState.story_flags.get("refuge_map_seen", false):
 			refuge_targets.append({"id": "refuge_map", "name": "the refuge's high-path map", "position": Vector2(110, 132)})
 		if not RunState.story_flags.get("refuge_guest_book_seen", false):
@@ -1120,7 +1124,7 @@ func _update_prompt() -> void:
 			prompt_label.text = "%s  study the pool-side mural" % _action_mark("examine")
 		"gallery_pool":
 			prompt_label.text = "%s  listen to the starless pool" % _action_mark("examine")
-		"crossing_stone", "ruins_kiln_tag", "orchard_rope", "archive_last_entry", "gallery_figures", "bell_keeper_names", "high_steps_lantern", "garden_cup":
+		"crossing_stone", "ruins_kiln_tag", "orchard_rope", "archive_last_entry", "gallery_figures", "bell_keeper_names", "high_steps_lantern", "garden_cup", "waterworks_spillway", "archive_book_wrap", "refuge_cutting":
 			prompt_label.text = "%s  study the old record" % _action_mark("examine")
 	if channel_tile:
 		prompt_label.text = "%s  examine     %s  turn the channel piece" % [_action_mark("examine"),_action_mark("activate")]
@@ -1159,6 +1163,10 @@ func _examine_target_now() -> void:
 	traveler.inspect_at(target.position)
 	if target.id != "beth" and is_instance_valid(beth):
 		beth.investigate(target.position)
+	if VALLEY_HISTORY_ART.OBSERVATIONS.has(target.id):
+		var observation: Dictionary = VALLEY_HISTORY_ART.OBSERVATIONS[target.id]
+		_reveal_world_memory(observation.flag,observation.clue,_clue_text(observation.clue))
+		return
 	if str(target.id).begins_with("archive_record_"):
 		var note: String = str(target.id).replace("archive_record_", "archive_bearing_")
 		_record_clue_animated(note)
@@ -3399,6 +3407,7 @@ func _draw_scene_overlays() -> void:
 		"high_steps": _draw_high_steps()
 		"observatory": _draw_observatory()
 	_draw_memory_prop()
+	VALLEY_HISTORY_ART.draw_history(self,phase,RunState.story_flags)
 
 func _draw_memory_prop() -> void:
 	var stone := Color("#777b68")
@@ -3420,6 +3429,8 @@ func _draw_memory_prop() -> void:
 			draw_rect(Rect2(80, 207, 2, 12), stone)
 			draw_rect(Rect2(87, 210, 2, 9), stone)
 			draw_line(Vector2(80, 211), Vector2(88, 214), Color("#a59b76"), 1.0)
+			draw_rect(Rect2(90,211,10,9),Color("#cfba8c"))
+			VALLEY_HISTORY_ART.draw_graft_mark(self,Vector2(94,216))
 		"waterworks":
 			for index in range(3):
 				var bowl_x := 104 + index * 8

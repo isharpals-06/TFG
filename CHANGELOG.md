@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Three persistent environmental discoveries connect the valley's flood and dry channels with its uphill evacuation: a spillway tally, a wrapped grafting book and a living orchard cutting at the refuge. Original object art remains visible and re-examinable after reading; the Archive bundle opens. Records describe ordinary valley life and preserve the inscription as the sole clear sign of the traveler's past. They add no required gate, inventory cost or hint charge.
+
 - Cistern measuring vessels now have glass bodies, brass bands, handles, level notches and readable amount/capacity labels, plus a bench, opening reward drawer and refill spout. Focus corners replace the overhead marker; Beth observes from beside the station. The header repeats live amounts and the selected source while nearby, keeping readings upright through camera turns; the prompt names the destination capacity. Pour rules and interaction positions are unchanged.
 
 - Traveler now uses matching rear idle/walking artwork when facing away, including camera turns and inspection. Reduced motion keeps a correctly facing still pose. Mist selectively recolors the mantle to cool slate while retaining skin/leather colors. Native-size pose reviews and 48 directional cases cover this pass; generated artwork prompts/provenance and Godot-generated UID sidecars are retained in source control.

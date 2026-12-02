@@ -18,6 +18,8 @@ The main chapter targets total approximately 135 minutes. Optional paths should 
 
 ## Current content status
 
+- Three connective discoveries now link existing chapters: the waterworks spillway tally, an Archive grafting-book bundle and a living refuge cutting. They clarify the valley's flood/silt history and show that part of the orchard was carried uphill. They add no required puzzle and no traveler-identity reveal. First-player discovery time remains unmeasured.
+
 - Twelve main spaces, thirteen main puzzle mechanisms, and seven optional puzzles are implemented in the local source. The observatory's chart-led astrolabe is now required before the inscription; its weather ledger remains optional. The High Steps also has an optional ridge-fork cairn and a short record of the trail custom.
 - The village well's saved bowl → lamp → bell sequence connects three records from separate locations and reveals ordinary valley history.
 - The highland refuge adds a saveable rest area and three records between Bell Court and High Steps.

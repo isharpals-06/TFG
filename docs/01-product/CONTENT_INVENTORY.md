@@ -40,6 +40,10 @@ Four branch locations supplement puzzles in main areas: quiet garden, reed cause
 
 These seven puzzles reward ordinary valley history, restoration, or a connecting path. They do not explain the traveler's identity or gate the main ending. The model's oil is a resettable puzzle quantity, not a timer or consumed keepsake.
 
+## Connected environmental discoveries
+
+The waterworks spillway tally records why field gates stayed closed after the flood silted the intake. An oilcloth bundle in the Archive protects grafting drawings intended for the young trees carried uphill. A living cutting at the highland refuge supplies a quiet payoff to the orchard's earlier grafting label. Each object can be examined again, records its own journal entry and observation flag, and remains visible after Continue. These are authored discoveries, not additional puzzles, gates or measured playtime. The bundle opens after inspection; its art and the other two props live in `src/art/valley_history_art.gd`.
+
 ## Evidence and remaining work
 
 Interactions and completion transitions live in `src/scenes/prologue.gd`. Rule modules include `src/core/channel_board.gd`, `bridge_model.gd`, `signal_lanterns.gd`, and `water_measure.gd`. Journal and hint catalogs supply observations and guidance.

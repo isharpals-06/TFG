@@ -17,6 +17,9 @@ const AUTO_RECORDED_CLUES := {
 	"orchard_rope_seen": "orchard_grafts_uphill",
 	"waterworks_map_seen": "waterworks_channel_map",
 	"waterworks_bowl_record_seen": "waterworks_waiting_bowls",
+	"waterworks_spillway_seen": "waterworks_spillway_tally",
+	"archive_book_wrap_seen": "archive_grafting_wrap",
+	"refuge_cutting_seen": "refuge_orchard_cutting",
 	"cistern_record_seen": "cistern_shared_water",
 	"causeway_record_seen": "causeway_departure",
 	"quarter_register_seen": "quarter_register",
@@ -132,7 +135,13 @@ static func get_text(clue_id: String, story_flags: Dictionary) -> String:
 		"ruins_kiln_tag":
 			return "The kiln's last clay tag says: bowls packed first; bells left to dry."
 		"orchard_grafts_uphill":
-			return "A grafting label lists trees sent uphill when the river failed. Each orchard tree began as a cutting."
+			return "Two crossed twigs mark the grafting label. It lists trees sent uphill when the river failed. Each orchard tree began as a cutting."
+		"waterworks_spillway_tally":
+			return "Two notes share the spillway tally. 'High water: shut the field gates.' Beneath it: 'Silt in the intake. Keep them shut until the wheel runs clear.' The flood stain ends above a narrow overflow chute."
+		"archive_grafting_wrap":
+			return "Oilcloth protects a thin book of grafting drawings. A pressed leaf marks a page about keeping a cutting through its first cold season. On the wrapper: 'Send this with the young trees. The upper hearth wall holds its warmth after dark.'"
+		"refuge_orchard_cutting":
+			return "A young tree leans toward the warm wall. The clay tag bears the orchard keeper's graft mark. New leaves have grown above the old binding, and a grafting drawing is tucked beneath the pot. Someone kept a small part of the orchard alive here."
 		"causeway_rhythm":
 			return "Seven waterlines climb to the highest mark, then return to shore: near, second, third, far, third, second, near."
 		"causeway_departure":
