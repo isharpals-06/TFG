@@ -1,5 +1,9 @@
 # Test Plan
 
+## Directional mechanism readouts
+
+Run `scripts/test_garden.ps1 -TestScript tests/bearing_regression.gd -SuccessMarker 'BEARING_REGRESSION: PASS' -MaxFrames 6000`, optionally adding Windows `-Pack`. The test loads the actual Orchard, Gallery, High Steps and Observatory scenes with their room collision, then samples twelve mechanisms at four bearings, four camera orientations and both text sizes (384 views). It checks current-state wording and header width, actual turns and disk reloads, hint panel release/restoration and completed-target removal. The prompt regression additionally requires both remapped inspect/turn actions for these targets. Eight native rotated-room captures, one per area/text size, were reviewed. This does not establish human clue comprehension, every display scale or first-play duration.
+
 ## Controller devices and complete controller journey
 
 Use `-TestScript tests/controller_device_regression.gd -SuccessMarker 'CONTROLLER_DEVICE_REGRESSION: PASS' -MaxFrames 12000` with the isolated launcher and optional Windows `-Pack`. It checks mapping acceptance on devices 0/1/3, real injected movement/menu events on 1/3 in both text sizes, footer width, and a device-three remap reloaded and used to examine a clue from all three IDs. The replaced button must stop examining; resetting controls must restore slot-independent defaults. These events are synthetic and do not simulate physical reconnection or hardware.

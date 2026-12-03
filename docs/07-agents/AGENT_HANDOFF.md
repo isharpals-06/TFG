@@ -2,11 +2,13 @@
 
 ## Workspace and authority
 
-Workspace: `C:\Users\ishar\Projects\GGG`. Repository: `https://github.com/isharpals-06/TFG.git`. Implementation work is on `codex/forgotten-world-repo-sync` and has been pushed through implementation milestone `c532b34`; inspect Git for the latest documentation or code commit. Do not assume this branch is merged into main or that a release has been published.
+Workspace: `C:\Users\ishar\Projects\GGG`. Repository: `https://github.com/isharpals-06/TFG.git`. Implementation work is on `codex/forgotten-world-repo-sync`; inspect Git for the latest pushed milestone. Do not assume this branch is merged into main or that a release has been published.
 
 The creator authorized full implementation and routine creative decisions. Preserve calm exploration, fictional medieval setting, silent protagonist, Beth, no combat/time pressure, and the animated inscription as the sole clear connection to the traveler's past. No new start confirmation is needed. Do not publish a release without explicit authorization. Do not delegate to sub-agents unless the user or applicable instructions request delegation.
 
 ## Current build
+
+The creator confirmed that the playtest has not been played yet. First-play duration and comprehension remain unverified; do not ask for the same feedback again until there is a reason to expect new evidence. Directional headers now cover Orchard sluices, Gallery mirrors, High Steps vanes and Observatory arms as well as Archive lenses. They show current state only, using world bearings independent of camera angle. Preserve the upper-arm name for the Observatory center key. `bearing_regression.gd` covers twelve mechanisms, four states, four angles and both text sizes in real room scenes, plus turns, persistence, panel release/restoration and completion.
 
 Godot 4.7.2 stable is extracted locally and excluded from Git. The Windows export script uses an isolated project/editor environment and replaces the existing executable only after a successful export and checksum check. `build/` is ignored; its current executable and `SHA256SUMS.txt` are local playtest artifacts, not a published release.
 

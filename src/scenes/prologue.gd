@@ -111,6 +111,7 @@ var focused_channel_tile := -1
 var focused_signal_lantern := -1
 var focused_measure_vessel := -1
 var focused_archive_lens := ""
+var focused_bearing_target := ""
 var _ringing_court_bell := -1
 var _bell_pull_time := 0.0
 var cistern_pour_source := -1
@@ -928,6 +929,7 @@ func _update_prompt() -> void:
 		_focus_signal_lantern(-1)
 		_focus_measure_vessel(-1)
 		_focus_archive_lens("")
+		_focus_bearing_target("")
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -937,6 +939,7 @@ func _update_prompt() -> void:
 		_focus_signal_lantern(-1)
 		_focus_measure_vessel(-1)
 		_focus_archive_lens("")
+		_focus_bearing_target("")
 		prompt_label.text = ""
 		target_icon.visible = false
 		return
@@ -952,6 +955,8 @@ func _update_prompt() -> void:
 	_focus_signal_lantern(int(id.trim_prefix("observatory_signal_")) if signal_lantern else -1)
 	_focus_measure_vessel(int(id.trim_prefix("cistern_jug_")) if measure_vessel else -1)
 	_focus_archive_lens(id.trim_prefix("lens_") if archive_lens else "")
+	var bearing_target := id.begins_with("sluice_") or id.begins_with("gallery_mirror_") or id.begins_with("steps_vane_") or id.begins_with("observatory_arm_")
+	_focus_bearing_target(id if bearing_target else "")
 	_refresh_beth_observation()
 	prompt_label.text = ""
 	match id:
@@ -1791,6 +1796,33 @@ func _focus_archive_lens(side: String) -> void:
 		queue_redraw()
 	if changed or not side.is_empty():
 		_update_objective()
+
+func _focus_bearing_target(id: String) -> void:
+	var changed := focused_bearing_target != id
+	focused_bearing_target = id
+	if changed or not id.is_empty():
+		_update_objective()
+
+func _bearing_readout() -> String:
+	var side := focused_bearing_target.get_slice("_", focused_bearing_target.get_slice_count("_") - 1)
+	var direction := 0
+	var mechanism := ""
+	if focused_bearing_target.begins_with("sluice_"):
+		direction = _get_valve_orientation(side)
+		mechanism = "sluice"
+	elif focused_bearing_target.begins_with("gallery_mirror_"):
+		direction = _get_gallery_orientation(side)
+		mechanism = "mirror"
+	elif focused_bearing_target.begins_with("steps_vane_"):
+		direction = _get_steps_vane_orientation(side)
+		mechanism = "vane"
+	elif focused_bearing_target.begins_with("observatory_arm_"):
+		var arms: Dictionary = RunState.puzzle_progress.get("observatory_arms", {})
+		direction = int(arms.get(side, 0))
+		mechanism = "arm"
+		if side == "center":
+			side = "upper"
+	return "%s %s: %s" % [side.capitalize(), mechanism, _direction_name(direction)]
 
 func _refresh_beth_observation() -> void:
 	if not is_instance_valid(beth):
@@ -3262,6 +3294,9 @@ func _on_save_status_changed(_succeeded: bool) -> void:
 
 func _update_objective() -> void:
 	if objective_label == null:
+		return
+	if not focused_bearing_target.is_empty():
+		objective_label.text = _bearing_readout()
 		return
 	if not focused_archive_lens.is_empty():
 		var lenses: Dictionary = RunState.puzzle_progress.get("archive_lenses",{})

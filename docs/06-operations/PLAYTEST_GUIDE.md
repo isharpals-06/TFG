@@ -37,6 +37,8 @@ The camera rotates the painted map in quarter turns. Objects do not gain new bui
 
 Inspecting objects adds observations to Notes. Compare those observations with the world; there is no combat or timer. You can try mechanisms again after a mistake. Keepsakes has four slots: select an item there before using it in the world.
 
+Near a directional mechanism, the header names it and shows its current north/east/south/west bearing. These directions stay tied to the world when you rotate the view. The reading describes its current position; compare it with discovered clues to decide where to turn it.
+
 Beth offers three levels of help. Repeated requests increase their echo cost and may change later clues. Changed clues remain solvable. Use help whenever you would during an ordinary playthrough; you do not need to avoid it for the playtest.
 
 Settings offers larger text, reduced motion, ambient audio and camera snap. Controls and Settings are available from the title. Your settings and bindings are saved locally.
