@@ -2,9 +2,9 @@
 
 ## Target
 
-Design for a first playthrough of about 2 hours 15 minutes on the main route, with optional areas adding about 25–35 minutes. These are future pacing targets, not measured results. The existing route has passed an automated interaction-driven playthrough, but remains shorter than the 2–3 hour goal. First-time player duration has not been measured.
+Design for a first playthrough of about 2 hours 15 minutes on the main route, with optional areas adding about 25–35 minutes. These are pacing targets, not measured results. The existing route has passed automated interaction-driven and walking playthroughs with known answers. First-time player duration has not been measured, so whether the current content meets the 2–3 hour goal remains unproven.
 
-| Chapter | Main spaces | First-play target | Content needed before the target is credible |
+| Chapter | Main spaces | First-play target | Chapter focus to assess during first-play review |
 | --- | --- | ---: | --- |
 | 1. The buried crossing | Crossing, ruins | 15 min | Let players learn movement, observe the inscription, wake Beth, and solve the first stone sequence at an unhurried pace. Add a few discoverable environmental details without adding tutorial popups. |
 | 2. Water returns | Orchard, waterworks | 20 min | Build a connected investigation from dry channels to the wheel room. Give each room multiple useful observations and make the restored flow visibly change both spaces. |

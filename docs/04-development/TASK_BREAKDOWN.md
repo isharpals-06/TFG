@@ -51,7 +51,7 @@
 
 ## Content and production remaining
 
-- [ ] Design and implement enough exploration and puzzle content for a 2–3 hour first playthrough; the current route is not yet long enough.
+- [ ] Establish whether the implemented exploration and puzzles provide a 2–3 hour first playthrough, then develop chapters where first-play evidence shows a shortfall.
 - [x] Add optional history records across the route without revealing the traveler's past.
 - [ ] Deepen area exploration and multi-step puzzles to meet the 2–3 hour target.
 - [ ] Runtime-review the Archive map chamber sequence, its save/return paths, and its optional history ledger.
