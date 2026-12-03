@@ -7,6 +7,8 @@ signal setting_changed(setting_name: String, value: Variant)
 signal input_device_changed(device: String)
 signal save_status_changed(succeeded: bool)
 
+const QUIT_SAVE_DIALOG := preload("res://src/ui/quit_save_dialog.gd")
+
 const SAVE_PATH := "user://forgotten_world_save.json"
 const JOURNAL_CATALOG := preload("res://src/core/journal_catalog.gd")
 const SAVE_VERSION := 3
@@ -48,6 +50,9 @@ var journey_started: bool = false
 var journey_active: bool = false
 var _focus_suspended := false
 var _paused_before_focus_loss := false
+var _quit_dialog: CanvasLayer
+var _paused_before_quit_dialog := false
+var _quit_previous_focus: Control
 var checkpoint_valid: bool = false
 var checkpoint_phase := "crossing"
 var checkpoint_position := Vector2(205, 226)
@@ -68,6 +73,7 @@ var last_input_device := "keyboard"
 func _ready() -> void:
 	# Keep receiving focus notifications while the rest of the scene tree is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	Input.ignore_joypad_on_unfocused_application = true
 	_install_default_input_actions()
 	_load_saved_preferences()
@@ -101,8 +107,8 @@ func _process(delta: float) -> void:
 		save_game()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and journey_started:
-		save_game()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
 		if not _focus_suspended:
 			_focus_suspended = true
@@ -112,7 +118,48 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and _focus_suspended:
 		_release_input_actions()
 		_focus_suspended = false
-		get_tree().paused = _paused_before_focus_loss
+		get_tree().paused = _paused_before_focus_loss or is_instance_valid(_quit_dialog)
+
+func request_quit() -> void:
+	if journey_started:
+		save_game()
+		if not last_save_error.is_empty():
+			_show_quit_save_failure()
+			return
+	_finish_quit()
+
+func _finish_quit() -> void:
+	Soundscape.leave_journey()
+	get_tree().quit()
+
+func _show_quit_save_failure() -> void:
+	if is_instance_valid(_quit_dialog):
+		return
+	_paused_before_quit_dialog = _paused_before_focus_loss if _focus_suspended else get_tree().paused
+	_quit_previous_focus = get_viewport().gui_get_focus_owner()
+	_release_input_actions()
+	get_tree().paused = true
+	var dialog = QUIT_SAVE_DIALOG.new()
+	dialog.large_text = bool(settings.get("large_text",false))
+	dialog.retry_requested.connect(request_quit)
+	dialog.keep_open_requested.connect(_keep_window_open)
+	_quit_dialog = dialog
+	add_child(dialog)
+
+func _keep_window_open() -> void:
+	if not is_instance_valid(_quit_dialog):
+		return
+	_quit_dialog.queue_free()
+	_quit_dialog = null
+	_release_input_actions()
+	if _focus_suspended:
+		_paused_before_focus_loss = _paused_before_quit_dialog
+		get_tree().paused = true
+	else:
+		get_tree().paused = _paused_before_quit_dialog
+	if is_instance_valid(_quit_previous_focus):
+		_quit_previous_focus.grab_focus()
+	_quit_previous_focus = null
 
 func _release_input_actions() -> void:
 	# Clear keyboard and controller action strengths without replaying a command.

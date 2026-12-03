@@ -394,4 +394,4 @@ func _continue_journey() -> void:
 		get_tree().change_scene_to_file(destination)
 
 func _quit_game() -> void:
-	get_tree().quit()
+	RunState.request_quit()

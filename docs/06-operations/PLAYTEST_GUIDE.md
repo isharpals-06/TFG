@@ -45,6 +45,8 @@ Settings offers larger text, reduced motion, ambient audio and camera snap. Cont
 
 Progress saves during play. To leave deliberately, Pause and choose Save and return to title. If a save warning appears, keep the game open and retry after resolving the reported problem; the previous healthy save remains the recovery point.
 
+The window's close button and the title's Quit button also save an existing journey before exiting. If saving fails, the game stays open with Retry save and quit and Keep window open choices. Escape or the controller's East button keeps the window open. Keeping it open preserves your current scene and any open panel so you can fix the save problem and retry.
+
 Switching away from the game pauses movement, presentation, audio and its play counter. Returning to the window resumes the prior state; an open Notes, hints, keepsakes or Pause panel stays open.
 
 The Windows save folder is normally:

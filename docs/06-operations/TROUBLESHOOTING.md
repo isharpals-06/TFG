@@ -2,6 +2,8 @@
 
 ## Progress could not be saved
 
+A failed window close or title Quit opens a paused retry dialog. Retry save and quit writes the progress still in memory before exiting; Keep window open (or Escape/controller East) returns to the existing scene/panel. A repeated close request retries the same save. The application does not silently discard the unwritten journey. Fix the filesystem problem before retrying.
+
 The ending also retains its Return button as a save retry and shows any unresolved reveal-save failure. It stays open when that retry fails.
 
 The journey and pause menu display a warning when writing fails. Resume keeps the current session available; Save and return stays in the game until a save succeeds. Free disk space, check access to the Godot user-data folder and close applications locking its save files, then try Save and return again. A successful retry clears the warning and includes the progress still held in memory. Closing or forcibly terminating the process before a successful retry can lose that unwritten progress; the previous healthy save remains the recovery point.

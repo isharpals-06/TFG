@@ -6,6 +6,8 @@ No versioned release has been published.
 
 ### Added
 
+- Closing the window or choosing Quit now saves before exiting and keeps the session open if that write fails. A paused retry dialog offers Retry save and quit or Keep window open, preserving the underlying scene/panel and keyboard/controller focus. Added real filesystem-failure checks and a native Windows close-message harness with fresh-process save verification.
+
 - Window focus loss now pauses the scene tree and in-game clock, including movement, audio, panel animations and the inscription reveal. Focus return restores the previous tree/panel state and clears held action strengths. Background controller input is ignored. Added checks for repeated notifications, audio/mute state, four open panels and actual normal/reduced inscription interruption/resumption.
 
 - Added a local creator playtest ZIP builder with a guide without story spoilers, a blank feedback form, executable build identification, rights/provenance files and inner/outer checksums. It verifies extraction and standalone startup with isolated saves before replacing an existing ZIP. Player-facing guide/form copies use Windows text filenames; source templates stay in the documentation tree.
